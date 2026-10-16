@@ -1,0 +1,23 @@
+<builder.include 'site-head'
+    title="<builder.var 'title' />"
+    description="<builder.var 'description' />"
+    url="<builder.var 'url' />"
+    path="<builder.var 'path' />"
+    log-active="<builder.var 'log-active' />"
+    things-active="<builder.var 'things-active' />"
+/>
+<main>
+<section class="section-post">
+    <h2 class="section-post__title"><builder.var 'heading' /></h2>
+    <time class="section-post__meta" datetime="<builder.var 'date' />"><builder.var 'date-label' /></time>
+    <div class="section-post__body">
+        <builder.template.content />
+    </div>
+</section>
+
+<builder.include 'disqus-ru'
+    url="<builder.var 'url' />"
+    identifier="<builder.var 'identifier' />"
+/>
+</main>
+<builder.include 'site-foot' />

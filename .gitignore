@@ -1,1 +1,4 @@
-node_modules/
+build/
+tmp_build/
+__pycache__/
+_drafts

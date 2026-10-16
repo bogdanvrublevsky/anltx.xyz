@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+
+<builder.include 'basic-head' title="<builder.var 'title' />" description="<builder.var 'description' />"
+    url="<builder.var 'url' />" path="<builder.var 'path' />" />
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header--inner">
+            <builder.include 'logo' />
+            <nav class="site-nav">
+                <a href="#" class="site-nav--link <builder.var 'log-active' />">#Лог</a>
+                <a href="#" class="site-nav--link <builder.var 'things-active' />">#Штуки</a>
+                <a href="#" class="site-nav--link">#Эбаут</a>
+            </nav>
+        </div>
+    </header>
+    <main>
