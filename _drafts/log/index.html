@@ -1,0 +1,29 @@
+<builder.meta
+    title="Лог — ANLTX"
+    description="Последние события о которых я хочу поведать"
+    path="log/"
+/>
+<builder.include 'site-head'
+    title="<builder.var 'title' />"
+    description="<builder.var 'description' />"
+    url="<builder.var 'url' />"
+    path="<builder.var 'path' />"
+    log-active="site-nav__link--active"
+    things-active=""
+/>
+<main>
+<section class="section-log">
+    <h3 class="section-log__heading">Лог</h3>
+    <p>Последние события о которых я хочу поведать</p>
+    <div class="section-log__list">
+        <builder.each 'ru/log' sort="-date">
+        <article class="card">
+            <time class="card__time" datetime="<builder.var 'date' />"><builder.var 'date-label' /></time>
+            <h4 class="card__title"><a href="<builder.var 'url' />"><builder.var 'card-title' /></a></h4>
+            <span><builder.var 'description' /></span>
+        </article>
+        </builder.each>
+    </div>
+</section>
+</main>
+<builder.include 'site-foot' />

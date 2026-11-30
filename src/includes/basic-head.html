@@ -3,9 +3,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/css/main.css">
-    <title>
-        <builder.var 'title' />
-    </title>
-    <builder.include 'seo' description="<builder.var 'description' />" url="<builder.var 'url' />"
-        path="<builder.var 'path' />" />
+    <link rel="alternate" type="application/atom+xml" title="<builder.var 'site-name' />" href="/feed.xml">
+    <title><builder.var 'title' /></title>
+    <builder.include 'seo' title="<builder.var 'title' />" description="<builder.var 'description' />" url="<builder.var 'url' />" />
+    <script src="/js/search.js" defer></script>
     <builder.include 'tag-manager' />

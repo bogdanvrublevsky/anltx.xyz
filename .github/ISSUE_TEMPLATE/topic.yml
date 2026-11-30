@@ -1,0 +1,21 @@
+name: Новая тема
+description: Предложить страницу, которой не хватает в справочнике
+labels: [content, topic]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Тема
+      placeholder: Тест Краскела–Уоллиса
+    validations:
+      required: true
+  - type: input
+    id: section
+    attributes:
+      label: Раздел
+      placeholder: stats/tests
+  - type: textarea
+    id: why
+    attributes:
+      label: Зачем она нужна
+      description: Какую задачу аналитика решает эта страница и с какими страницами связана

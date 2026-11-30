@@ -1,0 +1,621 @@
+[
+    {
+        "slug": "start",
+        "title": "С чего начать",
+        "description": "Как устроен справочник, как по нему двигаться и как предложить правку.",
+        "kind": "nav",
+        "subsections": [
+            {
+                "slug": "about",
+                "title": "О проекте",
+                "description": "Что это за сайт, как устроены страницы и как внести вклад.",
+                "planned": {}
+            }
+        ]
+    },
+    {
+        "slug": "career",
+        "title": "Карьера и роудмапы",
+        "description": "Кем работать с данными, что учить и в каком порядке, как расти по грейдам.",
+        "kind": "nav",
+        "subsections": [
+            {
+                "slug": "tracks",
+                "title": "Треки",
+                "description": "Три направления работы с данными и общий фундамент.",
+                "planned": {
+                    "analytics": "Трек «Аналитика»",
+                    "data-engineering": "Трек «Инженерия данных»",
+                    "data-science": "Трек «Data Science и ML»",
+                    "foundation": "Общий фундамент"
+                }
+            },
+            {
+                "slug": "roles",
+                "title": "Роли",
+                "description": "Чем различаются вакансии с похожими названиями и какой у них стек.",
+                "planned": {
+                    "data-analyst": "Аналитик данных",
+                    "product-analyst": "Продуктовый аналитик",
+                    "bi-analyst": "BI-аналитик",
+                    "marketing-analyst": "Маркетолог-аналитик",
+                    "web-analyst": "Веб-аналитик"
+                }
+            },
+            {
+                "slug": "stages",
+                "title": "Путь по этапам",
+                "description": "Фундамент, Junior, Middle, Senior: темы, проверочные задания и где застревают.",
+                "planned": {
+                    "foundation": "Этап «Фундамент»",
+                    "junior": "Этап «Junior»",
+                    "middle": "Этап «Middle»",
+                    "senior": "Этап «Senior»"
+                }
+            },
+            {
+                "slug": "ladder",
+                "title": "Карьерная лестница",
+                "description": "Грейды и развилка после сеньора.",
+                "planned": {
+                    "grades": "Грейды аналитика",
+                    "expert-path": "Экспертный путь",
+                    "management-path": "Управленческий путь"
+                }
+            },
+            {
+                "slug": "transitions",
+                "title": "Переходы",
+                "description": "Откуда приходят в аналитику и куда уходят из неё.",
+                "planned": {
+                    "bi-to-product": "Из BI в продуктовую аналитику",
+                    "from-marketing": "Из маркетинга в аналитику",
+                    "from-system-analysis": "Из системной аналитики",
+                    "analytics-to-ds": "Из аналитики в Data Science"
+                }
+            },
+            {
+                "slug": "job-search",
+                "title": "Поиск работы",
+                "description": "Как читать вакансии и готовиться к собеседованию.",
+                "planned": {
+                    "vacancy-traps": "Ловушки вакансий",
+                    "interview-prep": "Подготовка к собеседованию",
+                    "interview-tasks": "Типовые задачи на собеседовании"
+                }
+            }
+        ]
+    },
+    {
+        "slug": "math",
+        "title": "Основы математики",
+        "description": "Минимум математики, без которого не понять статистику. Для тех, кто давно не открывал учебник.",
+        "glossary": "stats",
+        "subsections": [
+            {
+                "slug": "probability",
+                "title": "Вероятность",
+                "description": "Базовые понятия и правила.",
+                "planned": {
+                    "random-event": "Случайное событие",
+                    "conditional-probability": "Условная вероятность",
+                    "bayes-formula": "Формула Байеса",
+                    "independence": "Независимость событий"
+                }
+            },
+            {
+                "slug": "random-variables",
+                "title": "Случайные величины",
+                "description": "Как описываются случайные величины.",
+                "planned": {
+                    "expectation": "Математическое ожидание",
+                    "variance": "Дисперсия",
+                    "covariance-correlation": "Ковариация и корреляция"
+                }
+            },
+            {
+                "slug": "distributions",
+                "title": "Распределения",
+                "description": "Распределения, которые встречаются в аналитике, и где именно.",
+                "planned": {
+                    "normal": "Нормальное распределение",
+                    "binomial": "Биномиальное распределение",
+                    "poisson": "Распределение Пуассона",
+                    "lognormal": "Лог-нормальное распределение",
+                    "exponential": "Экспоненциальное распределение"
+                }
+            },
+            {
+                "slug": "limit-theorems",
+                "title": "Предельные теоремы",
+                "description": "Почему статистика вообще работает.",
+                "planned": {
+                    "law-of-large-numbers": "Закон больших чисел",
+                    "clt": "Центральная предельная теорема"
+                }
+            }
+        ]
+    },
+    {
+        "slug": "stats",
+        "title": "Статистика",
+        "description": "Ядро справочника: от описания данных до проверки гипотез и моделей.",
+        "glossary": "stats",
+        "subsections": [
+            {
+                "slug": "descriptive",
+                "title": "Описательная статистика",
+                "description": "Как кратко описать выборку и её форму.",
+                "planned": {
+                    "percentiles": "Квантили и перцентили",
+                    "standard-deviation": "Стандартное отклонение",
+                    "outliers": "Выбросы и что с ними делать",
+                    "histogram": "Гистограмма",
+                    "skewness": "Асимметрия и тяжёлые хвосты"
+                }
+            },
+            {
+                "slug": "estimation",
+                "title": "Выборки и оценивание",
+                "description": "От выборки к генеральной совокупности.",
+                "planned": {
+                    "sampling-bias": "Выборка и смещение",
+                    "standard-error": "Стандартная ошибка"
+                }
+            },
+            {
+                "slug": "hypothesis-testing",
+                "title": "Проверка гипотез",
+                "description": "Логика и язык проверки гипотез.",
+                "planned": {
+                    "null-hypothesis": "Нулевая и альтернативная гипотезы"
+                }
+            },
+            {
+                "slug": "tests",
+                "title": "Статистические тесты",
+                "description": "Справочник тестов по единому шаблону.",
+                "planned": {
+                    "welch": "t-тест Уэлча",
+                    "fisher-exact": "Точный тест Фишера",
+                    "paired-t-test": "Парный t-тест"
+                }
+            },
+            {
+                "slug": "anova",
+                "title": "Дисперсионный анализ",
+                "description": "Сравнение средних в нескольких группах.",
+                "planned": {
+                    "one-way": "Однофакторный ANOVA",
+                    "two-way": "Двухфакторный ANOVA",
+                    "post-hoc": "Post-hoc сравнения"
+                }
+            },
+            {
+                "slug": "multiple-comparisons",
+                "title": "Множественные сравнения",
+                "description": "Что делать, когда гипотез много.",
+                "planned": {
+                    "holm": "Метод Холма",
+                    "fdr": "FDR и метод Бенджамини–Хохберга"
+                }
+            },
+            {
+                "slug": "regression",
+                "title": "Регрессия",
+                "description": "Связь между переменными и её интерпретация.",
+                "planned": {
+                    "linear": "Линейная регрессия",
+                    "logistic": "Логистическая регрессия",
+                    "multicollinearity": "Мультиколлинеарность"
+                }
+            },
+            {
+                "slug": "bayesian",
+                "title": "Байесовская статистика",
+                "description": "Альтернативный подход к выводам.",
+                "planned": {
+                    "prior-posterior": "Априорное и апостериорное распределение",
+                    "bayesian-ab": "Байесовский A/B-тест"
+                }
+            },
+            {
+                "slug": "pitfalls",
+                "title": "Ловушки интерпретации",
+                "description": "Как данные обманывают даже аккуратного аналитика.",
+                "planned": {
+                    "simpson-paradox": "Парадокс Симпсона",
+                    "survivorship-bias": "Ошибка выжившего",
+                    "goodhart-law": "Закон Гудхарта",
+                    "regression-to-mean": "Регрессия к среднему"
+                }
+            }
+        ]
+    },
+    {
+        "slug": "experiments",
+        "title": "Эксперименты и причинность",
+        "description": "A/B-тесты от гипотезы до вывода и оценка эффекта, когда эксперимент провести нельзя.",
+        "glossary": "experiments",
+        "subsections": [
+            {
+                "slug": "design",
+                "title": "Дизайн эксперимента",
+                "description": "Подготовка теста до запуска.",
+                "planned": {
+                    "hypothesis": "Гипотеза эксперимента",
+                    "metrics-choice": "Выбор метрик для теста",
+                    "randomization": "Рандомизация",
+                    "mde": "MDE — минимальный детектируемый эффект",
+                    "ab-test-planning": "Как спланировать A/B-тест"
+                }
+            },
+            {
+                "slug": "analysis",
+                "title": "Анализ результатов",
+                "description": "Как правильно посчитать итог.",
+                "planned": {
+                    "ratio-metrics": "Ratio-метрики",
+                    "bucketing": "Бакетизация",
+                    "interpretation": "Интерпретация результата теста"
+                }
+            },
+            {
+                "slug": "variance-reduction",
+                "title": "Снижение дисперсии",
+                "description": "Как ускорить тесты без потери качества.",
+                "planned": {
+                    "stratification": "Стратификация",
+                    "post-stratification": "Пост-стратификация"
+                }
+            },
+            {
+                "slug": "pitfalls",
+                "title": "Типичные ошибки",
+                "description": "Что ломает выводы эксперимента.",
+                "planned": {
+                    "novelty-effect": "Эффект новизны",
+                    "network-effects": "Сетевые эффекты"
+                }
+            },
+            {
+                "slug": "advanced",
+                "title": "Продвинутые методы",
+                "description": "Нестандартные дизайны экспериментов.",
+                "planned": {
+                    "sequential-testing": "Последовательное тестирование",
+                    "multi-armed-bandits": "Многорукие бандиты",
+                    "switchback": "Switchback-тесты"
+                }
+            },
+            {
+                "slug": "quasi",
+                "title": "Квазиэксперименты",
+                "description": "Оценка эффекта без A/B-теста.",
+                "planned": {
+                    "diff-in-diff": "Difference-in-differences",
+                    "synthetic-control": "Синтетический контроль",
+                    "rdd": "Regression discontinuity",
+                    "instrumental-variables": "Инструментальные переменные"
+                }
+            }
+        ]
+    },
+    {
+        "slug": "metrics",
+        "title": "Метрики",
+        "description": "Какие метрики бывают, как их считать и как связать в систему от North Star до рычагов.",
+        "glossary": "metrics",
+        "subsections": [
+            {
+                "slug": "north-star",
+                "title": "North Star Metric",
+                "description": "Три вида NSM, критерии хорошей NSM и как её выбрать.",
+                "planned": {
+                    "nsm-types": "Виды North Star",
+                    "nsm-criteria": "Критерии хорошей NSM",
+                    "vanity-metrics": "Плохие NSM и vanity-метрики"
+                }
+            },
+            {
+                "slug": "frameworks",
+                "title": "Фреймворки и иерархии",
+                "description": "Как выстроить систему метрик: деревья, пирамиды, AARRR и HEART.",
+                "planned": {
+                    "metric-tree": "Дерево метрик",
+                    "metric-pyramid": "Пирамида метрик",
+                    "aarrr": "AARRR",
+                    "heart": "HEART",
+                    "input-output": "Input- и output-метрики",
+                    "leading-lagging": "Опережающие и запаздывающие метрики",
+                    "guardrails": "Guardrail-метрики"
+                }
+            },
+            {
+                "slug": "tree-builder",
+                "title": "Конструктор дерева",
+                "description": "Как собрать дерево метрик под незнакомый продукт.",
+                "planned": {
+                    "monetization-archetypes": "Архетипы по способу монетизации",
+                    "step-by-step": "Пошаговая сборка дерева"
+                }
+            },
+            {
+                "slug": "product",
+                "title": "Продуктовые метрики",
+                "description": "Вовлечение, удержание и конверсия.",
+                "planned": {
+                    "dau-mau": "DAU, MAU и stickiness",
+                    "funnel-conversion": "Конверсия воронки",
+                    "cohort-analysis": "Когортный анализ"
+                }
+            },
+            {
+                "slug": "financial",
+                "title": "Финансовые метрики",
+                "description": "Деньги и юнит-экономика.",
+                "planned": {
+                    "arpu": "ARPU и ARPPU",
+                    "ltv": "LTV",
+                    "cac": "CAC",
+                    "unit-economics": "Юнит-экономика"
+                }
+            },
+            {
+                "slug": "marketing",
+                "title": "Маркетинговые метрики",
+                "description": "Оценка каналов и кампаний.",
+                "planned": {
+                    "attribution": "Модели атрибуции",
+                    "romi": "ROMI",
+                    "mmm": "Marketing Mix Modeling"
+                }
+            },
+            {
+                "slug": "cards",
+                "title": "Карточки метрик",
+                "description": "Одна метрика на страницу: формула, SQL, место в дереве, контр-метрики.",
+                "planned": {
+                    "gmv": "GMV",
+                    "aov": "Средний чек (AOV)",
+                    "completed-orders": "Completed orders",
+                    "nrr": "NRR"
+                }
+            },
+            {
+                "slug": "industries",
+                "title": "Индустрии",
+                "description": "Готовое дерево метрик по каждой индустрии с разбором реальных компаний.",
+                "planned": {
+                    "marketplace": "Метрики маркетплейса",
+                    "ride-hailing": "Метрики такси и доставки",
+                    "b2b-saas": "Метрики B2B SaaS",
+                    "streaming": "Метрики стриминга и подписок"
+                }
+            }
+        ]
+    },
+    {
+        "slug": "data",
+        "title": "Работа с данными",
+        "description": "Как достать, подготовить и проверить данные до анализа.",
+        "glossary": "data",
+        "subsections": [
+            {
+                "slug": "sql",
+                "title": "SQL",
+                "description": "Язык запросов от основ до оптимизации.",
+                "glossary": "sql",
+                "planned": {
+                    "joins": "JOIN",
+                    "group-by": "GROUP BY и агрегаты",
+                    "cte": "CTE — общие табличные выражения",
+                    "optimization": "Оптимизация запросов",
+                    "select-star": "Почему SELECT * — плохая идея"
+                }
+            },
+            {
+                "slug": "modeling",
+                "title": "Моделирование данных",
+                "description": "Как устроено хранилище.",
+                "planned": {
+                    "star-schema": "Схема «звезда»",
+                    "dwh-layers": "Слои DWH",
+                    "scd": "Медленно меняющиеся измерения",
+                    "etl-elt": "ETL и ELT"
+                }
+            },
+            {
+                "slug": "quality",
+                "title": "Качество данных",
+                "description": "Как не анализировать мусор.",
+                "planned": {
+                    "data-checks": "Проверки данных",
+                    "deduplication": "Дедупликация",
+                    "anomaly-detection": "Поиск аномалий в данных"
+                }
+            }
+        ]
+    },
+    {
+        "slug": "tools",
+        "title": "Инструменты",
+        "description": "Что умеет инструмент, когда его выбрать и как решить типовые задачи.",
+        "subsections": [
+            {
+                "slug": "python",
+                "title": "Python",
+                "description": "Библиотеки для анализа.",
+                "planned": {
+                    "pandas": "pandas",
+                    "polars": "polars",
+                    "scipy-stats": "scipy.stats",
+                    "statsmodels": "statsmodels",
+                    "jupyter": "Jupyter"
+                }
+            },
+            {
+                "slug": "databases",
+                "title": "Базы данных",
+                "description": "Особенности СУБД для аналитики.",
+                "planned": {
+                    "postgresql": "PostgreSQL",
+                    "clickhouse": "ClickHouse",
+                    "bigquery": "BigQuery"
+                }
+            },
+            {
+                "slug": "bi",
+                "title": "BI-системы",
+                "description": "Построение дашбордов.",
+                "planned": {
+                    "superset": "Superset",
+                    "metabase": "Metabase",
+                    "datalens": "DataLens",
+                    "tableau": "Tableau",
+                    "power-bi": "Power BI"
+                }
+            },
+            {
+                "slug": "spreadsheets",
+                "title": "Таблицы",
+                "description": "Excel и Google Sheets для аналитика.",
+                "planned": {
+                    "pivot-tables": "Сводные таблицы",
+                    "formulas": "Полезные формулы"
+                }
+            },
+            {
+                "slug": "web-analytics",
+                "title": "Веб-аналитика",
+                "description": "Счётчики, разметка событий и менеджеры тегов.",
+                "planned": {
+                    "utm": "UTM-метки",
+                    "event-tracking": "Разметка событий",
+                    "gtm": "Google Tag Manager",
+                    "yandex-metrica": "Яндекс Метрика"
+                }
+            }
+        ]
+    },
+    {
+        "slug": "ml",
+        "title": "ML для аналитиков",
+        "description": "Машинное обучение в объёме, который нужен аналитику, а не ML-инженеру.",
+        "glossary": "ml",
+        "subsections": [
+            {
+                "slug": "time-series",
+                "title": "Временные ряды",
+                "description": "Структура ряда, прогнозирование и проверка прогнозов.",
+                "planned": {
+                    "trend-seasonality": "Сезонность и тренд",
+                    "autocorrelation": "Автокорреляция",
+                    "stationarity": "Стационарность и дифференцирование",
+                    "exponential-smoothing": "Экспоненциальное сглаживание и Хольт–Уинтерс",
+                    "arima": "Семейство ARIMA/SARIMAX",
+                    "prophet": "Prophet",
+                    "backtesting": "Бэктест прогноза",
+                    "forecast-errors": "Метрики ошибки прогноза: MAE, RMSE, MAPE, MASE"
+                }
+            },
+            {
+                "slug": "classification",
+                "title": "Классификация",
+                "description": "Как оценить модель, которая отвечает «да» или «нет».",
+                "planned": {
+                    "confusion-matrix": "Матрица ошибок",
+                    "precision-recall": "Precision и Recall",
+                    "roc-auc": "ROC и AUC",
+                    "threshold": "Выбор порога",
+                    "overfitting": "Переобучение"
+                }
+            },
+            {
+                "slug": "clustering",
+                "title": "Кластеризация и сегментация",
+                "description": "Группировка пользователей и клиентов.",
+                "planned": {
+                    "k-means": "k-means"
+                }
+            },
+            {
+                "slug": "uplift",
+                "title": "Uplift-моделирование",
+                "description": "На кого действует воздействие.",
+                "planned": {
+                    "what-is-uplift": "Что такое uplift",
+                    "uplift-models": "Модели uplift"
+                }
+            }
+        ]
+    },
+    {
+        "slug": "viz",
+        "title": "Визуализация и коммуникация",
+        "description": "Как донести результат анализа до людей.",
+        "subsections": [
+            {
+                "slug": "charts",
+                "title": "Визуализация",
+                "description": "Выбор и оформление графиков.",
+                "planned": {
+                    "chart-choice": "Как выбрать тип графика",
+                    "chart-mistakes": "Типичные ошибки в графиках"
+                }
+            },
+            {
+                "slug": "dashboards",
+                "title": "Дашборды",
+                "description": "Проектирование дашбордов.",
+                "planned": {
+                    "principles": "Принципы хорошего дашборда",
+                    "dashboard-metrics": "Метрики на дашборде"
+                }
+            },
+            {
+                "slug": "reporting",
+                "title": "Отчёты и сторителлинг",
+                "description": "Как писать выводы.",
+                "planned": {
+                    "report-structure": "Структура аналитического отчёта",
+                    "presenting-ab": "Как презентовать результаты теста"
+                }
+            }
+        ]
+    },
+    {
+        "slug": "domains",
+        "title": "Области аналитики",
+        "description": "Вход по сфере работы: специфика, ключевые вопросы бизнеса и маршрут по справочнику.",
+        "kind": "routes",
+        "planned": {
+            "marketing": "Маркетинговая аналитика",
+            "web": "Веб-аналитика",
+            "finance": "Финансовая аналитика",
+            "sales": "Аналитика продаж и CRM",
+            "retail": "Аналитика ритейла и e-commerce",
+            "operations": "Операционная аналитика и логистика",
+            "risk": "Риски и антифрод",
+            "hr": "HR-аналитика",
+            "gamedev": "Игровая аналитика"
+        }
+    },
+    {
+        "slug": "cheatsheets",
+        "title": "Шпаргалки",
+        "description": "Сжатые схемы выбора и таблицы для быстрого взгляда. Каждая ведёт на полные страницы справочника.",
+        "kind": "nav",
+        "planned": {
+            "which-chart": "Какой график выбрать",
+            "sql-window-functions": "Оконные функции SQL на одной странице",
+            "metrics-formulas": "Формулы продуктовых метрик"
+        }
+    },
+    {
+        "slug": "glossary",
+        "title": "Глоссарий",
+        "description": "Термины с короткими определениями и английскими эквивалентами.",
+        "kind": "glossary"
+    }
+]

@@ -1,6 +1,7 @@
 {
     "site-name": "ANLTX",
     "domain": "https://anltx.xyz",
+    "repository": "https://github.com/bogdanvrublevsky/omni-landing",
     "gtm-id": "GTM-K9R6XK6R",
     "disqus-shortname": "anltx-xyz-ru"
 }

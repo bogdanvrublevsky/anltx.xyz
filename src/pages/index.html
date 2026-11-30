@@ -1,128 +1,77 @@
-<builder.meta title="ANLTX — жизнь сквозь призму аналитики"
-    description="Блог аналитика про жизнь и работу. Полезные материалы для аналитиков любого уровня." path="" />
-<builder.include 'site-head' title="<builder.var 'title' />" description="<builder.var 'description' />"
-    url="<builder.var 'url' />" path="<builder.var 'path' />" log-active="" things-active="" />
+<builder.meta title="ANLTX — справочник аналитика"
+    description="Статистика, A/B-тесты, метрики и SQL простым языком: справочник, уроки, рецепты и шпаргалки для аналитиков любого уровня." />
+<builder.include 'site-head' title="<builder.var 'title' />" description="<builder.var 'description' />" url="<builder.var 'url' />" />
 
-<section>
-    <h2 class="section-title">Все что нужно знать об аналитике в одном месте</h2>
-    <div class="contents-tree">
-        <ul>
-            <li class="contents--card contents--begin">С чего начать
-                <ul>
-                    <li><a href="/about/">О проекте</a></li>
-                    <li><a href="/roadmap/">Роудмапы аналитиков</a></li>
-                </ul>
-            </li>
-            <li class="contents--group">
-                <ul>
-                    <li class="contents--card">Основы математики
-                        <ul>
-                            <li>Вероятность</li>
-                            <li>Случайные величины</li>
-                            <li>Распределения</li>
-                            <li>Предельные теоремы</li>
-                        </ul>
-                    </li>
-                    <li class="contents--card">Эксперименты и причинность
-                        <ul>
-                            <li>Дизайн эксперимента</li>
-                            <li>Анализ результатов</li>
-                            <li>Снижение дисперсии</li>
-                            <li>Типичные ошибки</li>
-                            <li>Продвинутые методы</li>
-                            <li>Квазиэксперименты</li>
-                        </ul>
-                    </li>
-                </ul>
-            </li>
-            <li class="contents--group">
-                <ul>
-                    <li class="contents--card">Статистика
-                        <ul>
-                            <li>Описательная статистика</li>
-                            <li>Выборки и оценивание</li>
-                            <li>Проверка гипотез</li>
-                            <li>Статистические тесты</li>
-                            <li>Множественные сравнения</li>
-                            <li>Регрессия</li>
-                            <li>Байесовская статистика</li>
-                        </ul>
-                    </li>
-                    <li class="contents--card">Метрики и продуктовая аналитика
-                        <ul>
-                            <li>Фреймворки метрик</li>
-                            <li>Продуктовые метрики</li>
-                            <li>Финансовые метрики</li>
-                            <li>Маркетинговые метрики</li>
-                        </ul>
-                    </li>
-                </ul>
-            </li>
-            <li class="contents--card">Работа с данными
-                <ul>
-                    <li>SQL</li>
-                    <li>Моделирование данных</li>
-                    <li>Качество данных</li>
-                </ul>
-            </li>
-            <li class="contents--card">Инструменты
-                <ul>
-                    <li>Python</li>
-                    <li>Базы данных</li>
-                    <li>BI-системы</li>
-                    <li>Таблицы</li>
-                </ul>
-            </li>
-            <li class="contents--card">ML для аналитиков
-                <ul>
-                    <li>Временные ряды</li>
-                    <li>Кластеризация и сегментация</li>
-                    <li>Uplift-моделирование</li>
-                </ul>
-            </li>
-            <li class="contents--card">Визуализация и коммуникация
-                <ul>
-                    <li>Визуализация</li>
-                    <li>Дашборды</li>
-                    <li>Отчёты и сторителлинг</li>
-                </ul>
-            </li>
-            <li class="contents--card contents--areas">Области аналитики
-                <ul>
-                    <li>Продуктовая</li>
-                    <li>Маркетинговая</li>
-                    <li>Веб-аналитика</li>
-                    <li>Финансовая</li>
-                    <li>Продажи и CRM</li>
-                    <li>Ритейл и e-commerce</li>
-                    <li>Операционная и логистика</li>
-                    <li>Риски и антифрод</li>
-                    <li>HR-аналитика</li>
-                    <li>Игровая</li>
-                </ul>
-            </li>
-            <li class="contents--card contents--cheats">Шпаргалки</li>
-            <li class="contents--card contents--gloss">Глоссарий</li>
-        </ul>
-    </div>
+<section class="hero">
+    <h1 class="hero__title">Справочник аналитика</h1>
+    <p class="hero__lead">Статистика, эксперименты, метрики и данные простым языком. Каждая страница знает, что нужно прочитать до неё и куда идти дальше.</p>
+    <ul class="hero__stats">
+        <li><b><builder.var 'count-pages' /></b> страниц</li>
+        <li><b><builder.var 'count-terms' /></b> терминов</li>
+        <li><b><builder.var 'count-planned' /></b> тем в планах</li>
+    </ul>
+</section>
+
+<section class="scenarios" aria-labelledby="scenarios-title">
+    <h2 class="section-title" id="scenarios-title">С какой задачей вы пришли?</h2>
+    <ul class="scenarios__list">
+        <li class="scenario">
+            <h3 class="scenario__title">Запускаю A/B-тест</h3>
+            <p class="scenario__text">Посчитать выборку, не сломать рандомизацию и честно прочитать результат.</p>
+            <a href="/cheatsheets/ab-launch-checklist/">Чек-лист запуска</a>
+            <a href="/experiments/design/sample-size/">Калькулятор выборки</a>
+            <a href="/experiments/">Все про эксперименты</a>
+        </li>
+        <li class="scenario">
+            <h3 class="scenario__title">Готовлюсь к собеседованию</h3>
+            <p class="scenario__text">Проверка гипотез, статтесты и A/B — то, о чём спрашивают почти всегда.</p>
+            <a href="/stats/hypothesis-testing/p-value/">Что такое p-value</a>
+            <a href="/cheatsheets/which-stat-test/">Какой тест выбрать</a>
+            <a href="/stats/hypothesis-testing/">Проверка гипотез</a>
+        </li>
+        <li class="scenario">
+            <h3 class="scenario__title">Строю метрики продукта</h3>
+            <p class="scenario__text">Удержание, когорты, сегменты и связь метрик между собой.</p>
+            <a href="/domains/product/">Продуктовая аналитика</a>
+            <a href="/metrics/product/retention/">Retention</a>
+            <a href="/metrics/">Все метрики</a>
+        </li>
+        <li class="scenario">
+            <h3 class="scenario__title">Забыл термин</h3>
+            <p class="scenario__text">Короткие определения с английскими эквивалентами и ссылками на подробности.</p>
+            <a href="/glossary/">Глоссарий</a>
+            <a href="/start/about/how-to-read/">Как устроен справочник</a>
+        </li>
+    </ul>
+</section>
+
+<section class="sections" id="map" aria-labelledby="map-title">
+    <h2 class="section-title" id="map-title">Все разделы</h2>
+    <builder.var 'sections-map' />
+</section>
+
+<section class="latest" aria-labelledby="latest-title">
+    <h2 class="section-title" id="latest-title">Новое и обновлённое</h2>
+    <builder.var 'latest' />
+    <p class="latest__more">Следите за обновлениями через <a href="/feed.xml">RSS</a>.</p>
 </section>
 
 <section class="section-web-analytics">
-    <h3 class="section-web-analytics--title">На этом сайте за вами следят</h3>
-    <p>Мы используем инструменты веб-аналитики для измерения метрик вовлечённости и SEO-оптимизации. Все данные
-        анонимизируются и не содержат никакой персональной информации.</p>
+    <h2 class="section-title">На этом сайте за вами следят</h2>
+    <p>Мы используем инструменты веб-аналитики, чтобы понимать, какие страницы полезны, и улучшать справочник. Данные
+        анонимизируются и не содержат персональной информации.</p>
 </section>
 
 <section class="section-about" id="about">
-    <img class="section-about--image" src="/img/founder.png" alt="Богдан Врублевский">
-    <div class="section-about--content">
+    <img class="section-about__image" src="/img/founder.png" alt="Богдан Врублевский">
+    <div class="section-about__content">
         <div class="roller">
             <builder.include 'roller-tools' />
         </div>
         <div>
-            <h3 class="section-about--heading">О создателе</h3>
+            <h2 class="section-about__heading">О создателе</h2>
             <p>В аналитике с 2020. Верю в цифры и в то, что их можно объяснить без матана. Сам работаю руками. Строю
-                системы и решаю проблемы. Иногда — чужие. Чаще — свои. Пишу о данных простым языком</p>
+                системы и решаю проблемы. Иногда — чужие. Чаще — свои. Пишу о данных простым языком.</p>
         </div>
         <div class="roller">
             <builder.include 'roller-technology' />

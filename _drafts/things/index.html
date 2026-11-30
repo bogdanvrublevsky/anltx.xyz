@@ -1,0 +1,29 @@
+<builder.meta
+    title="Штуки — ANLTX"
+    description="Полезные статьи/инструменты которые я сам использую"
+    path="things/"
+/>
+<builder.include 'site-head'
+    title="<builder.var 'title' />"
+    description="<builder.var 'description' />"
+    url="<builder.var 'url' />"
+    path="<builder.var 'path' />"
+    log-active=""
+    things-active="site-nav__link--active"
+/>
+<main>
+<section class="section-things">
+    <h3 class="section-things__heading">Штуки</h3>
+    <p>Полезные статьи/инструменты которые я сам использую</p>
+    <div class="section-things__list">
+        <builder.each 'ru/things' sort="-date">
+        <article class="card">
+            <h4 class="card__title"><a href="<builder.var 'url' />"><builder.var 'card-title' /></a></h4>
+            <span><builder.var 'description' /></span>
+            <div class="card__tags"><builder.var 'tags-html' /></div>
+        </article>
+        </builder.each>
+    </div>
+</section>
+</main>
+<builder.include 'site-foot' />

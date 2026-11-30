@@ -1,0 +1,29 @@
+<builder.include 'site-head' title="<builder.var 'page-title' />" description="<builder.var 'description' />" url="<builder.var 'url' />" />
+<article class="article article--<builder.var 'type' />">
+    <builder.var 'breadcrumbs' />
+    <header class="article__header">
+        <div class="badges"><builder.var 'badges' /></div>
+        <h1 class="article__title"><builder.var 'heading' /></h1>
+        <p class="article__lead"><builder.var 'description' /></p>
+        <builder.var 'aliases' />
+    </header>
+    <builder.var 'prerequisites' />
+    <builder.var 'pair' />
+    <div class="article__layout">
+        <builder.var 'toc' />
+        <div class="article__body prose">
+            <builder.template.content />
+        </div>
+    </div>
+    <builder.var 'collection' />
+    <builder.var 'pager' />
+    <div class="article__links">
+        <builder.var 'next-steps' />
+        <builder.var 'see-also' />
+    </div>
+    <footer class="article__footer">
+        <builder.var 'footer' />
+    </footer>
+</article>
+<builder.include 'disqus-ru' url="<builder.var 'url' />" identifier="<builder.var 'identifier' />" />
+<builder.include 'site-foot' />

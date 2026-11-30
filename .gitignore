@@ -1,4 +1,7 @@
 build/
 tmp_build/
 __pycache__/
-_drafts
+.claude/
+CLAUDE.md
+AGENTS.md
+.mcp.json

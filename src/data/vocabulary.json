@@ -1,0 +1,62 @@
+{
+    "types": {
+        "lesson": "Урок",
+        "reference": "Справочник",
+        "guide": "Гайд",
+        "recipe": "Рецепт",
+        "cheatsheet": "Шпаргалка",
+        "metric": "Карточка метрики"
+    },
+    "levels": {
+        "basic": "Базовый",
+        "intermediate": "Средний",
+        "advanced": "Продвинутый"
+    },
+    "domains": {
+        "product": "Продуктовая",
+        "marketing": "Маркетинговая",
+        "web": "Веб-аналитика",
+        "finance": "Финансовая",
+        "sales": "Продажи и CRM",
+        "retail": "Ритейл и e-commerce",
+        "operations": "Операционная и логистика",
+        "risk": "Риски и антифрод",
+        "hr": "HR-аналитика",
+        "gamedev": "Игровая"
+    },
+    "industries": {
+        "marketplace": "Маркетплейсы",
+        "ride-hailing": "Такси и доставка",
+        "foodtech": "Доставка еды",
+        "travel": "Путешествия",
+        "ecommerce": "Интернет-магазины",
+        "fintech": "Банкинг и финтех",
+        "restaurants": "Ресторанные сети",
+        "classifieds": "Классифайды",
+        "social": "Соцсети и контент",
+        "search": "Поисковые сервисы",
+        "streaming": "Стриминг и подписки",
+        "b2b-saas": "B2B SaaS",
+        "messengers": "Мессенджеры",
+        "edtech": "EdTech",
+        "ai-products": "AI-продукты"
+    },
+    "tools": {
+        "postgresql": "PostgreSQL",
+        "clickhouse": "ClickHouse",
+        "bigquery": "BigQuery",
+        "python": "Python",
+        "pandas": "pandas",
+        "scipy": "SciPy",
+        "statsmodels": "statsmodels",
+        "excel": "Excel"
+    },
+    "glossary": {
+        "stats": "Статистика",
+        "experiments": "Эксперименты",
+        "metrics": "Бизнес-метрики",
+        "data": "Инженерия данных",
+        "sql": "SQL",
+        "ml": "ML"
+    }
+}

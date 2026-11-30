@@ -1,0 +1,10 @@
+<builder.include 'site-head' title="<builder.var 'page-title' />" description="<builder.var 'description' />" url="<builder.var 'url' />" />
+<section class="listing">
+    <builder.var 'breadcrumbs' />
+    <header class="listing__header">
+        <h1 class="listing__title"><builder.var 'heading' /></h1>
+        <p class="listing__lead"><builder.var 'description' /></p>
+    </header>
+    <builder.template.content />
+</section>
+<builder.include 'site-foot' />

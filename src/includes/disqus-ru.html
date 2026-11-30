@@ -1,15 +1,4 @@
-<div id="disqus_thread"></div>
-<script>
-    var disqus_config = function () {
-        this.page.url = "<builder.var 'domain' /><builder.var 'url' />";
-        this.page.identifier = "<builder.var 'identifier' />";
-    };
-    (function () {
-        var d = document, s = d.createElement('script');
-        s.src = 'https://<builder.var 'disqus-shortname' />.disqus.com/embed.js';
-        s.setAttribute('data-timestamp', +new Date());
-        (d.head || d.body).appendChild(s);
-    })();
-</script>
-<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by
-        Disqus.</a></noscript>
+<section class="comments">
+    <div id="disqus_thread" data-url="<builder.var 'domain' /><builder.var 'url' />" data-identifier="<builder.var 'identifier' />" data-shortname="<builder.var 'disqus-shortname' />"></div>
+</section>
+<script src="/js/comments.js" defer></script>

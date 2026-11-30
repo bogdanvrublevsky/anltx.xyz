@@ -11,6 +11,9 @@ from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 
+from knowledge import Generated, Site, scaffold
+from markup import BuildError
+
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 PAGES = SRC / "pages"
@@ -33,7 +36,10 @@ EACH_OPTIONS = {"sort", "limit"}
 
 ASSET = re.compile(r"<builder\.asset" + ATTRIBUTES + r"\s*/>")
 HEAD_END = re.compile(r"</head>")
-ASSET_TAGS = {"style": '<link rel="stylesheet" href="/{src}">'}
+ASSET_TAGS = {
+    "style": '<link rel="stylesheet" href="/{src}">',
+    "script": '<script src="/{src}" defer></script>',
+}
 
 USE = re.compile(r"""<builder\.template\s+(['"])([\w./-]+)\1\s*/>""")
 SLOT = re.compile(r"<builder\.template\.([\w-]+)>(.*?)</builder\.template\.\1>", re.S)
@@ -87,10 +93,6 @@ ERROR_PAGE = (
     '<h1 style="font-size:18px;color:#ff6b6b">Build error</h1>'
     '<pre style="white-space:pre-wrap;font-size:15px">{message}</pre></body></html>'
 )
-
-
-class BuildError(Exception):
-    pass
 
 
 @dataclass
@@ -272,9 +274,36 @@ def classify_sql(match):
     return kind, match.group()
 
 
+PYTHON_KEYWORDS = {
+    "False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def",
+    "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is",
+    "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield",
+}
+
+PYTHON = re.compile(
+    r"(?P<comment>#[^\n]*)"
+    r"|(?P<string>[rbfuRBFU]{0,2}(?:\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'))"
+    r"|(?P<number>\b\d+(?:\.\d+)?(?:e-?\d+)?\b)"
+    r"|(?P<word>[A-Za-z_]\w*)(?P<call>\s*\()?"
+    r"|(?P<operator>==|!=|<=|>=|\*\*|//|[=<>+\-*/%@])",
+)
+
+
+def classify_python(match):
+    kind = match.lastgroup
+    if kind in ("word", "call"):
+        word = match.group("word")
+        if word in PYTHON_KEYWORDS:
+            return "keyword", word
+        return ("function" if match.group("call") else None), word
+    return kind, match.group()
+
+
 LANGUAGES = {
     "sql": (SQL, classify_sql),
+    "python": (PYTHON, classify_python),
     "text": None,
+    "bash": None,
 }
 
 
@@ -403,6 +432,9 @@ def replace(source, destination):
     source.rename(destination)
 
 
+VERBOSE = False
+
+
 class State:
     version = 0
     error = None
@@ -488,14 +520,28 @@ def serve(build_site, source, output, port):
             pass
 
 
+def generated_pages(site, shared, taken):
+    pages = []
+    for item in site.pages():
+        if item.target in taken:
+            raise BuildError(f"url conflict {item.url}: {taken[item.target]} and {item.origin}")
+        taken[item.target] = item.origin
+        variables = {**shared, **item.variables, "url": item.url}
+        pages.append(Page(item.path, item.target, item.target, item.origin, item.url, item.html, variables, item.assets))
+    return pages
+
+
 def build():
     config = load_config(CONFIG)
+    site = Site(SRC, config)
+    shared = {**config, **site.globals()}
     entries = collect_pages(PAGES)
-    assets = collect_assets(ASSETS, entries)
     for page in entries:
         page.html, meta = read_meta(page.path.read_text(encoding="utf-8"), page.origin)
         page.html, page.assets = read_assets(page.html, page.origin)
-        page.variables = {**config, **meta, "url": page.url}
+        page.variables = {**shared, **meta, "url": page.url}
+    entries += generated_pages(site, shared, {page.target: page.origin for page in entries})
+    assets = collect_assets(ASSETS, entries)
     clean(TMP)
     rendered = []
     for page in entries:
@@ -508,22 +554,44 @@ def build():
         rendered.append((page, markup))
     for path, rel in assets:
         copy_file(path, TMP / rel)
-    produced = {page.target.as_posix() for page in entries} | {rel.as_posix() for _, rel in assets}
-    warnings = check_links(rendered, produced)
+    extra = site.files(page.url for page in entries if page.target.as_posix() != "404.html")
+    for name, text in extra.items():
+        write_page(text, TMP / name)
+    produced = {page.target.as_posix() for page in entries} | {rel.as_posix() for _, rel in assets} | set(extra)
+    warnings = site.warnings + check_links(rendered, produced)
     replace(TMP, OUT)
-    for url in sorted(page.url for page in entries):
-        print(f"  {url}")
+    if VERBOSE:
+        for url in sorted(page.url for page in entries):
+            print(f"  {url}")
     for warning in warnings:
         print(f"warning: {warning}")
     print(f"built {len(entries)} page(s) -> {OUT.relative_to(ROOT)}/", flush=True)
 
 
+USAGE = """usage:
+  python builder.py                 build the site into build/
+  python builder.py serve [port]    build, watch src/ and serve with live reload
+  python builder.py plan            coverage by section and the most wanted planned pages
+  python builder.py new <id> [type] create content/<id>.md from a scaffold (type: reference by default)"""
+
+
 def main(args):
-    if args[:1] == ["serve"]:
-        serve(build, SRC, OUT, int(args[1]) if len(args) > 1 else 8080)
-        return
+    global VERBOSE
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     try:
-        build()
+        if args[:1] == ["serve"]:
+            serve(build, SRC, OUT, int(args[1]) if len(args) > 1 else 8080)
+        elif args[:1] == ["plan"]:
+            print(Site(SRC, load_config(CONFIG)).plan())
+        elif args[:1] == ["new"] and len(args) in (2, 3):
+            path = scaffold(SRC, args[1], args[2] if len(args) == 3 else "reference")
+            print(f"created {path.relative_to(ROOT)}")
+        elif args[:1] in (["-v"], []):
+            VERBOSE = bool(args)
+            build()
+        else:
+            print(USAGE)
     except BuildError as error:
         sys.exit(f"error: {error}")
 

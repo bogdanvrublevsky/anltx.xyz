@@ -1,0 +1,18 @@
+name: Ошибка на странице
+description: Неточность, опечатка или неработающий пример
+labels: [content, bug]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Страница
+      placeholder: https://anltx.xyz/stats/tests/t-test/
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Что не так
+      description: Процитируйте фрагмент и объясните, как правильно
+    validations:
+      required: true

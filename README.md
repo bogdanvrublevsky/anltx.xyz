@@ -1,39 +1,43 @@
-# anltx.xyz
+# omni-landing
 
-Сайт аналитика: справочник по аналитике, блог и CV. Публикуется на https://anltx.xyz через GitHub Pages.
+Справочник аналитика [anltx.xyz](https://anltx.xyz): статистика, эксперименты, метрики, SQL и инструменты простым языком.
 
-## Как устроено
+## Как это устроено
 
-Статический сайт, который собирает самописный билдер [builder.py](builder.py) (Python 3.13, без зависимостей).
+Сайт статический, собирается `builder.py` на чистом Python 3.11+ без зависимостей и публикуется в GitHub Pages при пуше в `main`.
 
 ```
 src/
-  pages/       страницы (.html), путь файла = URL
-  templates/   каркасы страниц со слотами (<builder.template>)
-  includes/    переиспользуемые куски разметки (<builder.include>)
-  assets/      файлы, копируемые в сборку как есть (css, img, CNAME)
-builder.config.json   глобальные переменные, доступны на всех страницах
-docs/                 план структуры справочника
-build/                результат сборки, не в git
+  content/     страницы справочника в Markdown, путь = адрес страницы
+  data/
+    sections.json    разделы, подразделы и запланированные темы
+    vocabulary.json  типы страниц, уровни, области, индустрии, инструменты
+    glossary.json    термины глоссария без собственных страниц
+  pages/       страницы на HTML: главная, 404, резюме
+  templates/   article.html и listing.html для сгенерированных страниц
+  includes/    шапка, подвал, SEO, комментарии
+  assets/      css, js (поиск, виджеты, формулы), картинки
+builder.py     сборка, dev-сервер, проверка ссылок
+knowledge.py   граф страниц: валидация, связи, разделы, глоссарий, поиск, sitemap, RSS
+markup.py      Markdown и frontmatter
+docs/          исходный план структуры сайта
 ```
-
-Теги билдера: `builder.include`, `builder.var`, `builder.meta`, `builder.template`, `builder.each`, `builder.asset`. SQL-блоки (`language-sql`) подсвечиваются при сборке. Битые внутренние ссылки выводятся предупреждениями.
 
 ## Команды
 
+```bash
+python builder.py serve [port]      # dev-сервер с автообновлением на http://127.0.0.1:8080
+python builder.py                   # сборка в build/
+python builder.py plan              # покрытие разделов и самые востребованные темы
+python builder.py new <id> [type]   # заготовка страницы, например: new stats/tests/welch reference
 ```
-python builder.py          # собрать сайт в build/
-python builder.py serve    # сервер на http://127.0.0.1:8080 с пересборкой и live-reload
-python builder.py serve 3000
-```
 
-## Деплой
+## Как растёт справочник
 
-Пуш в `main` запускает [workflow](.github/workflows/deploy.yml): сборка `python builder.py` и публикация `build/` в ветку `gh-pages`.
-
-## Планы
-
-Структура справочника описана в [docs/](docs/). Это план, а не жёсткая спецификация.
+1. Каждая тема, которую стоит написать, перечислена в `planned` нужного подраздела в `src/data/sections.json`. На сайте такие темы видны в разделах как «В планах».
+2. Страницы ссылаются друг на друга через `[[id]]`, `prerequisites` и `related`. Ссылка на запланированную тему разрешена и отображается серой; каждая такая ссылка увеличивает приоритет темы в `python builder.py plan`.
+3. Новая страница — один файл в `src/content/`. Индексы разделов, главная, глоссарий, поиск, обратные ссылки, sitemap и RSS собираются автоматически. После написания тему убирают из `planned` (сборка напомнит).
+4. Сборка падает на опечатках в ссылках, неизвестных полях и разделах, поэтому каждый pull request проверяется workflow `Check`.
 
 ## Лицензия
 
