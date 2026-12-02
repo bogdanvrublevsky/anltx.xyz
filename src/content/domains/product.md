@@ -37,15 +37,15 @@ updated: 2026-11-27
 |---|---|
 | Удержание | [[metrics/product/retention]], [[metrics/product/churn]] |
 | Вовлечённость | [[metrics/product/dau-mau|DAU/MAU и stickiness]] |
-| Воронки | [[metrics/product/funnel-conversion|конверсия по шагам]] |
+| Воронки | [[methods/funnels/funnel-analysis|конверсия по шагам]] |
 | Деньги | [[metrics/financial/arpu|ARPU и ARPPU]], [[metrics/financial/ltv|LTV]] |
 | Система | [[metrics/north-star/nsm-types|North Star]], [[metrics/frameworks/metric-tree|дерево метрик]] |
 
 ## Методы
 
 - **A/B-тесты** — основной инструмент оценки изменений: [[experiments/design/sample-size|размер выборки]], [[experiments/pitfalls/srm|SRM]], [[experiments/pitfalls/peeking|подглядывание]], [[experiments/variance-reduction/cuped|CUPED]].
-- **Когортный анализ** — как меняется поведение новых пользователей: [[metrics/product/cohort-retention-sql]].
-- **Сегментация** — чем отличаются группы пользователей: [[ml/clustering/rfm]].
+- **Когортный анализ** — как меняется поведение новых пользователей: [[methods/cohorts/cohort-retention-sql]].
+- **Сегментация** — чем отличаются группы пользователей: [[methods/segmentation/rfm]].
 - **Квазиэксперименты** — когда A/B невозможен: [[experiments/quasi/diff-in-diff]].
 
 ## Инструменты

@@ -139,6 +139,7 @@ class Site:
         self.validate()
         self.render_entries()
         self.glossary_terms = self.load_glossary(src / "data" / "glossary.json")
+        self.redirects = self.load_redirects(src / "data" / "redirects.json")
 
     def load_sections(self, data):
         if not isinstance(data, list):
@@ -264,6 +265,8 @@ class Site:
     def reference(self, target, entry, where):
         if not self.exists(target):
             raise BuildError(f"unknown page '{target}' in {where}: write it, or add it to planned in data/sections.json")
+        if target == entry.id and where != entry.origin:
+            raise BuildError(f"page refers to itself in {where}")
         if target != entry.id:
             self.inbound.setdefault(target, set()).add(entry.id)
 
@@ -326,10 +329,14 @@ class Site:
         for term in terms:
             key = term["term"].lower()
             if key in seen:
-                raise BuildError(f"glossary term '{term['term']}' is defined twice")
+                first = seen[key]
+                if not term["target"] or first["target"] != term["target"]:
+                    raise BuildError(f"glossary term '{term['term']}' is defined twice")
+                first["aliases"] = list(dict.fromkeys(first["aliases"] + term["aliases"]))
+                continue
             seen[key] = term
             term["anchor"] = slugify(term["term"])
-        return sorted(terms, key=lambda term: sort_key(term["term"]))
+        return sorted(seen.values(), key=lambda term: sort_key(term["term"]))
 
     def sorted_entries(self, entries):
         order = list(self.types)
@@ -688,6 +695,39 @@ class Site:
             + "\n</feed>\n"
         )
 
+    def load_redirects(self, path):
+        if not path.is_file():
+            return {}
+        data = read_json(path)
+        if not isinstance(data, dict):
+            raise BuildError("data/redirects.json must map old ids to new ids")
+        for old, new in data.items():
+            if not ID.fullmatch(old) or old in self.entries or old in self.nodes:
+                raise BuildError(f"data/redirects.json: '{old}' is not a free old id")
+            if new not in self.entries and new not in self.nodes:
+                raise BuildError(f"data/redirects.json: '{old}' points to unknown page '{new}'")
+        return data
+
+    def redirect_page(self, target):
+        url = url_of(target)
+        location = self.config.get("domain", "") + url
+        lines = [
+            "<!doctype html>",
+            '<html lang="ru">',
+            "<head>",
+            '<meta charset="utf-8">',
+            "<title>Страница переехала</title>",
+            f'<link rel="canonical" href="{attribute(location)}">',
+            '<meta name="robots" content="noindex">',
+            f'<meta http-equiv="refresh" content="0; url={attribute(url)}">',
+            "</head>",
+            "<body>",
+            f'<p>Страница переехала: <a href="{attribute(url)}">{escape(url)}</a></p>',
+            "</body>",
+            "</html>",
+        ]
+        return "\n".join(lines) + "\n"
+
     def robots(self):
         return f"User-agent: *\nAllow: /\n\nSitemap: {self.config.get('domain', '')}/sitemap.xml\n"
 
@@ -697,6 +737,7 @@ class Site:
             "sitemap.xml": self.sitemap(urls),
             "feed.xml": self.feed(),
             "robots.txt": self.robots(),
+            **{f"{old}/index.html": self.redirect_page(new) for old, new in self.redirects.items()},
         }
 
     def plan(self):

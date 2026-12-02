@@ -8,7 +8,7 @@ prerequisites:
   - data/sql/window-functions
   - data/sql/cte
 related:
-  - metrics/product/cohort-analysis
+  - methods/cohorts/cohort-analysis
   - metrics/product/churn
 tags: [sql, retention, cohorts]
 tools: [postgresql, clickhouse]

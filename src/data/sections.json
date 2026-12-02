@@ -29,22 +29,14 @@
                 }
             },
             {
-                "slug": "stages",
-                "title": "Путь по этапам",
-                "description": "Фундамент, Junior, Middle, Senior: темы, проверочные задания и где застревают.",
-                "planned": {
-                    "foundation": "Этап «Фундамент»",
-                    "junior": "Этап «Junior»",
-                    "middle": "Этап «Middle»",
-                    "senior": "Этап «Senior»"
-                }
-            },
-            {
                 "slug": "ladder",
-                "title": "Карьерная лестница",
-                "description": "Грейды и развилка после сеньора.",
+                "title": "Грейды и рост",
+                "description": "Чего ждут от аналитика на каждом грейде и куда расти дальше.",
                 "planned": {
                     "grades": "Грейды аналитика",
+                    "junior": "Junior: что нужно уметь",
+                    "middle": "Middle: что нужно уметь",
+                    "senior": "Senior: что нужно уметь",
                     "expert-path": "Экспертный путь",
                     "management-path": "Управленческий путь"
                 }
@@ -154,7 +146,7 @@
                 "title": "Проверка гипотез",
                 "description": "Логика и язык проверки гипотез.",
                 "planned": {
-                    "null-hypothesis": "Нулевая и альтернативная гипотезы"
+                    "non-inferiority": "Тесты не меньшей эффективности"
                 }
             },
             {
@@ -163,7 +155,6 @@
                 "description": "Справочник тестов по единому шаблону.",
                 "planned": {
                     "welch": "t-тест Уэлча",
-                    "fisher-exact": "Точный тест Фишера",
                     "paired-t-test": "Парный t-тест"
                 }
             },
@@ -212,7 +203,6 @@
                 "planned": {
                     "simpson-paradox": "Парадокс Симпсона",
                     "survivorship-bias": "Ошибка выжившего",
-                    "goodhart-law": "Закон Гудхарта",
                     "regression-to-mean": "Регрессия к среднему"
                 }
             }
@@ -241,7 +231,6 @@
                 "title": "Анализ результатов",
                 "description": "Как правильно посчитать итог.",
                 "planned": {
-                    "ratio-metrics": "Ratio-метрики",
                     "bucketing": "Бакетизация",
                     "interpretation": "Интерпретация результата теста"
                 }
@@ -308,22 +297,14 @@
                 "title": "Фреймворки и иерархии",
                 "description": "Как выстроить систему метрик: деревья, пирамиды, AARRR и HEART.",
                 "planned": {
-                    "metric-tree": "Дерево метрик",
                     "metric-pyramid": "Пирамида метрик",
                     "aarrr": "AARRR",
                     "heart": "HEART",
                     "input-output": "Input- и output-метрики",
                     "leading-lagging": "Опережающие и запаздывающие метрики",
-                    "guardrails": "Guardrail-метрики"
-                }
-            },
-            {
-                "slug": "tree-builder",
-                "title": "Конструктор дерева",
-                "description": "Как собрать дерево метрик под незнакомый продукт.",
-                "planned": {
-                    "monetization-archetypes": "Архетипы по способу монетизации",
-                    "step-by-step": "Пошаговая сборка дерева"
+                    "guardrails": "Guardrail-метрики",
+                    "monetization-archetypes": "Деревья метрик по моделям монетизации",
+                    "goodhart-law": "Закон Гудхарта"
                 }
             },
             {
@@ -332,8 +313,7 @@
                 "description": "Вовлечение, удержание и конверсия.",
                 "planned": {
                     "dau-mau": "DAU, MAU и stickiness",
-                    "funnel-conversion": "Конверсия воронки",
-                    "cohort-analysis": "Когортный анализ"
+                    "completed-orders": "Completed orders"
                 }
             },
             {
@@ -342,9 +322,11 @@
                 "description": "Деньги и юнит-экономика.",
                 "planned": {
                     "arpu": "ARPU и ARPPU",
-                    "ltv": "LTV",
                     "cac": "CAC",
-                    "unit-economics": "Юнит-экономика"
+                    "unit-economics": "Юнит-экономика",
+                    "gmv": "GMV",
+                    "aov": "Средний чек (AOV)",
+                    "nrr": "NRR"
                 }
             },
             {
@@ -358,17 +340,6 @@
                 }
             },
             {
-                "slug": "cards",
-                "title": "Карточки метрик",
-                "description": "Одна метрика на страницу: формула, SQL, место в дереве, контр-метрики.",
-                "planned": {
-                    "gmv": "GMV",
-                    "aov": "Средний чек (AOV)",
-                    "completed-orders": "Completed orders",
-                    "nrr": "NRR"
-                }
-            },
-            {
                 "slug": "industries",
                 "title": "Индустрии",
                 "description": "Готовое дерево метрик по каждой индустрии с разбором реальных компаний.",
@@ -377,6 +348,47 @@
                     "ride-hailing": "Метрики такси и доставки",
                     "b2b-saas": "Метрики B2B SaaS",
                     "streaming": "Метрики стриминга и подписок"
+                }
+            }
+        ]
+    },
+    {
+        "slug": "methods",
+        "title": "Методы анализа",
+        "description": "Приёмы, которыми аналитик отвечает на вопросы бизнеса: сегментация, когорты, воронки и поиск причин изменений.",
+        "glossary": "metrics",
+        "subsections": [
+            {
+                "slug": "segmentation",
+                "title": "Сегментация",
+                "description": "Как разделить клиентов или товары на группы, с которыми можно работать по-разному.",
+                "planned": {
+                    "abc-xyz": "ABC/XYZ-анализ"
+                }
+            },
+            {
+                "slug": "cohorts",
+                "title": "Когорты",
+                "description": "Как сравнивать пользователей, пришедших в разное время, и отделять эффект продукта от эффекта привлечения.",
+                "planned": {}
+            },
+            {
+                "slug": "funnels",
+                "title": "Воронки",
+                "description": "Как найти шаг, на котором теряются пользователи.",
+                "planned": {
+                    "funnel-analysis": "Анализ воронки",
+                    "funnel-sql": "Воронка в SQL"
+                }
+            },
+            {
+                "slug": "diagnostics",
+                "title": "Диагностика изменений",
+                "description": "Почему метрика выросла или упала и какой фактор за это отвечает.",
+                "planned": {
+                    "metric-drop": "Почему упала метрика: порядок разбора",
+                    "factor-decomposition": "Факторный анализ изменения метрики",
+                    "mix-effect": "Эффект структуры"
                 }
             }
         ]
@@ -395,7 +407,6 @@
                 "planned": {
                     "joins": "JOIN",
                     "group-by": "GROUP BY и агрегаты",
-                    "cte": "CTE — общие табличные выражения",
                     "optimization": "Оптимизация запросов",
                     "select-star": "Почему SELECT * — плохая идея"
                 }
@@ -519,8 +530,8 @@
             },
             {
                 "slug": "clustering",
-                "title": "Кластеризация и сегментация",
-                "description": "Группировка пользователей и клиентов.",
+                "title": "Кластеризация",
+                "description": "Группировка объектов по многим признакам, когда правил на глаз уже не хватает.",
                 "planned": {
                     "k-means": "k-means"
                 }
@@ -543,7 +554,7 @@
         "subsections": [
             {
                 "slug": "charts",
-                "title": "Визуализация",
+                "title": "Графики",
                 "description": "Выбор и оформление графиков.",
                 "planned": {
                     "chart-choice": "Как выбрать тип графика",
@@ -594,7 +605,6 @@
         "kind": "nav",
         "planned": {
             "which-chart": "Какой график выбрать",
-            "sql-window-functions": "Оконные функции SQL на одной странице",
             "metrics-formulas": "Формулы продуктовых метрик"
         }
     },

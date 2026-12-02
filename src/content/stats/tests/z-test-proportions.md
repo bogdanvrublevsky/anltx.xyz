@@ -10,7 +10,7 @@ related:
   - stats/tests/chi-square
   - stats/tests/fisher-exact
   - experiments/design/sample-size
-  - metrics/product/funnel-conversion
+  - methods/funnels/funnel-analysis
 tags: [ab-testing, parametric-tests, conversion]
 domains: [product, marketing, web]
 tools: [python, statsmodels]

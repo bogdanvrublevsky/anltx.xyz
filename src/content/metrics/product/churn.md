@@ -8,9 +8,9 @@ prerequisites:
   - metrics/product/retention
 related:
   - metrics/financial/ltv
-  - metrics/cards/nrr
-  - ml/clustering/rfm
-  - metrics/product/cohort-analysis
+  - metrics/financial/nrr
+  - methods/segmentation/rfm
+  - methods/cohorts/cohort-analysis
 industries: [b2b-saas, streaming, fintech, messengers, edtech]
 domains: [product, sales, finance]
 aliases: [отток, churn rate, коэффициент оттока, customer churn]
@@ -82,7 +82,7 @@ ORDER BY m.month_start;
 
 ## Место в дереве
 
-Отток — ограничитель роста: при постоянном притоке новых клиентов база перестаёт расти, когда число уходящих сравнивается с числом приходящих. Поэтому в [[metrics/frameworks/metric-tree|дереве метрик]] подписочного бизнеса churn стоит рядом с привлечением как второй главный рычаг выручки, а в B2B его дополняют денежной метрикой [[metrics/cards/nrr|NRR]].
+Отток — ограничитель роста: при постоянном притоке новых клиентов база перестаёт расти, когда число уходящих сравнивается с числом приходящих. Поэтому в [[metrics/frameworks/metric-tree|дереве метрик]] подписочного бизнеса churn стоит рядом с привлечением как второй главный рычаг выручки, а в B2B его дополняют денежной метрикой [[metrics/financial/nrr|NRR]].
 
 ## Контр-метрики
 

@@ -1,0 +1,7 @@
+{
+    "ml/clustering/rfm": "methods/segmentation/rfm",
+    "metrics/product/cohort-retention-sql": "methods/cohorts/cohort-retention-sql",
+    "metrics/cards": "metrics/financial",
+    "metrics/tree-builder": "metrics/frameworks",
+    "career/stages": "career/ladder"
+}

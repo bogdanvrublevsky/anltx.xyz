@@ -7,9 +7,8 @@ prerequisites:
   - data/sql/group-by
 related:
   - data/sql/cte
-  - metrics/product/cohort-retention-sql
-  - ml/clustering/rfm
-  - cheatsheets/sql-window-functions
+  - methods/cohorts/cohort-retention-sql
+  - methods/segmentation/rfm
 tags: [sql]
 tools: [postgresql, clickhouse, bigquery]
 aliases: [window functions, OVER, PARTITION BY, LAG, LEAD, ROW_NUMBER, оконки]
