@@ -5,11 +5,7 @@
 <section class="hero">
     <h1 class="hero__title">Справочник аналитика</h1>
     <p class="hero__lead">Статистика, эксперименты, метрики и данные простым языком. Каждая страница знает, что нужно прочитать до неё и куда идти дальше.</p>
-    <ul class="hero__stats">
-        <li><b><builder.var 'count-pages' /></b> страниц</li>
-        <li><b><builder.var 'count-terms' /></b> терминов</li>
-        <li><b><builder.var 'count-planned' /></b> тем в планах</li>
-    </ul>
+    <div class="hero__search" data-search-home></div>
 </section>
 
 <section class="scenarios" aria-labelledby="scenarios-title">
@@ -40,20 +36,24 @@
             <h3 class="scenario__title">Забыл термин</h3>
             <p class="scenario__text">Короткие определения с английскими эквивалентами и ссылками на подробности.</p>
             <a href="/glossary/">Глоссарий</a>
-            <a href="/start/about/how-to-read/">Как устроен справочник</a>
+            <a href="/about/">Как устроен справочник</a>
         </li>
     </ul>
 </section>
 
 <section class="sections" id="map" aria-labelledby="map-title">
     <h2 class="section-title" id="map-title">Все разделы</h2>
+    <ul class="map-legend">
+        <li class="map-legend__topic">Темы: теория и справка</li>
+        <li class="map-legend__practice">Практика: карьера и шпаргалки</li>
+        <li class="map-legend__collection">Подборки: маршруты по областям и глоссарий</li>
+    </ul>
     <builder.var 'sections-map' />
 </section>
 
 <section class="latest" aria-labelledby="latest-title">
     <h2 class="section-title" id="latest-title">Новое и обновлённое</h2>
     <builder.var 'latest' />
-    <p class="latest__more">Следите за обновлениями через <a href="/feed.xml">RSS</a>.</p>
 </section>
 
 <section class="section-web-analytics">

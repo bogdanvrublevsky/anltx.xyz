@@ -116,4 +116,50 @@
     document.addEventListener("click", function (event) {
         if (!root.contains(event.target)) list.hidden = true;
     });
+
+    var header = document.querySelector(".site-header");
+    var dock = document.querySelector("[data-search-dock]");
+    var home = document.querySelector("[data-search-home]");
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function measure() {
+        if (header) document.documentElement.style.setProperty("--header-height", header.offsetHeight + "px");
+    }
+
+    function place(target, docked, animate) {
+        if (root.parentNode === target) return;
+        var focused = document.activeElement === input;
+        var before = root.getBoundingClientRect();
+        target.appendChild(root);
+        root.classList.toggle("is-docked", docked);
+        if (focused) input.focus({ preventScroll: true });
+        measure();
+        if (!animate || still.matches || !root.animate) return;
+        var after = root.getBoundingClientRect();
+        root.animate([
+            { transform: "translate(" + (before.left - after.left) + "px, " + (before.top - after.top) + "px)", opacity: 0.3 },
+            { transform: "none", opacity: 1 }
+        ], { duration: 280, easing: "cubic-bezier(.2, .7, .2, 1)" });
+    }
+
+    measure();
+    if (header && "ResizeObserver" in window) new ResizeObserver(measure).observe(header);
+    if (!header || !dock || !home) return;
+
+    place(home, false, false);
+    home.style.minHeight = root.offsetHeight + "px";
+
+    var pending = false;
+    function update() {
+        pending = false;
+        var hidden = home.getBoundingClientRect().bottom < header.getBoundingClientRect().bottom;
+        place(hidden ? dock : home, hidden, true);
+    }
+    window.addEventListener("scroll", function () {
+        if (!pending) {
+            pending = true;
+            window.requestAnimationFrame(update);
+        }
+    }, { passive: true });
+    update();
 })();

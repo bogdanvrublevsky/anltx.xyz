@@ -422,14 +422,26 @@ def write_page(markup, destination):
     destination.write_text(markup, encoding="utf-8")
 
 
+def persist(action):
+    for delay in (0.1, 0.3, 1.0, 2.0, None):
+        try:
+            return action()
+        except OSError:
+            if delay is None:
+                raise
+            time.sleep(delay)
+
+
 def clean(directory):
     if directory.exists():
-        shutil.rmtree(directory)
+        persist(lambda: shutil.rmtree(directory) if directory.exists() else None)
 
 
 def replace(source, destination):
-    clean(destination)
-    source.rename(destination)
+    def swap():
+        clean(destination)
+        source.rename(destination)
+    persist(swap)
 
 
 VERBOSE = False

@@ -334,7 +334,28 @@ def cells(row):
         row = row[1:]
     if row.endswith("|") and not row.endswith("\\|"):
         row = row[:-1]
-    return [cell.strip().replace("\\|", "|") for cell in re.split(r"(?<!\\)\|", row)]
+    parts, current, depth, code, i = [], [], 0, False, 0
+    while i < len(row):
+        char = row[i]
+        if char == "\\" and row[i + 1 : i + 2] == "|":
+            current.append("|")
+            i += 2
+            continue
+        if char == "`":
+            code = not code
+        elif not code and row.startswith("[[", i):
+            depth += 1
+        elif not code and depth and row.startswith("]]", i):
+            depth -= 1
+        elif char == "|" and not code and not depth:
+            parts.append("".join(current).strip())
+            current = []
+            i += 1
+            continue
+        current.append(char)
+        i += 1
+    parts.append("".join(current).strip())
+    return parts
 
 
 def alignment(cell):

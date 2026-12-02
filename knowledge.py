@@ -133,6 +133,7 @@ class Site:
         self.entries = {}
         self.inbound = {}
         self.warnings = []
+        self.home = Node("", config.get("site-name", ""), "")
         self.load_sections(read_json(src / "data" / "sections.json"))
         self.load_entries()
         self.validate()
@@ -185,7 +186,7 @@ class Site:
             if identifier in self.nodes:
                 raise BuildError(f"content/{rel} clashes with section '{identifier}'")
             section = identifier.rpartition("/")[0]
-            node = self.nodes.get(section)
+            node = self.nodes.get(section) if section else self.home
             if node is None:
                 raise BuildError(f"content/{rel}: section '{section}' is not in data/sections.json")
             if node.children:
@@ -335,7 +336,7 @@ class Site:
         return sorted(entries, key=lambda entry: (order.index(entry.type), entry.title.lower()))
 
     def latest(self):
-        return sorted(self.entries.values(), key=lambda entry: (entry.meta["updated"], entry.title), reverse=True)
+        return sorted((entry for entry in self.entries.values() if entry.node.id), key=lambda entry: (entry.meta["updated"], entry.title), reverse=True)
 
     def card(self, entry):
         return (
@@ -368,7 +369,7 @@ class Site:
         parts = ['<a href="/">Главная</a>']
         chain = [node.parent, node] if node.parent else [node]
         for item in chain:
-            if item is None:
+            if item is None or not item.id:
                 continue
             if current is None and item is node:
                 parts.append(f"<span>{escape(item.title)}</span>")
@@ -628,9 +629,6 @@ class Site:
         return {
             "sections-map": self.sections_map(),
             "latest": self.latest_list(),
-            "count-pages": str(len(self.entries)),
-            "count-planned": str(len(self.planned)),
-            "count-terms": str(len(self.glossary_terms)),
         }
 
     def pages(self):
