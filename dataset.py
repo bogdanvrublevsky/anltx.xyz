@@ -301,7 +301,7 @@ def make_users(rng, campaigns):
     activity = rng.lognormal(-0.6 ** 2 / 2, 0.6, size=USERS) * np.array([CHANNEL_RETENTION[c] for c in channel])
     spend = rng.lognormal(-0.3 ** 2 / 2, 0.3, size=USERS)
     whale = np.zeros(USERS, dtype=bool)
-    whale[rng.choice(np.argsort(-propensity)[:500], size=WHALES, replace=False)] = True
+    whale[rng.choice(np.argsort(-propensity, kind="stable")[:500], size=WHALES, replace=False)] = True
     traits = pd.DataFrame({"propensity": propensity, "activity": activity, "spend": spend, "whale": whale, "day": registered_day})
     return users, traits
 
@@ -373,7 +373,7 @@ def basket(rng, products, prices, target, whale):
 
 
 def simulate(rng, users, traits, sessions, assignments, products, purchase_by_day):
-    by_price = products.sort_values("price").reset_index(drop=True)
+    by_price = products.sort_values(["price", "product_id"], kind="stable").reset_index(drop=True)
     prices = by_price.price.to_numpy()
     product_ids = by_price.product_id.to_numpy()
     costs = by_price.cost.to_numpy()
@@ -630,7 +630,7 @@ def generate():
 
 def csv(frame):
     buffer = io.StringIO()
-    frame.to_csv(buffer, index=False, header=False, date_format="%Y-%m-%d %H:%M:%S")
+    frame.to_csv(buffer, index=False, header=False, date_format="%Y-%m-%d %H:%M:%S", lineterminator="\n")
     return buffer.getvalue()
 
 
@@ -676,7 +676,7 @@ def export(tables, directory):
     manifest = []
     for name, frame in tables.items():
         path = directory / f"{name}.csv.gz"
-        frame.to_csv(path, index=False, date_format="%Y-%m-%d %H:%M:%S", compression={"method": "gzip", "compresslevel": 9, "mtime": 0})
+        frame.to_csv(path, index=False, date_format="%Y-%m-%d %H:%M:%S", lineterminator="\n", compression={"method": "gzip", "compresslevel": 9, "mtime": 0})
         content = path.read_bytes()
         digest.update(csv(frame).encode())
         manifest.append({"name": name, "rows": len(frame), "bytes": len(content)})
