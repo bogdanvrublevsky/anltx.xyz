@@ -174,8 +174,7 @@ main {
     z-index: 20;
     padding-block: var(--space-3);
     background-color: var(--color-background);
-    box-shadow: 0 0 0 100vmax var(--color-background);
-    clip-path: inset(0 -100vmax);
+    border-image: linear-gradient(var(--color-background), var(--color-background)) fill 0 / 0 / 0 100vmax;
 }
 
 .site-header__dock {
@@ -278,6 +277,12 @@ body:has([data-search-home]) .site-header__dock:not(:has(.is-docked)) {
     max-height: 70vh;
     overflow-y: auto;
     padding: var(--space-1);
+}
+
+.site-header .search__results {
+    max-height: calc(100vh - var(--header-height, 72px) - var(--space-4));
+    max-height: calc(100dvh - var(--header-height, 72px) - var(--space-4));
+    overscroll-behavior: contain;
 }
 
 .search__result {
