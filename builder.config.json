@@ -1,9 +1,9 @@
 {
     "site-name": "ANLTX",
     "domain": "https://anltx.xyz",
-    "repository": "https://github.com/bogdanvrublevsky/omni-landing",
+    "repository": "https://github.com/bogdanvrublevsky/anltx.xyz",
     "gtm-id": "GTM-K9R6XK6R",
-    "giscus-repo": "bogdanvrublevsky/omni-landing",
+    "giscus-repo": "bogdanvrublevsky/anltx.xyz",
     "giscus-repo-id": "R_kgDOSDQOSA",
     "giscus-category": "Announcements",
     "giscus-category-id": "DIC_kwDOSDQOSM4DMo4I"

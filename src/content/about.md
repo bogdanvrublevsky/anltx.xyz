@@ -53,6 +53,6 @@ ANLTX — справочник для аналитиков: здесь собр�
 
 - **Выделите фрагмент** текста и нажмите «Предложить правку»: откроется issue на GitHub, где уже есть страница и цитата.
 - **Внизу каждой страницы** есть ссылки «Сообщить об ошибке» и «Редактировать», а под ними обсуждение, где можно задать вопрос или поспорить.
-- **Не хватает темы** — предложите её через [issue на GitHub](https://github.com/bogdanvrublevsky/omni-landing/issues/new?template=topic.yml).
+- **Не хватает темы** — предложите её через [issue на GitHub](https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=topic.yml).
 
-Как написать страницу целиком, описано в [руководстве для участников](https://github.com/bogdanvrublevsky/omni-landing/blob/main/CONTRIBUTING.md).
+Как написать страницу целиком, описано в [руководстве для участников](https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/CONTRIBUTING.md).
