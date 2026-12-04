@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title><builder.var 'site-name' /> — дизайн-бук</title>
+    <book.styles />
+</head>
+
+<body>
+    <div class="db">
+        <aside class="db-nav">
+            <a class="site-header__home" href="#top"><builder.include 'logo' /></a>
+            <p class="db-nav__caption">Дизайн-бук</p>
+            <div class="filters db-theme" role="group" aria-label="Тема">
+                <button class="filter is-active" data-theme-set="">Система</button>
+                <button class="filter" data-theme-set="light">Светлая</button>
+                <button class="filter" data-theme-set="dark">Тёмная</button>
+            </div>
+            <book.navigation />
+        </aside>
+
+        <div class="db-main" id="top">
+            <header class="db-intro">
+                <h1 class="hero__title">Дизайн-бук <builder.var 'site-name' /></h1>
+                <p class="hero__lead">Все токены, элементы и компоненты справочника. Страница собирается <code>python designbook.py</code>: стили встраиваются из <code>src/assets/css/main.css</code> как есть, токены читаются из <code>:root</code>, шапка и подвал берутся из includes, контент рендерится тем же Markdown-движком, карта разделов и свежие страницы — из живого графа знаний.</p>
+                <p class="db-note">Показано классов из main.css: <b><book.coverage /></b>. Переключатель темы слева переопределяет <code>prefers-color-scheme</code> правилами, которые генерируются из тёмных блоков main.css.</p>
+            </header>
+
+            <section class="db-section">
+                <h2 class="db-title" id="files">Файлы стилей</h2>
+                <builder.var 'stylesheets' />
+                <p class="db-note">Сайт целиком живёт на <code>main.css</code>. Шрифт Lunasima подключается из Google Fonts через <code>@import</code> в начале файла.</p>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="colors">Цвета</h2>
+                <p class="db-note">Большой образец слева показывает токен в текущей теме, маленькие — значения светлой и тёмной темы.</p>
+                <builder.var 'colors' />
+                <book.specimen id="code-colors" title="Подсветка кода" note="Классы ставит builder.py при сборке блоков <code>sql</code> и <code>python</code>; языки <code>text</code> и <code>bash</code> не подсвечиваются.">
+<pre class="db-pre"><code><span class="hljs-keyword">keyword</span>  <span class="hljs-built_in">function()</span>  <span class="hljs-string">'string'</span>  <span class="hljs-number">42</span>  <span class="hljs-operator">&lt;=</span>  <span class="hljs-comment">-- comment</span></code></pre>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="typography">Типографика</h2>
+                <builder.var 'typography' />
+                <book.specimen id="headings" title="Иерархия заголовков" note="Реальные классы заголовков страниц, разделов и блоков.">
+<h1 class="hero__title">hero__title · Справочник аналитика</h1>
+<h1 class="article__title">article__title · Доверительный интервал</h1>
+<h2 class="section-title">section-title · Все разделы</h2>
+<h2 class="group__title"><a href="/stats/">group__title · Статистика</a><span class="count">12</span></h2>
+<h3 class="scenario__title">scenario__title · Запускаю A/B-тест</h3>
+<p class="article__lead">article__lead · Интервал значений, в котором с заданной вероятностью лежит истинный параметр.</p>
+<h2 class="refs__title">refs__title · Что прочитать до</h2>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="spacing">Отступы</h2>
+                <builder.var 'spacing' />
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="tokens">Радиусы, рамки и прочее</h2>
+                <builder.var 'other-tokens' />
+                <p class="db-note">Сюда автоматически попадает любой новый токен из <code>:root</code>, который не относится к цветам, шрифтам и отступам.</p>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="breakpoints">Медиазапросы</h2>
+                <builder.var 'breakpoints' />
+                <p class="db-note">Базовые правила: <code>::selection</code> инвертирует текст и фон, <code>:focus-visible</code> рисует обводку цветом ссылки, ссылки получают пунктирное подчёркивание при наведении.</p>
+                <book.specimen id="links" title="Ссылки и фокус" note="Наведите на ссылку или пройдите по ней клавишей Tab.">
+<p>Текст со <a href="/stats/">ссылкой на раздел</a> и <a href="https://github.com/bogdanvrublevsky/anltx.xyz" target="_blank" rel="noopener noreferrer">внешней ссылкой</a>.</p>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="layout">Каркас</h2>
+                <book.specimen id="site-header" title="Шапка сайта" note="Фрагмент из <code>includes/site-head.html</code>. На сайте шапка липкая, здесь закреплена на месте.">
+<builder.var 'site-header' />
+                </book.specimen>
+                <book.specimen id="site-footer" title="Подвал и соцсети" note="Фрагмент из <code>includes/site-foot.html</code>. Иконки — маски из SVG, цвет берут из <code>currentColor</code>.">
+<builder.var 'site-footer' />
+                </book.specimen>
+                <book.specimen id="social-icons" title="Все иконки">
+<div class="chips">
+<span class="social-link"><span class="social-icon social-icon--github"></span></span>
+<span class="social-link"><span class="social-icon social-icon--telegram"></span></span>
+<span class="social-link"><span class="social-icon social-icon--linkedin"></span></span>
+<span class="social-link"><span class="social-icon social-icon--gmail"></span></span>
+<span class="social-link"><span class="social-icon social-icon--rss"></span></span>
+<span class="social-link"><span class="social-icon social-icon--cv"></span></span>
+</div>
+                </book.specimen>
+                <book.specimen id="wrapper" title="Контейнер страницы" note="На сайте <code>.wrapper</code> стоит на <code>body</code>: ширина до 1040px и боковые отступы <code>--space-4</code>.">
+<div class="wrapper db-outline"><p>.wrapper</p></div>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="search">Поиск</h2>
+                <book.specimen id="search-results" title="Поле и выпадающие результаты" stage="db-stage--tall" note="Разметку результатов строит <code>search.js</code>; активная строка получает <code>.is-active</code>.">
+<div class="search">
+<input class="search__input" type="search" placeholder="Поиск: p-value, retention…" value="p-value" aria-label="Поиск">
+<kbd class="search__key" aria-hidden="true">/</kbd>
+<ul class="search__results">
+<li><a class="search__result is-active" href="/stats/hypothesis-testing/p-value/"><span class="search__title">P-value</span><span class="search__kind">Справочник · Статистика</span><span class="search__text">Вероятность получить такой же или более экстремальный результат, если нулевая гипотеза верна.</span></a></li>
+<li><a class="search__result" href="/stats/hypothesis-testing/errors/"><span class="search__title">Ошибки I и II рода</span><span class="search__kind">Справочник · Статистика</span><span class="search__text">Ложноположительный и ложноотрицательный результат проверки гипотезы.</span></a></li>
+</ul>
+</div>
+                </book.specimen>
+                <book.specimen id="search-empty" title="Пустой результат и закреплённый поиск" stage="db-stage--tall" note="<code>.is-docked</code> ставится на поиск, когда он переезжает с главной в шапку.">
+<div class="search is-docked">
+<input class="search__input" type="search" value="квантовая регрессия" aria-label="Поиск">
+<ul class="search__results">
+<li class="search__empty">Ничего не нашлось. Возможно, тема ещё в планах.</li>
+</ul>
+</div>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="home">Главная</h2>
+                <book.specimen id="hero" title="Первый экран" stage="db-stage--tall">
+<section class="hero">
+<h1 class="hero__title">Справочник аналитика</h1>
+<p class="hero__lead">Статистика, эксперименты, метрики и данные простым языком.</p>
+<div class="hero__search"><div class="search"><input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск"><kbd class="search__key" aria-hidden="true">/</kbd></div></div>
+</section>
+                </book.specimen>
+                <book.specimen id="scenarios" title="Сценарии" note="Горизонтальная лента с прокруткой и привязкой.">
+<section class="scenarios">
+<h2 class="section-title">С какой задачей вы пришли?</h2>
+<ul class="scenarios__list">
+<li class="scenario"><h3 class="scenario__title">Запускаю A/B-тест</h3><p class="scenario__text">Посчитать выборку, не сломать рандомизацию и честно прочитать результат.</p><a href="/cheatsheets/ab-launch-checklist/">Чек-лист запуска</a><a href="/experiments/">Все про эксперименты</a></li>
+<li class="scenario"><h3 class="scenario__title">Готовлюсь к собеседованию</h3><p class="scenario__text">Проверка гипотез, статтесты и A/B.</p><a href="/stats/hypothesis-testing/p-value/">Что такое p-value</a></li>
+<li class="scenario"><h3 class="scenario__title">Строю метрики продукта</h3><p class="scenario__text">Удержание, когорты, сегменты.</p><a href="/metrics/product/retention/">Retention</a></li>
+<li class="scenario"><h3 class="scenario__title">Забыл термин</h3><p class="scenario__text">Короткие определения.</p><a href="/glossary/">Глоссарий</a></li>
+</ul>
+</section>
+                </book.specimen>
+                <book.specimen id="map" title="Карта разделов" note="Сгенерирована <code>Site.sections_map()</code> из текущего содержимого сайта.">
+<ul class="map-legend">
+<li class="map-legend__topic">Темы: теория и справка</li>
+<li class="map-legend__practice">Практика: карьера и шпаргалки</li>
+<li class="map-legend__collection">Подборки: маршруты по областям и глоссарий</li>
+</ul>
+<builder.var 'sections-map' />
+                </book.specimen>
+                <book.specimen id="latest" title="Новое и обновлённое" note="Сгенерировано <code>Site.latest_list()</code>.">
+<builder.var 'latest' />
+<p class="latest__more">Ещё 30 страниц — в разделах выше.</p>
+                </book.specimen>
+                <book.specimen id="web-analytics" title="Уведомление об аналитике">
+<section class="section-web-analytics">
+<h2 class="section-title">На этом сайте за вами следят</h2>
+<p>Мы используем инструменты веб-аналитики, чтобы понимать, какие страницы полезны.</p>
+</section>
+                </book.specimen>
+                <book.specimen id="about" title="Об авторе и бегущие строки">
+<section class="section-about">
+<img class="section-about__image" src="/img/photo.jpg" alt="Фото">
+<div class="section-about__content">
+<div class="roller"><builder.include 'roller-tools' /></div>
+<div><h2 class="section-about__heading">О создателе</h2><p>В аналитике с 2020. Пишу о данных простым языком.</p></div>
+<div class="roller"><builder.include 'roller-technology' /></div>
+</div>
+</section>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="labels">Бейджи, счётчики, чипы</h2>
+                <book.specimen id="badges" title="Бейджи типов и уровней" note="Типы и уровни берутся из <code>vocabulary.json</code>.">
+<div class="badges"><builder.var 'type-badges' /></div>
+<div class="badges"><builder.var 'level-badges' /><span class="badge badge--interactive">Интерактив</span><span class="badge badge--planned">в планах</span><span class="badge">без модификатора</span></div>
+                </book.specimen>
+                <book.specimen id="counts" title="Счётчики">
+<div class="map__card db-inline"><h3 class="map__title"><a href="/stats/">Статистика</a><span class="count">24</span></h3></div>
+                </book.specimen>
+                <book.specimen id="chips" title="Чипы">
+<div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">ClickHouse</span><span class="chip chip--tag">#ab-тесты</span><span class="chip chip--tag">#метрики</span></div>
+                </book.specimen>
+                <book.specimen id="filters" title="Фильтры" note="Кнопки-переключатели глоссария; активная — <code>.is-active</code>.">
+<div class="filters" role="group"><button class="filter is-active">Все</button><button class="filter">Статистика</button><button class="filter">Эксперименты</button><button class="filter">Метрики</button></div>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="listing">Страница раздела</h2>
+                <book.specimen id="listing-page" title="Листинг с группами" note="Шаблон <code>templates/listing.html</code> и блоки из <code>Site.node_page()</code>.">
+<section class="listing">
+<nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><span>Статистика</span></nav>
+<header class="listing__header">
+<h1 class="listing__title">Статистика</h1>
+<p class="listing__lead">Описательная статистика, оценивание и проверка гипотез.</p>
+</header>
+<section class="group">
+<h2 class="group__title"><a href="/stats/hypothesis-testing/">Проверка гипотез</a><span class="count">4</span></h2>
+<p class="group__text">Нулевая гипотеза, p-value, ошибки и мощность.</p>
+<ul class="cards">
+<li class="card"><a class="card__title" href="/stats/hypothesis-testing/p-value/">P-value</a><span class="card__meta"><span class="badge badge--reference">Справочник</span><span class="card__section">Статистика</span></span><p class="card__text">Вероятность получить такой же или более экстремальный результат.</p></li>
+<li class="card"><a class="card__title" href="/stats/hypothesis-testing/power/">Мощность теста</a><span class="card__meta"><span class="badge badge--lesson">Урок</span></span><p class="card__text">Шанс заметить эффект, если он есть.</p></li>
+</ul>
+<div class="planned"><p class="planned__title">В планах</p><ul><li>Тест Уэлча <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">3</span></li><li>Байесовский A/B</li></ul></div>
+</section>
+<section class="group">
+<h2 class="group__title"><a href="/stats/regression/">Регрессия</a></h2>
+<p class="group__text">Линейная и логистическая регрессия.</p>
+<p class="empty">Здесь пока пусто.</p>
+</section>
+</section>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="article">Страница статьи</h2>
+                <book.specimen id="article-page" title="Статья целиком" note="Шаблон <code>templates/article.html</code> и блоки из <code>Site.entry_page()</code>. Оглавление появляется от трёх заголовков h2 и прячется уже 800px.">
+<article class="article article--reference">
+<nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/estimation/">Оценивание</a></nav>
+<header class="article__header">
+<div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Средний</span><span class="badge badge--interactive">Интерактив</span></div>
+<h1 class="article__title">Доверительный интервал</h1>
+<p class="article__lead">Диапазон значений, который с заданной вероятностью накрывает истинный параметр.</p>
+<p class="article__aliases">Также: CI, confidence interval</p>
+</header>
+<section class="refs refs--before"><h2 class="refs__title">Что прочитать до</h2><ul><li><a class="ref" href="/stats/descriptive/mean-median/">Среднее и медиана</a><span class="badge badge--lesson">Урок</span></li><li><span class="ref ref--planned" title="Страница в планах">Стандартная ошибка</span><span class="badge badge--planned">в планах</span></li></ul></section>
+<aside class="pair">Есть урок, который объясняет интуицию: <a class="ref" href="/stats/estimation/bootstrap/">Бутстрап</a></aside>
+<div class="article__layout">
+<nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#ci-short">Кратко</a></li><li><a href="#ci-formula">Формула</a></li><li><a href="#ci-errors">Типичные ошибки</a></li></ol></nav>
+<div class="article__body prose">
+<h2 id="ci-short"><a class="anchor" href="#ci-short">Кратко</a></h2>
+<p>95% интервал — это правило построения, которое в 95% повторений накрывает истинное значение.</p>
+<h2 id="ci-formula"><a class="anchor" href="#ci-formula">Формула</a></h2>
+<div class="math math--block">\bar{x} \pm z_{1-\alpha/2} \cdot \frac{s}{\sqrt{n}}</div>
+<h2 id="ci-errors"><a class="anchor" href="#ci-errors">Типичные ошибки</a></h2>
+<p>Говорить «параметр лежит в интервале с вероятностью 95%».</p>
+</div>
+</div>
+<section class="collection"><h2 class="refs__title">Все материалы по теме</h2><h3 class="collection__group">Статистика</h3><ul class="cards"><li class="card"><a class="card__title" href="/stats/estimation/bootstrap/">Бутстрап</a><span class="card__meta"><span class="badge badge--recipe">Рецепт</span></span><p class="card__text">Интервал без формул.</p></li></ul></section>
+<nav class="pager"><span class="pager__count">Урок 2 из 5</span><a class="pager__link" href="/stats/descriptive/mean-median/">← Среднее и медиана</a><span class="pager__next"><a class="ref" href="/stats/hypothesis-testing/p-value/">P-value</a> →</span></nav>
+<div class="article__links">
+<section class="refs refs--next"><h2 class="refs__title">Куда дальше</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/p-value/">P-value</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+<section class="refs refs--related"><h2 class="refs__title">См. также</h2><ul><li><a class="ref" href="/experiments/design/sample-size/">Размер выборки</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+</div>
+<footer class="article__footer">
+<div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Python</span><span class="chip chip--tag">#оценивание</span></div>
+<div class="article__meta"><span>Обновлено <time datetime="2026-12-01">1 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues">Сообщить об ошибке</a></div>
+</footer>
+</article>
+<section class="comments"><h2 class="refs__title">Обсуждение</h2><p class="empty">Здесь загружается Giscus.</p></section>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="prose">Контент статьи</h2>
+                <p class="db-note">Отрендерено из <code>design/sample.md</code> тем же <code>markup.markdown()</code>, что и страницы справочника. Типы выносок: <builder.var 'callout-kinds' />. Формулы — KaTeX, диаграммы — Mermaid, оба грузятся с CDN.</p>
+                <book.specimen id="prose-sample" title="Все элементы Markdown" code="no">
+<div class="prose">
+<builder.var 'prose' />
+</div>
+                </book.specimen>
+                <details class="db-code"><summary>Исходный Markdown</summary><pre><code><builder.var 'prose-source' /></code></pre></details>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="widgets">Виджеты и графики</h2>
+                <book.specimen id="widget-live" title="Живой виджет" note="Настоящий <code>mean-median.js</code>: подвигайте ползунок, наведите на точку." code="no">
+<div class="widget" data-widget="mean-median"></div>
+                </book.specimen>
+                <book.specimen id="widget-static" title="Все части виджета" note="Поля, результаты, вердикты и таблица — как их собирают <code>sample-size.js</code> и <code>srm.js</code>.">
+<div class="widget">
+<form class="widget__form">
+<label class="widget__field"><span>Базовая конверсия, %</span><input type="number" value="5"></label>
+<label class="widget__field"><span>Мощность</span><select><option>80%</option><option>90%</option></select></label>
+<label class="widget__field widget__field--wide"><span>Минимальный эффект: <b>10%</b></span><input type="range" min="1" max="30" value="10"></label>
+</form>
+<div class="widget__result">
+<div class="widget__stat"><b>31 234</b><span>на группу</span></div>
+<div class="widget__stat"><b>62 468</b><span>всего</span></div>
+<div class="widget__stat"><b>14 дней</b><span>при текущем трафике</span></div>
+<p class="widget__verdict is-good">Расхождения нет: p = 0,41</p>
+<p class="widget__verdict is-bad">Похоже на SRM: p &lt; 0,001</p>
+<div class="table"><table><thead><tr><th>Группа</th><th>Факт</th><th>Ожидание</th><th>Доля</th></tr></thead><tbody><tr><td>A</td><td>10 120</td><td>10 000</td><td>50,6%</td></tr><tr><td>B</td><td>9 880</td><td>10 000</td><td>49,4%</td></tr></tbody></table></div>
+</div>
+</div>
+                </book.specimen>
+                <book.specimen id="chart" title="Части графика" note="SVG-классы графиков и подсказка <code>.chart__tip</code>.">
+<div class="chart">
+<svg viewBox="0 0 640 170" role="img" aria-label="Пример графика">
+<line class="chart__grid" x1="24" y1="30" x2="616" y2="30"></line>
+<line class="chart__grid" x1="24" y1="80" x2="616" y2="80"></line>
+<line class="chart__baseline" x1="24" y1="130" x2="616" y2="130"></line>
+<text class="chart__axis" x="24" y="152">0</text>
+<text class="chart__axis" x="590" y="152">3000</text>
+<line class="chart__ref chart__ref--mean" x1="330" y1="20" x2="330" y2="130"></line>
+<line class="chart__ref chart__ref--median" x1="170" y1="20" x2="170" y2="130"></line>
+<text class="chart__label" x="336" y="20">среднее</text>
+<text class="chart__label" x="176" y="20">медиана</text>
+<circle class="chart__dot" cx="80" cy="130" r="7"></circle>
+<circle class="chart__dot" cx="120" cy="130" r="7"></circle>
+<circle class="chart__dot" cx="160" cy="130" r="7"></circle>
+<circle class="chart__dot" cx="190" cy="130" r="7"></circle>
+<circle class="chart__dot chart__dot--accent" cx="560" cy="130" r="7"></circle>
+</svg>
+<div class="chart__tip" style="left:520px;top:80px">Директор: 2 800</div>
+</div>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="glossary">Глоссарий</h2>
+                <book.specimen id="glossary-page" title="Буквы и термины" note="Термин из адреса подсвечивается <code>.is-target</code> или <code>:target</code>.">
+<nav class="letters" aria-label="Буквы"><a href="#letter-a">A</a><a href="#letter-b">B</a><a href="#letter-k">К</a></nav>
+<div class="glossary">
+<section class="letter" id="letter-a"><h2 class="letter__title">A</h2><dl>
+<div class="term"><dt>A/B-тест <span class="term__aliases">сплит-тест, split test</span></dt><dd>Эксперимент со случайным разделением пользователей на группы. <a class="ref" href="/experiments/">Подробнее →</a></dd></div>
+<div class="term is-target"><dt>ARPU</dt><dd>Средняя выручка на пользователя за период.</dd></div>
+</dl></section>
+</div>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="service">Служебное</h2>
+                <book.specimen id="not-found" title="Страница 404">
+<section class="not-found">
+<p class="not-found__code">404</p>
+<h1 class="not-found__title">Такой страницы нет</h1>
+<p>Попробуйте поиск или загляните в <a href="/#map">список разделов</a>.</p>
+</section>
+                </book.specimen>
+                <book.specimen id="suggest" title="Кнопка «Предложить правку»" stage="db-stage--flow" note="Появляется у выделенного текста статьи, создаёт <code>suggest.js</code>.">
+<a class="suggest" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues">Предложить правку</a>
+                </book.specimen>
+            </section>
+
+            <section class="db-section">
+                <h2 class="db-title" id="classes">Индекс классов</h2>
+                <p class="db-note">Все классы из main.css и образцы, где они встречаются. Неуказанные отмечены красным, генератор пишет о них предупреждение.</p>
+                <book.class-index />
+            </section>
+        </div>
+    </div>
+    <script>
+        (function () {
+            var buttons = document.querySelectorAll("[data-theme-set]");
+            buttons.forEach(function (button) {
+                button.addEventListener("click", function () {
+                    var theme = button.getAttribute("data-theme-set");
+                    if (theme) document.documentElement.setAttribute("data-theme", theme);
+                    else document.documentElement.removeAttribute("data-theme");
+                    buttons.forEach(function (other) { other.classList.toggle("is-active", other === button); });
+                });
+            });
+        })();
+    </script>
+    <book.scripts />
+</body>
+
+</html>
