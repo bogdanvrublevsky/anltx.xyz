@@ -1473,6 +1473,173 @@ pre.mermaid {
     }
 }
 
+.tracks {
+    --track-analyst: var(--c-red);
+    --track-engineer: var(--c-blue);
+    --track-scientist: var(--c-purple);
+    display: flex;
+    flex-flow: column nowrap;
+    gap: var(--space-3);
+    margin: var(--space-5) 0;
+}
+
+.tracks[data-active="analyst"] { --active-color: var(--track-analyst); }
+.tracks[data-active="engineer"] { --active-color: var(--track-engineer); }
+.tracks[data-active="scientist"] { --active-color: var(--track-scientist); }
+
+.tracks__switch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+}
+
+.tracks__track {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background-color: var(--color-surface);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color .25s ease, background-color .25s ease;
+}
+
+.tracks__track[data-track="analyst"] { --track-color: var(--track-analyst); }
+.tracks__track[data-track="engineer"] { --track-color: var(--track-engineer); }
+.tracks__track[data-track="scientist"] { --track-color: var(--track-scientist); }
+
+.tracks__track:hover { border-color: var(--track-color); }
+
+.tracks__track:focus-visible {
+    outline: 2px dashed var(--track-color);
+    outline-offset: 2px;
+}
+
+.tracks__track[aria-pressed="true"] {
+    background-color: color-mix(in srgb, var(--track-color) 25%, var(--color-background));
+    border-color: var(--track-color);
+}
+
+.tracks__name {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-text-strong);
+}
+
+.tracks__role { font-weight: 700; }
+
+.tracks__about {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+
+.cloud {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin: 0;
+    padding: var(--space-5) var(--space-4);
+    list-style-type: none;
+    background-color: var(--color-surface);
+    border-radius: var(--radius);
+    position: relative;
+}
+
+.cloud__tag {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    background-color: var(--color-background);
+    border-radius: 2ch;
+    transition: opacity .3s ease, background-color .3s ease, scale .2s ease;
+}
+
+.cloud__tag:hover {
+    position: relative;
+    z-index: 1;
+    scale: 1.15;
+}
+
+.cloud__tag--core {
+    font-size: var(--text-md);
+    font-weight: 700;
+}
+
+.tracks[data-active] .cloud__tag { opacity: .3; }
+
+.tracks[data-active="analyst"] .cloud__tag[data-in~="analyst"],
+.tracks[data-active="engineer"] .cloud__tag[data-in~="engineer"],
+.tracks[data-active="scientist"] .cloud__tag[data-in~="scientist"] {
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--active-color) 35%, var(--color-background));
+}
+
+.tracks__panel {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background-color: var(--color-surface);
+    border-radius: var(--radius);
+}
+
+.tracks__panel[hidden] { display: none; }
+
+.tracks__panel h3,
+.tracks__panel h4,
+.tracks__panel p { margin: 0; }
+
+.tools {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: var(--space-3);
+}
+
+.tools__group {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: var(--space-2);
+}
+
+.tools__title { font-weight: 700; }
+
+.tools__subtitle {
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
+
+.tools__list {
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding-left: 0;
+    list-style-type: none;
+}
+
+.tools__list > li {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-sm);
+    background-color: var(--color-background);
+    border-radius: 2ch;
+}
+
+@media (max-width: 560px) {
+    .tracks__switch { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tracks__track,
+    .cloud__tag { transition: none; }
+    .cloud__tag:hover { scale: none; }
+}
+
 .runner {
     display: flex;
     flex-wrap: wrap;
