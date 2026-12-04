@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Стандартная ошибка — ANLTX</title>
+    <meta name="description" content="Насколько сильно оценка метрики «дрожала» бы, если повторить сбор данных, — основа любого интервала и теста">
+<link rel="canonical" href="https://anltx.xyz/stats/estimation/standard-error/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Стандартная ошибка — ANLTX">
+<meta property="og:description" content="Насколько сильно оценка метрики «дрожала» бы, если повторить сбор данных, — основа любого интервала и теста">
+<meta property="og:url" content="https://anltx.xyz/stats/estimation/standard-error/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/estimation/">Выборки и оценивание</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Стандартная ошибка</h1>
+        <p class="article__lead">Насколько сильно оценка метрики «дрожала» бы, если повторить сбор данных, — основа любого интервала и теста</p>
+        <p class="article__aliases">Также: SE, standard error, стандартная ошибка среднего, SEM, standard error of the mean, ошибка оценки</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/math/random-variables/variance/">Дисперсия</a><span class="badge badge--reference">Справочник</span></li><li><span class="ref ref--planned" title="Страница в планах">Стандартное отклонение</span><span class="badge badge--planned">в планах</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p>Вы посчитали конверсию по 20 000 пользователей — 4,0%. Если бы в тест попали другие 20 000 человек, вышло бы 3,9% или 4,2%. <strong>Стандартная ошибка (SE)</strong> — типичный размер этого дрожания: стандартное отклонение оценки при повторении сбора данных.</p>
+<p>Не путайте два похожих числа:</p>
+<ul>
+<li><strong>Стандартное отклонение</strong> <span class="math">\sigma</span> — разброс <strong>отдельных пользователей</strong>. Не уменьшается с ростом выборки: люди не становятся похожее друг на друга оттого, что их больше.</li>
+<li><strong>Стандартная ошибка</strong> <span class="math">SE</span> — разброс <strong>оценки</strong> (среднего, доли, разницы). Уменьшается с ростом выборки как <span class="math">1/\sqrt{n}</span>.</li>
+</ul>
+<p>Почти всё в статистике экспериментов строится на SE: <a class="ref" href="/stats/estimation/confidence-interval/">доверительный интервал</a> — это оценка <span class="math">\pm 1{,}96 \cdot SE</span>, z-статистика — это эффект, делённый на SE, а <a class="ref" href="/experiments/design/sample-size/">размер выборки</a> подбирают так, чтобы SE стала достаточно маленькой.</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li><strong>Наблюдения независимы.</strong> Формулы ниже верны, когда каждая строка — отдельный независимый объект. Если пользователь даёт несколько строк (сессии, заказы, клики), строки зависимы и формула занизит SE.</li>
+<li><strong>Единица анализа совпадает с единицей рандомизации.</strong> Рандомизировали по пользователям — считайте SE по пользователям. Для метрик вида «клики / показы» нужен <a class="ref" href="/experiments/analysis/delta-method/">дельта-метод</a> или <a class="ref" href="/stats/estimation/bootstrap/">бутстрап</a>.</li>
+<li><strong>Для интервала и теста нужна ещё нормальность оценки.</strong> Сама SE считается для любого <span class="math">n</span>, но чтобы превращать её в вероятности через 1,96, нужна <a class="ref" href="/math/limit-theorems/clt/">ЦПТ</a> — то есть достаточно большая выборка.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p><strong>Среднее.</strong> Для среднего из <span class="math">n</span> независимых наблюдений с дисперсией <span class="math">\sigma^2</span>:</p>
+<div class="math math--block">SE(\bar{x}) = \frac{\sigma}{\sqrt{n}} \approx \frac{s}{\sqrt{n}}</div>
+<p>На практике <span class="math">\sigma</span> неизвестна, и вместо неё берут выборочное стандартное отклонение <span class="math">s</span>.</p>
+<p><strong>Доля.</strong> Конверсия — это среднее из нулей и единиц, а дисперсия такой величины равна <span class="math">p(1-p)</span>:</p>
+<div class="math math--block">SE(\hat{p}) = \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}</div>
+<p><strong>Разница двух независимых групп.</strong> Дисперсии независимых оценок складываются, поэтому:</p>
+<div class="math math--block">SE(\bar{x}_B - \bar{x}_A) = \sqrt{SE_A^2 + SE_B^2}</div>
+<p>Обратите внимание: складываются <strong>квадраты</strong>. SE разницы больше SE каждой группы, но меньше их суммы.</p>
+<p><strong>Закон корня из <span class="math">n</span>.</strong> Из формулы <span class="math">\sigma/\sqrt{n}</span> следует главное практическое правило: чтобы уменьшить SE вдвое, нужно вчетверо больше данных. Для конверсии 4%:</p>
+<div class="table"><table>
+<thead><tr><th>Пользователей в группе</th><th>SE конверсии</th></tr></thead>
+<tbody>
+<tr><td>1 000</td><td>0,62 п.п.</td></tr>
+<tr><td>10 000</td><td>0,20 п.п.</td></tr>
+<tr><td>100 000</td><td>0,06 п.п.</td></tr>
+</tbody>
+</table></div>
+<p>Поэтому мелкие эффекты так дороги: каждый следующий десятичный знак точности стоит в сто раз больше трафика. Второй путь уменьшить SE — снизить <span class="math">\sigma</span>: <a class="ref" href="/stats/descriptive/outliers/">винзоризация</a>, <a class="ref" href="/experiments/variance-reduction/cuped/">CUPED</a>, <span class="ref ref--planned" title="Страница в планах">стратификация</span>.</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>A/B-тест новой формы оплаты, по 20 000 пользователей в группе. Конверсия: A — 4,0%, B — 4,4%.</p>
+<div class="math math--block">SE_A = \sqrt{\frac{0{,}04 \cdot 0{,}96}{20\,000}} \approx 0{,}139 \text{ п.п.}, \qquad SE_B = \sqrt{\frac{0{,}044 \cdot 0{,}956}{20\,000}} \approx 0{,}145 \text{ п.п.}</div>
+<div class="math math--block">SE_{diff} = \sqrt{0{,}139^2 + 0{,}145^2} \approx 0{,}201 \text{ п.п.}</div>
+<p>Эффект 0,4 п.п. — это <span class="math">0{,}4 / 0{,}201 \approx 1{,}99</span> стандартной ошибки, <span class="math">p \approx 0{,}046</span>. 95%-интервал для разницы:</p>
+<div class="math math--block">0{,}4 \pm 1{,}96 \cdot 0{,}201 = 0{,}4 \pm 0{,}39 \text{ п.п.}, \quad \text{то есть от } 0{,}01 \text{ до } 0{,}79 \text{ п.п.}</div>
+<p>Эффект значим, но едва: интервал почти касается нуля. Вывод — «конверсия выросла, но насколько, мы знаем плохо: от почти нуля до +20% относительных».</p>
+<h3 id="ловушка-se-по-сессиям"><a class="anchor" href="#ловушка-se-по-сессиям">Ловушка: SE по сессиям</a></h3>
+<p>Тот же тест, но конверсию посчитали по сессиям: 10 000 пользователей дали около 49 700 сессий. Сессии одного человека похожи — кто склонен покупать, покупает в нескольких сессиях. Формула для доли считает их независимыми и как будто видит 49 700 независимых наблюдений.</p>
+<p>Симуляция ниже показывает: настоящая SE (бутстрап по пользователям) в 1,2 раза больше наивной. Тест с наивным <span class="math">z = 2{,}0</span> на самом деле имеет <span class="math">z \approx 1{,}67</span> и <span class="math">p \approx 0{,}1</span> — незначим. Чем больше сессий на пользователя и чем сильнее различаются пользователи, тем больше занижение.</p>
+<h3 id="python"><a class="anchor" href="#python">Python</a></h3>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+pa, pb, n <span class="hljs-operator">=</span> <span class="hljs-number">0.040</span>, <span class="hljs-number">0.044</span>, 20_000
+se_a <span class="hljs-operator">=</span> np.<span class="hljs-built_in">sqrt</span>(pa <span class="hljs-operator">*</span> (<span class="hljs-number">1</span> <span class="hljs-operator">-</span> pa) <span class="hljs-operator">/</span> n)
+se_b <span class="hljs-operator">=</span> np.<span class="hljs-built_in">sqrt</span>(pb <span class="hljs-operator">*</span> (<span class="hljs-number">1</span> <span class="hljs-operator">-</span> pb) <span class="hljs-operator">/</span> n)
+se_diff <span class="hljs-operator">=</span> np.<span class="hljs-built_in">sqrt</span>(se_a <span class="hljs-operator">**</span> <span class="hljs-number">2</span> <span class="hljs-operator">+</span> se_b <span class="hljs-operator">**</span> <span class="hljs-number">2</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f"SE diff = {se_diff:.5f}, z = {(pb - pa) / se_diff:.2f}"</span>)
+
+rng <span class="hljs-operator">=</span> np.random.<span class="hljs-built_in">default_rng</span>(<span class="hljs-number">3</span>)
+users <span class="hljs-operator">=</span> 10_000
+sessions <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">poisson</span>(<span class="hljs-number">4</span>, users) <span class="hljs-operator">+</span> <span class="hljs-number">1</span>
+propensity <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">beta</span>(<span class="hljs-number">0.5</span>, <span class="hljs-number">9.5</span>, users)
+df <span class="hljs-operator">=</span> pd.<span class="hljs-built_in">DataFrame</span>({
+    <span class="hljs-string">"user_id"</span>: np.<span class="hljs-built_in">repeat</span>(np.<span class="hljs-built_in">arange</span>(users), sessions),
+    <span class="hljs-string">"converted"</span>: rng.<span class="hljs-built_in">random</span>(sessions.<span class="hljs-built_in">sum</span>()) <span class="hljs-operator">&lt;</span> np.<span class="hljs-built_in">repeat</span>(propensity, sessions),
+})
+
+p <span class="hljs-operator">=</span> df[<span class="hljs-string">"converted"</span>].<span class="hljs-built_in">mean</span>()
+naive_se <span class="hljs-operator">=</span> np.<span class="hljs-built_in">sqrt</span>(p <span class="hljs-operator">*</span> (<span class="hljs-number">1</span> <span class="hljs-operator">-</span> p) <span class="hljs-operator">/</span> <span class="hljs-built_in">len</span>(df))
+
+per_user <span class="hljs-operator">=</span> df.<span class="hljs-built_in">groupby</span>(<span class="hljs-string">"user_id"</span>)[<span class="hljs-string">"converted"</span>].<span class="hljs-built_in">agg</span>([<span class="hljs-string">"sum"</span>, <span class="hljs-string">"count"</span>])
+boot <span class="hljs-operator">=</span> []
+<span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1000</span>):
+    sample <span class="hljs-operator">=</span> per_user.iloc[rng.<span class="hljs-built_in">integers</span>(<span class="hljs-number">0</span>, users, users)]
+    boot.<span class="hljs-built_in">append</span>(sample[<span class="hljs-string">"sum"</span>].<span class="hljs-built_in">sum</span>() <span class="hljs-operator">/</span> sample[<span class="hljs-string">"count"</span>].<span class="hljs-built_in">sum</span>())
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f"naive SE = {naive_se:.5f}, user-level SE = {np.std(boot):.5f}"</span>)</code></pre>
+<p>Бутстрап здесь пересэмплирует <strong>пользователей целиком</strong> со всеми их сессиями — так сохраняется зависимость внутри пользователя. Аналитическая альтернатива — <a class="ref" href="/experiments/analysis/delta-method/">дельта-метод</a>.</p>
+<h3 id="sql"><a class="anchor" href="#sql">SQL</a></h3>
+<p>SE для конверсии и средней выручки по вариантам теста, с агрегацией до пользователя:</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> per_user <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> e.variant,
+           e.user_id,
+           <span class="hljs-built_in">MAX</span>(<span class="hljs-keyword">CASE</span> <span class="hljs-keyword">WHEN</span> o.order_id <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NOT</span> <span class="hljs-keyword">NULL</span> <span class="hljs-keyword">THEN</span> <span class="hljs-number">1</span> <span class="hljs-keyword">ELSE</span> <span class="hljs-number">0</span> <span class="hljs-keyword">END</span>) <span class="hljs-keyword">AS</span> converted,
+           <span class="hljs-built_in">COALESCE</span>(<span class="hljs-built_in">SUM</span>(o.revenue), <span class="hljs-number">0</span>) <span class="hljs-keyword">AS</span> revenue
+    <span class="hljs-keyword">FROM</span> experiment_users e
+    <span class="hljs-keyword">LEFT</span> <span class="hljs-keyword">JOIN</span> orders o
+           <span class="hljs-keyword">ON</span> o.user_id <span class="hljs-operator">=</span> e.user_id
+          <span class="hljs-keyword">AND</span> o.created_at <span class="hljs-operator">&gt;=</span> e.assigned_at
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> e.variant, e.user_id
+)
+<span class="hljs-keyword">SELECT</span> variant,
+       <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> users,
+       <span class="hljs-built_in">AVG</span>(converted) <span class="hljs-keyword">AS</span> conversion,
+       <span class="hljs-built_in">SQRT</span>(<span class="hljs-built_in">AVG</span>(converted) <span class="hljs-operator">*</span> (<span class="hljs-number">1</span> <span class="hljs-operator">-</span> <span class="hljs-built_in">AVG</span>(converted)) <span class="hljs-operator">/</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>)) <span class="hljs-keyword">AS</span> se_conversion,
+       <span class="hljs-built_in">AVG</span>(revenue) <span class="hljs-keyword">AS</span> arpu,
+       <span class="hljs-built_in">STDDEV_SAMP</span>(revenue) <span class="hljs-operator">/</span> <span class="hljs-built_in">SQRT</span>(<span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>)) <span class="hljs-keyword">AS</span> se_arpu
+<span class="hljs-keyword">FROM</span> per_user
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> variant;</code></pre>
+<p>SE разницы между вариантами — корень из суммы квадратов SE двух строк.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Подписывать <span class="math">\pm\sigma</span> там, где нужен <span class="math">\pm SE</span>, и наоборот.</strong> На графике с усами всегда пишите, что это: разброс пользователей или точность среднего. Усы <span class="math">\pm\sigma</span> огромные и почти всегда перекрываются, усы <span class="math">\pm SE</span> — узкие.</li>
+<li><strong>Складывать SE групп вместо квадратов.</strong> <span class="math">SE_A + SE_B</span> завышает SE разницы и делает тест слишком осторожным; правильно — <span class="math">\sqrt{SE_A^2 + SE_B^2}</span>.</li>
+<li><strong>Считать по сессиям, заказам или кликам при рандомизации по пользователям.</strong> SE занижается, ложных «побед» становится больше. Агрегируйте до пользователя или используйте дельта-метод.</li>
+<li><strong>Судить о значимости по перекрытию интервалов групп.</strong> Если 95%-интервалы A и B перекрываются, разница всё равно может быть значима: SE разницы меньше суммы SE. Стройте интервал для самой разницы.</li>
+<li><strong>Ждать, что больше данных уменьшит <span class="math">\sigma</span>.</strong> С ростом <span class="math">n</span> падает только SE. Если разброс пользователей огромный, нужно либо много трафика, либо методы снижения дисперсии.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<div class="table"><table>
+<thead><tr><th>Ситуация</th><th>Что взять</th></tr></thead>
+<tbody>
+<tr><td>Ratio-метрика: CTR, средний чек по заказам</td><td><a class="ref" href="/experiments/analysis/delta-method/">Дельта-метод</a></td></tr>
+<tr><td>Медиана, перцентиль, сложная метрика</td><td><a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a></td></tr>
+<tr><td>Нужно сузить SE без нового трафика</td><td><a class="ref" href="/experiments/variance-reduction/cuped/">CUPED</a></td></tr>
+<tr><td>Нужен интервал, а не только SE</td><td><a class="ref" href="/stats/estimation/confidence-interval/">Доверительный интервал</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Wasserman L. All of Statistics: A Concise Course in Statistical Inference. Springer, 2004. Глава 6.</li>
+<li>Kohavi R., Tang D., Xu Y. Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing. Cambridge University Press, 2020.</li>
+<li>Deng A., Knoblich U., Lu J. <a href="https://doi.org/10.1145/3219819.3219919" target="_blank" rel="noopener noreferrer">Applying the Delta Method in Metric Analytics: A Practical Guide with Novel Ideas</a>. KDD, 2018.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/experiments/analysis/delta-method/">Дельта-метод</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/estimation/confidence-interval/">Доверительный интервал</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/math/distributions/normal/">Нормальное распределение</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Финансовая</span><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">PostgreSQL</span><span class="chip chip--tag">#estimation</span><span class="chip chip--tag">#ab-testing</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-04">4 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/stats/estimation/standard-error.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%A1%D1%82%D0%B0%D0%BD%D0%B4%D0%B0%D1%80%D1%82%D0%BD%D0%B0%D1%8F%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%C2%BB&amp;page=https%3A//anltx.xyz/stats/estimation/standard-error/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="stats/estimation/standard-error"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

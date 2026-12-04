@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Ошибки I и II рода — ANLTX</title>
+    <meta name="description" content="Ложная тревога и пропущенный эффект — две ошибки, которые можно совершить при проверке любой гипотезы">
+<link rel="canonical" href="https://anltx.xyz/stats/hypothesis-testing/errors/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Ошибки I и II рода — ANLTX">
+<meta property="og:description" content="Ложная тревога и пропущенный эффект — две ошибки, которые можно совершить при проверке любой гипотезы">
+<meta property="og:url" content="https://anltx.xyz/stats/hypothesis-testing/errors/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/hypothesis-testing/">Проверка гипотез</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Ошибки I и II рода</h1>
+        <p class="article__lead">Ложная тревога и пропущенный эффект — две ошибки, которые можно совершить при проверке любой гипотезы</p>
+        <p class="article__aliases">Также: альфа, бета, type I error, type II error, false positive, false negative, ложноположительный</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/null-hypothesis/">Нулевая и альтернативная гипотезы</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/hypothesis-testing/p-value/">p-value</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p>Проверяя гипотезу, мы принимаем решение по ограниченной выборке, поэтому можем ошибиться двумя способами.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Эффекта на самом деле нет</th><th>Эффект на самом деле есть</th></tr></thead>
+<tbody>
+<tr><td><strong>Тест нашёл эффект</strong></td><td>Ошибка I рода (ложная тревога), вероятность <span class="math">\alpha</span></td><td>Верно, вероятность <span class="math">1 - \beta</span> — <a class="ref" href="/stats/hypothesis-testing/power/">мощность</a></td></tr>
+<tr><td><strong>Тест не нашёл эффект</strong></td><td>Верно, вероятность <span class="math">1 - \alpha</span></td><td>Ошибка II рода (пропуск), вероятность <span class="math">\beta</span></td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Ошибка I рода</strong> — выкатили «улучшение», которое ничего не улучшает. Её вероятность <span class="math">\alpha</span> мы выбираем сами, обычно 5%.</li>
+<li><strong>Ошибка II рода</strong> — не заметили работающее изменение и выбросили его. Её вероятность <span class="math">\beta</span> зависит от размера эффекта и выборки; обычно целятся в <span class="math">\beta = 20\%</span>.</li>
+</ul>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<p><span class="math">\alpha</span> и <span class="math">\beta</span> — это частоты ошибок <strong>на длинной серии</strong> экспериментов при условии, что тест применяется корректно. Подглядывание, перебор метрик и сломанный сплит (<a class="ref" href="/experiments/pitfalls/srm/">SRM — нарушение пропорции групп</a>) делают реальную частоту ошибок выше заявленной.</p>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<div class="math math--block">\alpha = P(\text{отвергнуть } H_0 \mid H_0 \text{ верна}), \qquad \beta = P(\text{не отвергнуть } H_0 \mid H_1 \text{ верна})</div>
+<p>При фиксированном размере выборки <span class="math">\alpha</span> и <span class="math">\beta</span> тянут в разные стороны: строже порог — меньше ложных тревог, но больше пропусков. Уменьшить обе ошибки сразу можно только увеличив выборку или снизив шум метрики (например, через <a class="ref" href="/experiments/variance-reduction/cuped/">CUPED</a>).</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Команда запускает 40 экспериментов в квартал с <span class="math">\alpha = 0{,}05</span> и мощностью 80%. Допустим, реально работает только 10 идей из 40.</p>
+<ul>
+<li>Из 30 пустых идей примерно <span class="math">30 \times 0{,}05 = 1{,}5</span> окажутся «значимыми» — это ложные победы.</li>
+<li>Из 10 работающих примерно <span class="math">10 \times 0{,}8 = 8</span> будут найдены, а 2 потеряются.</li>
+</ul>
+<p>Итого из ~9,5 «побед» около 16% ложные. Чем реже идеи работают, тем выше эта доля, даже при честных 5%.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Думать, что <span class="math">\alpha = 5\%</span> — это доля ложных среди значимых результатов.</strong> Это доля ложных тревог среди <em>пустых</em> гипотез. Доля ложных побед зависит от того, как часто ваши идеи работают (см. пример выше).</li>
+<li><strong>Игнорировать ошибку II рода.</strong> Тест без расчёта <a class="ref" href="/experiments/design/sample-size/">размера выборки</a> часто имеет мощность 20–30%: большинство хороших идей он просто не увидит.</li>
+<li><strong>Проверять много гипотез без поправки</strong> — вероятность хотя бы одной ложной тревоги растёт как <span class="math">1 - (1 - \alpha)^k</span>. Для 10 метрик это уже 40%.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<p>Если цена ошибок несимметрична, меняйте пороги осознанно: для рискованной фичи с дорогим откатом берите меньший <span class="math">\alpha</span>, для дешёвой и обратимой можно смягчить. Если гипотез много, контролируйте не <span class="math">\alpha</span>, а <span class="ref ref--planned" title="Страница в планах">долю ложных открытий</span>.</p>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Kohavi R., Tang D., Xu Y. <em>Trustworthy Online Controlled Experiments</em>. Cambridge University Press, 2020. Глава 17.</li>
+<li>Ioannidis J. <a href="https://doi.org/10.1371/journal.pmed.0020124" target="_blank" rel="noopener noreferrer">Why Most Published Research Findings Are False</a>. PLoS Medicine, 2005.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/power/">Мощность теста</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/experiments/pitfalls/peeking/">Подглядывание в A/B-тестах</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/multiple-comparisons/bonferroni/">Поправка Бонферрони</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/experiments/design/sample-size/">Расчёт размера выборки</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#hypothesis-testing</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-11-27">27 ноября 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/stats/hypothesis-testing/errors.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B8%20I%20%D0%B8%20II%20%D1%80%D0%BE%D0%B4%D0%B0%C2%BB&amp;page=https%3A//anltx.xyz/stats/hypothesis-testing/errors/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="stats/hypothesis-testing/errors"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

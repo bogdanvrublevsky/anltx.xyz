@@ -1,0 +1,162 @@
+
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>ANLTX — справочник аналитика</title>
+    <meta name="description" content="Статистика, A/B-тесты, метрики и SQL простым языком: справочник, уроки, рецепты и шпаргалки для аналитиков любого уровня.">
+<link rel="canonical" href="https://anltx.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="ANLTX — справочник аналитика">
+<meta property="og:description" content="Статистика, A/B-тесты, метрики и SQL простым языком: справочник, уроки, рецепты и шпаргалки для аналитиков любого уровня.">
+<meta property="og:url" content="https://anltx.xyz/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+
+<section class="hero">
+    <h1 class="hero__title">Справочник аналитика</h1>
+    <p class="hero__lead">Статистика, эксперименты, метрики и данные простым языком. Каждая страница знает, что нужно прочитать до неё и куда идти дальше.</p>
+    <div class="hero__search" data-search-home></div>
+</section>
+
+<section class="scenarios" aria-labelledby="scenarios-title">
+    <h2 class="section-title" id="scenarios-title">С какой задачей вы пришли?</h2>
+    <ul class="scenarios__list">
+        <li class="scenario">
+            <h3 class="scenario__title">Запускаю A/B-тест</h3>
+            <p class="scenario__text">Посчитать выборку, не сломать рандомизацию и честно прочитать результат.</p>
+            <a href="/cheatsheets/ab-launch-checklist/">Чек-лист запуска</a>
+            <a href="/experiments/design/sample-size/">Калькулятор выборки</a>
+            <a href="/experiments/">Все про эксперименты</a>
+        </li>
+        <li class="scenario">
+            <h3 class="scenario__title">Готовлюсь к собеседованию</h3>
+            <p class="scenario__text">Проверка гипотез, статтесты и A/B — то, о чём спрашивают почти всегда.</p>
+            <a href="/stats/hypothesis-testing/p-value/">Что такое p-value</a>
+            <a href="/cheatsheets/which-stat-test/">Какой тест выбрать</a>
+            <a href="/stats/hypothesis-testing/">Проверка гипотез</a>
+        </li>
+        <li class="scenario">
+            <h3 class="scenario__title">Строю метрики продукта</h3>
+            <p class="scenario__text">Удержание, когорты, сегменты и связь метрик между собой.</p>
+            <a href="/domains/product/">Продуктовая аналитика</a>
+            <a href="/metrics/product/retention/">Retention</a>
+            <a href="/metrics/">Все метрики</a>
+        </li>
+        <li class="scenario">
+            <h3 class="scenario__title">Забыл термин</h3>
+            <p class="scenario__text">Короткие определения с английскими эквивалентами и ссылками на подробности.</p>
+            <a href="/glossary/">Глоссарий</a>
+            <a href="/about/">Как устроен справочник</a>
+        </li>
+    </ul>
+</section>
+
+<section class="sections" id="map" aria-labelledby="map-title">
+    <h2 class="section-title" id="map-title">Все разделы</h2>
+    <ul class="map-legend">
+        <li class="map-legend__topic">Темы: теория и справка</li>
+        <li class="map-legend__practice">Практика: карьера и шпаргалки</li>
+        <li class="map-legend__collection">Подборки: маршруты по областям и глоссарий</li>
+    </ul>
+    <ul class="map"><li class="map__card map__card--nav"><h3 class="map__title"><a href="/career/">Карьера и роудмапы</a><span class="count">1</span></h3><ul class="map__list"><li><a href="/career/tracks/">Треки</a><span class="count">1</span></li><li class="is-empty"><a href="/career/roles/">Роли</a></li><li class="is-empty"><a href="/career/ladder/">Грейды и рост</a></li><li class="is-empty"><a href="/career/transitions/">Переходы</a></li><li class="is-empty"><a href="/career/job-search/">Поиск работы</a></li></ul></li><li class="map__card"><h3 class="map__title"><a href="/math/">Основы математики</a><span class="count">4</span></h3><ul class="map__list"><li class="is-empty"><a href="/math/probability/">Вероятность</a></li><li><a href="/math/random-variables/">Случайные величины</a><span class="count">1</span></li><li><a href="/math/distributions/">Распределения</a><span class="count">2</span></li><li><a href="/math/limit-theorems/">Предельные теоремы</a><span class="count">1</span></li></ul></li><li class="map__card"><h3 class="map__title"><a href="/stats/">Статистика</a><span class="count">18</span></h3><ul class="map__list"><li><a href="/stats/descriptive/">Описательная статистика</a><span class="count">4</span></li><li><a href="/stats/estimation/">Выборки и оценивание</a><span class="count">3</span></li><li><a href="/stats/hypothesis-testing/">Проверка гипотез</a><span class="count">4</span></li><li><a href="/stats/tests/">Статистические тесты</a><span class="count">5</span></li><li><a href="/stats/anova/">Дисперсионный анализ</a><span class="count">1</span></li><li><a href="/stats/multiple-comparisons/">Множественные сравнения</a><span class="count">1</span></li><li class="is-empty"><a href="/stats/regression/">Регрессия</a></li><li class="is-empty"><a href="/stats/bayesian/">Байесовская статистика</a></li><li class="is-empty"><a href="/stats/pitfalls/">Ловушки интерпретации</a></li></ul></li><li class="map__card"><h3 class="map__title"><a href="/experiments/">Эксперименты и причинность</a><span class="count">6</span></h3><ul class="map__list"><li><a href="/experiments/design/">Дизайн эксперимента</a><span class="count">1</span></li><li><a href="/experiments/analysis/">Анализ результатов</a><span class="count">2</span></li><li><a href="/experiments/variance-reduction/">Снижение дисперсии</a><span class="count">1</span></li><li><a href="/experiments/pitfalls/">Типичные ошибки</a><span class="count">2</span></li><li class="is-empty"><a href="/experiments/advanced/">Продвинутые методы</a></li><li class="is-empty"><a href="/experiments/quasi/">Квазиэксперименты</a></li></ul></li><li class="map__card"><h3 class="map__title"><a href="/metrics/">Метрики</a><span class="count">4</span></h3><ul class="map__list"><li class="is-empty"><a href="/metrics/north-star/">North Star Metric</a></li><li><a href="/metrics/frameworks/">Фреймворки и иерархии</a><span class="count">1</span></li><li><a href="/metrics/product/">Продуктовые метрики</a><span class="count">2</span></li><li><a href="/metrics/financial/">Финансовые метрики</a><span class="count">1</span></li><li class="is-empty"><a href="/metrics/marketing/">Маркетинговые метрики</a></li><li class="is-empty"><a href="/metrics/industries/">Индустрии</a></li></ul></li><li class="map__card"><h3 class="map__title"><a href="/methods/">Методы анализа</a><span class="count">3</span></h3><ul class="map__list"><li><a href="/methods/segmentation/">Сегментация</a><span class="count">1</span></li><li><a href="/methods/cohorts/">Когорты</a><span class="count">2</span></li><li class="is-empty"><a href="/methods/funnels/">Воронки</a></li><li class="is-empty"><a href="/methods/diagnostics/">Диагностика изменений</a></li></ul></li><li class="map__card"><h3 class="map__title"><a href="/data/">Работа с данными</a><span class="count">3</span></h3><ul class="map__list"><li><a href="/data/sql/">SQL</a><span class="count">3</span></li><li class="is-empty"><a href="/data/modeling/">Моделирование данных</a></li><li class="is-empty"><a href="/data/quality/">Качество данных</a></li></ul></li><li class="map__card"><h3 class="map__title"><a href="/tools/">Инструменты</a></h3><ul class="map__list"><li class="is-empty"><a href="/tools/python/">Python</a></li><li class="is-empty"><a href="/tools/databases/">Базы данных</a></li><li class="is-empty"><a href="/tools/bi/">BI-системы</a></li><li class="is-empty"><a href="/tools/spreadsheets/">Таблицы</a></li><li class="is-empty"><a href="/tools/web-analytics/">Веб-аналитика</a></li></ul></li><li class="map__card"><h3 class="map__title"><a href="/ml/">ML для аналитиков</a></h3><ul class="map__list"><li class="is-empty"><a href="/ml/time-series/">Временные ряды</a></li><li class="is-empty"><a href="/ml/classification/">Классификация</a></li><li class="is-empty"><a href="/ml/clustering/">Кластеризация</a></li><li class="is-empty"><a href="/ml/uplift/">Uplift-моделирование</a></li></ul></li><li class="map__card"><h3 class="map__title"><a href="/viz/">Визуализация и коммуникация</a></h3><ul class="map__list"><li class="is-empty"><a href="/viz/charts/">Графики</a></li><li class="is-empty"><a href="/viz/dashboards/">Дашборды</a></li><li class="is-empty"><a href="/viz/reporting/">Отчёты и сторителлинг</a></li></ul></li><li class="map__card map__card--routes"><h3 class="map__title"><a href="/domains/">Области аналитики</a><span class="count">1</span></h3><ul class="map__list map__list--inline"><li><a href="/domains/product/">Продуктовая аналитика</a></li><li class="is-empty">Маркетинговая аналитика</li><li class="is-empty">Веб-аналитика</li><li class="is-empty">Финансовая аналитика</li><li class="is-empty">Аналитика продаж и CRM</li><li class="is-empty">Аналитика ритейла и e-commerce</li><li class="is-empty">Операционная аналитика и логистика</li><li class="is-empty">Риски и антифрод</li><li class="is-empty">HR-аналитика</li><li class="is-empty">Игровая аналитика</li></ul></li><li class="map__card map__card--nav"><h3 class="map__title"><a href="/cheatsheets/">Шпаргалки</a><span class="count">2</span></h3><ul class="map__list map__list--inline"><li><a href="/cheatsheets/which-stat-test/">Какой статтест выбрать</a></li><li><a href="/cheatsheets/ab-launch-checklist/">Чек-лист запуска A/B-теста</a></li><li class="is-empty">Какой график выбрать</li><li class="is-empty">Формулы продуктовых метрик</li></ul></li><li class="map__card map__card--glossary"><h3 class="map__title"><a href="/glossary/">Глоссарий</a><span class="count">65</span></h3><p class="map__text">Термины с короткими определениями и английскими эквивалентами.</p></li></ul>
+</section>
+
+<section class="latest" aria-labelledby="latest-title">
+    <h2 class="section-title" id="latest-title">Новое и обновлённое</h2>
+    <ul class="cards cards--grid"><li class="card"><a class="card__title" href="/data/sql/dataset/">Учебный датасет</a><span class="card__meta"><span class="badge badge--cheatsheet">Шпаргалка</span><span class="card__section">Работа с данными</span></span><p class="card__text">Данные вымышленного интернет-магазина «Корзинка», на которых построены SQL-примеры справочника, — схема, таблицы и что в них спрятано</p></li><li class="card"><a class="card__title" href="/stats/estimation/standard-error/">Стандартная ошибка</a><span class="card__meta"><span class="badge badge--reference">Справочник</span><span class="card__section">Статистика</span></span><p class="card__text">Насколько сильно оценка метрики «дрожала» бы, если повторить сбор данных, — основа любого интервала и теста</p></li><li class="card"><a class="card__title" href="/career/tracks/roadmap/">Роудмапы аналитиков</a><span class="card__meta"><span class="badge badge--guide">Гайд</span><span class="card__section">Карьера и роудмапы</span></span><p class="card__text">Чем отличаются аналитик, инженер данных и data scientist и что учить на каждом треке</p></li><li class="card"><a class="card__title" href="/math/distributions/normal/">Нормальное распределение</a><span class="card__meta"><span class="badge badge--reference">Справочник</span><span class="card__section">Основы математики</span></span><p class="card__text">Колокол, на котором держатся z-тест, доверительные интервалы и правило трёх сигм, — и почему ему подчиняются средние, а не сами бизнес-метрики</p></li><li class="card"><a class="card__title" href="/math/distributions/lognormal/">Лог-нормальное распределение</a><span class="card__meta"><span class="badge badge--reference">Справочник</span><span class="card__section">Основы математики</span></span><p class="card__text">Модель для чеков, доходов и длительностей — положительных величин с длинным правым хвостом, которые становятся нормальными после логарифма</p></li><li class="card"><a class="card__title" href="/stats/tests/mann-whitney/">Критерий Манна–Уитни</a><span class="card__meta"><span class="badge badge--reference">Справочник</span><span class="card__section">Статистика</span></span><p class="card__text">Непараметрический тест, который проверяет, склонны ли значения одной группы быть больше значений другой</p></li></ul>
+</section>
+
+<section class="section-web-analytics">
+    <h2 class="section-title">На этом сайте за вами следят</h2>
+    <p>Мы используем инструменты веб-аналитики, чтобы понимать, какие страницы полезны, и улучшать справочник. Данные
+        анонимизируются и не содержат персональной информации.</p>
+</section>
+
+<section class="section-about" id="about">
+    <img class="section-about__image" src="/img/founder.png" alt="Богдан Врублевский">
+    <div class="section-about__content">
+        <div class="roller">
+            <div class="roller__track" style="animation-duration: 15.14s"><span>SQL</span><span>Python</span><span>JavaScript</span><span>ETL</span><span>A-B тесты</span><span>СУБД</span><span>CRM</span><span>ML</span><span>BI</span><span>OLAP</span><span>Git</span><span>KPI</span><span>DWH</span><span>RFM</span><span>API</span></div>
+<div class="roller__track" style="animation-duration: 15.14s"><span>SQL</span><span>Python</span><span>JavaScript</span><span>ETL</span><span>A-B тесты</span><span>СУБД</span><span>CRM</span><span>ML</span><span>BI</span><span>OLAP</span><span>Git</span><span>KPI</span><span>DWH</span><span>RFM</span><span>API</span></div>
+<div class="roller__track" style="animation-duration: 15.14s"><span>SQL</span><span>Python</span><span>JavaScript</span><span>ETL</span><span>A-B тесты</span><span>СУБД</span><span>CRM</span><span>ML</span><span>BI</span><span>OLAP</span><span>Git</span><span>KPI</span><span>DWH</span><span>RFM</span><span>API</span></div>
+        </div>
+        <div>
+            <h2 class="section-about__heading">О создателе</h2>
+            <p>В аналитике с 2020. Верю в цифры и в то, что их можно объяснить без матана. Сам работаю руками. Строю
+                системы и решаю проблемы. Иногда — чужие. Чаще — свои. Пишу о данных простым языком.</p>
+        </div>
+        <div class="roller">
+            <div class="roller__track roller__track--backward" style="animation-duration: 33.29s"><span>Google Analytics</span><span>Яндекс.Метрика</span><span>Яндекс.Менеджер Тегов</span><span>Amplitude</span><span>Matomo</span><span>Hotjar</span><span>Tableau</span><span>Power BI</span><span>Looker Studio</span><span>Metabase</span><span>DBT</span><span>ClickHouse</span><span>Google Tag Manager</span><span>Jupyter</span><span>Airflow</span><span>BigQuery</span><span>Mixpanel</span><span>PostgreSQL</span></div>
+<div class="roller__track roller__track--backward" style="animation-duration: 33.29s"><span>Google Analytics</span><span>Яндекс.Метрика</span><span>Яндекс.Менеджер Тегов</span><span>Amplitude</span><span>Matomo</span><span>Hotjar</span><span>Tableau</span><span>Power BI</span><span>Looker Studio</span><span>Metabase</span><span>DBT</span><span>ClickHouse</span><span>Google Tag Manager</span><span>Jupyter</span><span>Airflow</span><span>BigQuery</span><span>Mixpanel</span><span>PostgreSQL</span></div>
+<div class="roller__track roller__track--backward" style="animation-duration: 33.29s"><span>Google Analytics</span><span>Яндекс.Метрика</span><span>Яндекс.Менеджер Тегов</span><span>Amplitude</span><span>Matomo</span><span>Hotjar</span><span>Tableau</span><span>Power BI</span><span>Looker Studio</span><span>Metabase</span><span>DBT</span><span>ClickHouse</span><span>Google Tag Manager</span><span>Jupyter</span><span>Airflow</span><span>BigQuery</span><span>Mixpanel</span><span>PostgreSQL</span></div>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

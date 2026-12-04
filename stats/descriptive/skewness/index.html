@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Асимметрия и тяжёлые хвосты — ANLTX</title>
+    <meta name="description" content="Почему у денежных метрик среднее больше медианы, как измерить «скошенность» и что она ломает в A/B-тестах">
+<link rel="canonical" href="https://anltx.xyz/stats/descriptive/skewness/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Асимметрия и тяжёлые хвосты — ANLTX">
+<meta property="og:description" content="Почему у денежных метрик среднее больше медианы, как измерить «скошенность» и что она ломает в A/B-тестах">
+<meta property="og:url" content="https://anltx.xyz/stats/descriptive/skewness/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/descriptive/">Описательная статистика</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Асимметрия и тяжёлые хвосты</h1>
+        <p class="article__lead">Почему у денежных метрик среднее больше медианы, как измерить «скошенность» и что она ломает в A/B-тестах</p>
+        <p class="article__aliases">Также: асимметрия, скошенность, skewness, skew, тяжёлый хвост, heavy tail, длинный хвост, long tail, эксцесс, kurtosis, коэффициент асимметрии</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/descriptive/mean-median/">Среднее и медиана</a><span class="badge badge--lesson">Урок</span></li><li><a class="ref" href="/math/random-variables/variance/">Дисперсия</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>Асимметрия</strong> (skewness) показывает, в какую сторону вытянуто распределение.</p>
+<ul>
+<li><strong>Правая асимметрия</strong> (<span class="math">\gamma &gt; 0</span>) — длинный хвост справа. Большинство значений небольшие, но изредка встречаются очень крупные. Так устроены почти все бизнес-метрики: выручка, чек, время в приложении, число заказов.</li>
+<li><strong>Левая асимметрия</strong> (<span class="math">\gamma &lt; 0</span>) — хвост слева. Встречается реже: например, оценки в отзывах, где почти все ставят 5, а единицы редки.</li>
+<li><strong>Симметрия</strong> (<span class="math">\gamma \approx 0</span>) — как у <a class="ref" href="/math/distributions/normal/">нормального распределения</a>.</li>
+</ul>
+<p>Быстрый признак правой асимметрии — <strong>среднее заметно больше медианы</strong>: хвост тянет среднее за собой, а медиана остаётся на месте. Подробно — в <a class="ref" href="/stats/descriptive/mean-median/">Среднее и медиана</a>.</p>
+<p><strong>Тяжёлый хвост</strong> — когда экстремальные значения встречаются намного чаще, чем допускает нормальное распределение. Именно хвост, а не асимметрия как таковая, создаёт практические проблемы: несколько пользователей могут давать половину выручки.</p>
+<aside class="callout callout--warning"><p class="callout__title">Что асимметрия ломает</p>
+<ul>
+<li>Среднее зависит от горстки крупных значений и сильно скачет между выборками.</li>
+<li><a class="ref" href="/math/limit-theorems/clt/">ЦПТ</a> начинает работать гораздо позже: нормальным среднее становится на десятках тысяч наблюдений, а не на «тридцати».</li>
+<li>Растёт дисперсия, а с ней и нужный размер A/B-теста.</li>
+<li>Правило трёх сигм для поиска <a class="ref" href="/stats/descriptive/outliers/">выбросов</a> перестаёт работать.</li>
+</ul>
+</aside>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li>Коэффициент асимметрии сам <strong>очень чувствителен к хвосту</strong>: в формуле отклонения возводятся в куб. Одно крупное значение меняет его в разы.</li>
+<li>На тяжёлых хвостах выборочная асимметрия <strong>систематически занижена</strong>: самые редкие и крупные значения в выборку обычно не попадают. Оценка по месяцу данных может оказаться меньше настоящей.</li>
+<li>Одно число не описывает хвост целиком. Смотрите вместе с ним на <a class="ref" href="/stats/descriptive/percentiles/">верхние перцентили</a> и на долю итога, которую дают топ-пользователи.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p>Коэффициент асимметрии — средний куб стандартизованного отклонения:</p>
+<div class="math math--block">\gamma = E\!\left[\left(\frac{X - \mu}{\sigma}\right)^{3}\right]</div>
+<p>Куб сохраняет знак: отклонения вправо дают плюс, влево — минус, и крупные отклонения весят непропорционально много. Деление на <span class="math">\sigma^3</span> делает величину безразмерной — асимметрия не зависит от того, в рублях данные или в тысячах.</p>
+<p>По выборке:</p>
+<div class="math math--block">g_1 = \frac{\frac{1}{n}\sum_{i=1}^{n}(x_i - \bar{x})^3}{\left(\frac{1}{n}\sum_{i=1}^{n}(x_i - \bar{x})^2\right)^{3/2}}, \qquad G_1 = g_1 \cdot \frac{\sqrt{n(n-1)}}{n-2}</div>
+<p><span class="math">G_1</span> — версия с поправкой на смещение; её считают Excel (<code>СКОС</code>) и <code>scipy.stats.skew(..., bias=False)</code>. На тысячах наблюдений разницы нет.</p>
+<p>Грубые ориентиры для чтения:</p>
+<div class="table"><table>
+<thead><tr><th><span class="math">\lvert\gamma\rvert</span></th><th>Как читать</th></tr></thead>
+<tbody>
+<tr><td>меньше 0,5</td><td>почти симметрично</td></tr>
+<tr><td>0,5–1</td><td>умеренная асимметрия</td></tr>
+<tr><td>больше 1</td><td>сильная асимметрия</td></tr>
+<tr><td>больше 5</td><td>экстремальная — типично для выручки на пользователя</td></tr>
+</tbody>
+</table></div>
+<p><strong>Эксцесс</strong> (kurtosis) — средняя четвёртая степень стандартизованного отклонения, мера «тяжести» хвостов. Обычно считают <strong>избыточный эксцесс</strong> — за вычетом 3, чтобы у нормального распределения он был равен нулю. Большой эксцесс значит, что экстремальные значения встречаются намного чаще, чем у нормального.</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p><strong>Время загрузки страницы</strong> у 10 пользователей, мс: 120, 135, 140, 150, 160, 175, 190, 220, 480, 1900. Среднее — 367 мс, медиана — 167,5 мс. Асимметрия <span class="math">g_1 \approx 2{,}5</span>, с поправкой <span class="math">G_1 \approx 3{,}0</span> — сильная правая асимметрия, причём почти целиком из-за одного значения 1900.</p>
+<p><strong>Выручка на пользователя.</strong> Платят 5%, чек у платящих в среднем 2000 ₽ со стандартным отклонением 2000 ₽ (<a class="ref" href="/math/distributions/lognormal/">лог-нормальный</a>), у остальных — ноль. Для такой метрики:</p>
+<div class="table"><table>
+<thead><tr><th>Что</th><th>Значение</th></tr></thead>
+<tbody>
+<tr><td>Среднее</td><td>100 ₽</td></tr>
+<tr><td>Медиана</td><td>0 ₽</td></tr>
+<tr><td>Асимметрия, теоретическая</td><td>12,65</td></tr>
+<tr><td>Асимметрия по выборке из миллиона пользователей</td><td>12,1</td></tr>
+<tr><td>Избыточный эксцесс по той же выборке</td><td>≈ 258</td></tr>
+<tr><td>Доля выручки от топ-0,1% пользователей</td><td>11%</td></tr>
+<tr><td>Доля выручки от топ-1% пользователей</td><td>50%</td></tr>
+</tbody>
+</table></div>
+<p>Половину денег приносит один пользователь из ста. Даже миллион наблюдений недооценил асимметрию — хвост не успел проявиться полностью.</p>
+<p>Что из этого следует для A/B-теста. По правилу Кохави нормальное приближение для среднего надёжно, когда в группе больше <span class="math">355 \cdot \gamma^2</span> пользователей. Для <span class="math">\gamma = 12{,}65</span> это около 57 000 на группу. Подробности — в <a class="ref" href="/math/limit-theorems/clt/">Центральная предельная теорема</a>.</p>
+<p><strong>Как асимметрию уменьшить.</strong> Если взять только платящих, асимметрия чеков по теории равна 4 (выборка из миллиона даёт около 3,7): метрика всё ещё скошена, но уже не экстремально. А логарифм чеков даёт асимметрию около нуля — лог-нормальное распределение после логарифмирования становится нормальным. Это объясняет, почему анализируют отдельно конверсию в оплату и чек, и почему для чеков часто смотрят на <span class="math">\ln(x)</span>.</p>
+<h3 id="python"><a class="anchor" href="#python">Python</a></h3>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+load_ms <span class="hljs-operator">=</span> np.<span class="hljs-built_in">array</span>([<span class="hljs-number">120</span>, <span class="hljs-number">135</span>, <span class="hljs-number">140</span>, <span class="hljs-number">150</span>, <span class="hljs-number">160</span>, <span class="hljs-number">175</span>, <span class="hljs-number">190</span>, <span class="hljs-number">220</span>, <span class="hljs-number">480</span>, <span class="hljs-number">1900</span>])
+<span class="hljs-built_in">print</span>(stats.<span class="hljs-built_in">skew</span>(load_ms), stats.<span class="hljs-built_in">skew</span>(load_ms, bias<span class="hljs-operator">=</span><span class="hljs-keyword">False</span>))
+
+rng <span class="hljs-operator">=</span> np.random.<span class="hljs-built_in">default_rng</span>(<span class="hljs-number">5</span>)
+n <span class="hljs-operator">=</span> 1_000_000
+sigma <span class="hljs-operator">=</span> np.<span class="hljs-built_in">sqrt</span>(np.<span class="hljs-built_in">log</span>(<span class="hljs-number">2</span>))
+paid <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">random</span>(n) <span class="hljs-operator">&lt;</span> <span class="hljs-number">0.05</span>
+checks <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">lognormal</span>(np.<span class="hljs-built_in">log</span>(<span class="hljs-number">2000</span>) <span class="hljs-operator">-</span> sigma <span class="hljs-operator">**</span> <span class="hljs-number">2</span> <span class="hljs-operator">/</span> <span class="hljs-number">2</span>, sigma, n)
+revenue <span class="hljs-operator">=</span> np.<span class="hljs-built_in">where</span>(paid, checks, <span class="hljs-number">0.0</span>)
+
+<span class="hljs-built_in">print</span>(stats.<span class="hljs-built_in">skew</span>(revenue), stats.<span class="hljs-built_in">kurtosis</span>(revenue))
+
+top <span class="hljs-operator">=</span> np.<span class="hljs-built_in">sort</span>(revenue)[::<span class="hljs-operator">-</span><span class="hljs-number">1</span>]
+<span class="hljs-built_in">print</span>(top[: n <span class="hljs-operator">//</span> <span class="hljs-number">100</span>].<span class="hljs-built_in">sum</span>() <span class="hljs-operator">/</span> top.<span class="hljs-built_in">sum</span>())
+
+<span class="hljs-built_in">print</span>(stats.<span class="hljs-built_in">skew</span>(revenue[paid]), stats.<span class="hljs-built_in">skew</span>(np.<span class="hljs-built_in">log</span>(revenue[paid])))</code></pre>
+<p><code>stats.kurtosis</code> по умолчанию возвращает избыточный эксцесс (у нормального — ноль).</p>
+<h3 id="sql"><a class="anchor" href="#sql">SQL</a></h3>
+<p>В PostgreSQL встроенной функции асимметрии нет, но её легко посчитать по определению. Заодно — доля выручки топ-1% пользователей.</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> per_user <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> u.user_id,
+           <span class="hljs-built_in">COALESCE</span>(<span class="hljs-built_in">SUM</span>(o.revenue), <span class="hljs-number">0</span>) <span class="hljs-keyword">AS</span> revenue
+    <span class="hljs-keyword">FROM</span> users u
+    <span class="hljs-keyword">LEFT</span> <span class="hljs-keyword">JOIN</span> orders o
+           <span class="hljs-keyword">ON</span> o.user_id <span class="hljs-operator">=</span> u.user_id
+          <span class="hljs-keyword">AND</span> o.created_at <span class="hljs-operator">&gt;=</span> DATE <span class="hljs-string">'2026-11-01'</span>
+          <span class="hljs-keyword">AND</span> o.created_at <span class="hljs-operator">&lt;</span>  DATE <span class="hljs-string">'2026-12-01'</span>
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> u.user_id
+),
+moments <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">AVG</span>(revenue) <span class="hljs-keyword">AS</span> mean,
+           <span class="hljs-built_in">STDDEV_POP</span>(revenue) <span class="hljs-keyword">AS</span> sd
+    <span class="hljs-keyword">FROM</span> per_user
+),
+ranked <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> revenue,
+           <span class="hljs-built_in">NTILE</span>(<span class="hljs-number">100</span>) <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> revenue <span class="hljs-keyword">DESC</span>) <span class="hljs-keyword">AS</span> percentile_group
+    <span class="hljs-keyword">FROM</span> per_user
+)
+<span class="hljs-keyword">SELECT</span> (<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">AVG</span>(((p.revenue <span class="hljs-operator">-</span> m.mean) <span class="hljs-operator">/</span> m.sd) ^ <span class="hljs-number">3</span>)
+        <span class="hljs-keyword">FROM</span> per_user p <span class="hljs-keyword">CROSS</span> <span class="hljs-keyword">JOIN</span> moments m) <span class="hljs-keyword">AS</span> skewness,
+       (<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">SUM</span>(revenue) <span class="hljs-keyword">FILTER</span> (<span class="hljs-keyword">WHERE</span> percentile_group <span class="hljs-operator">=</span> <span class="hljs-number">1</span>) <span class="hljs-operator">/</span> <span class="hljs-built_in">SUM</span>(revenue)
+        <span class="hljs-keyword">FROM</span> ranked) <span class="hljs-keyword">AS</span> top1_share;</code></pre>
+<p>В ClickHouse есть готовые агрегаты: <code>skewPop</code>, <code>skewSamp</code>, <code>kurtPop</code>, <code>kurtSamp</code>.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Описывать скошенную метрику средним и стандартным отклонением.</strong> «Средний чек 1800 ± 950» подсказывает симметричный колокол, которого нет. Добавляйте медиану и верхние перцентили.</li>
+<li><strong>Доверять асимметрии по маленькой выборке.</strong> По сотне значений она может оказаться любой. По тяжёлым хвостам даже большие выборки её занижают — закладывайте запас.</li>
+<li><strong>Удалять хвост, чтобы «исправить» асимметрию.</strong> Хвост — это часто половина денег. Ограничивайте его влияние <a class="ref" href="/stats/descriptive/outliers/">винзоризацией</a>, а не удалением.</li>
+<li><strong>Логарифмировать и забывать, что вопрос поменялся.</strong> Среднее логарифмов — это среднее геометрическое, а не средний чек. Эффект на <span class="math">\ln(x)</span> — не эффект на выручку.</li>
+<li><strong>Считать асимметрию только по ненулевым значениям</strong> для метрики «на пользователя». Нули — главный источник её асимметрии.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<div class="table"><table>
+<thead><tr><th>Ситуация</th><th>Что взять</th></tr></thead>
+<tbody>
+<tr><td>Описать скошенную метрику человеку</td><td><a class="ref" href="/stats/descriptive/percentiles/">Квантили и перцентили</a>: p50, p90, p99</td></tr>
+<tr><td>Посмотреть форму распределения</td><td><span class="ref ref--planned" title="Страница в планах">Гистограмма</span> в логарифмической шкале</td></tr>
+<tr><td>Тест на сильно скошенной метрике и малой выборке</td><td><a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a> или <a class="ref" href="/stats/tests/mann-whitney/">Критерий Манна–Уитни</a></td></tr>
+<tr><td>Хвост мешает тесту</td><td>Винзоризация, см. <a class="ref" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a></td></tr>
+<tr><td>Нужна модель для положительных скошенных данных</td><td><a class="ref" href="/math/distributions/lognormal/">Лог-нормальное распределение</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Joanes D. N., Gill C. A. <a href="https://doi.org/10.1111/1467-9884.00122" target="_blank" rel="noopener noreferrer">Comparing Measures of Sample Skewness and Kurtosis</a>. The Statistician, 1998.</li>
+<li>Kohavi R., Deng A., Longbotham R., Xu Y. <a href="https://doi.org/10.1145/2623330.2623341" target="_blank" rel="noopener noreferrer">Seven Rules of Thumb for Web Site Experimenters</a>. KDD, 2014.</li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.skew.html" target="_blank" rel="noopener noreferrer">scipy.stats.skew</a> — документация SciPy.</li>
+<li><a href="https://clickhouse.com/docs/en/sql-reference/aggregate-functions/reference/skewsamp" target="_blank" rel="noopener noreferrer">skewSamp</a> — документация ClickHouse.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/math/distributions/lognormal/">Лог-нормальное распределение</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+        
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Финансовая</span><span class="chip">Python</span><span class="chip">SciPy</span><span class="chip">PostgreSQL</span><span class="chip">ClickHouse</span><span class="chip chip--tag">#descriptive</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-04">4 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/stats/descriptive/skewness.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%90%D1%81%D0%B8%D0%BC%D0%BC%D0%B5%D1%82%D1%80%D0%B8%D1%8F%20%D0%B8%20%D1%82%D1%8F%D0%B6%D1%91%D0%BB%D1%8B%D0%B5%20%D1%85%D0%B2%D0%BE%D1%81%D1%82%D1%8B%C2%BB&amp;page=https%3A//anltx.xyz/stats/descriptive/skewness/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="stats/descriptive/skewness"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

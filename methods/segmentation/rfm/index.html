@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>RFM-сегментация на SQL — ANLTX</title>
+    <meta name="description" content="Разбить клиентов на сегменты по давности, частоте и сумме покупок одним запросом">
+<link rel="canonical" href="https://anltx.xyz/methods/segmentation/rfm/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="RFM-сегментация на SQL — ANLTX">
+<meta property="og:description" content="Разбить клиентов на сегменты по давности, частоте и сумме покупок одним запросом">
+<meta property="og:url" content="https://anltx.xyz/methods/segmentation/rfm/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--recipe">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/methods/">Методы анализа</a><span class="breadcrumbs__sep">/</span><a href="/methods/segmentation/">Сегментация</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--recipe">Рецепт</span><span class="badge badge--level">Средний</span></div>
+        <h1 class="article__title">RFM-сегментация на SQL</h1>
+        <p class="article__lead">Разбить клиентов на сегменты по давности, частоте и сумме покупок одним запросом</p>
+        <p class="article__aliases">Также: RFM, RFM-анализ, Recency Frequency Monetary</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/data/sql/window-functions/">Оконные функции</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/data/sql/cte/">CTE — общие табличные выражения</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#задача">Задача</a></li><li><a href="#данные-на-входе">Данные на входе</a></li><li><a href="#решение">Решение</a></li><li><a href="#как-проверить-результат">Как проверить результат</a></li><li><a href="#варианты">Варианты</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="задача"><a class="anchor" href="#задача">Задача</a></h2>
+<p>Разделить клиентскую базу на понятные сегменты, чтобы работать с ними по-разному: VIP-программа для лучших, реактивация для уходящих, онбординг для новых. RFM оценивает каждого клиента по трём осям:</p>
+<ul>
+<li><strong>Recency</strong> — как давно была последняя покупка. Показывает, «жив» ли клиент.</li>
+<li><strong>Frequency</strong> — сколько покупок он сделал. Показывает вовлечённость.</li>
+<li><strong>Monetary</strong> — сколько денег он принёс. Показывает ценность.</li>
+</ul>
+<h2 id="данные-на-входе"><a class="anchor" href="#данные-на-входе">Данные на входе</a></h2>
+<p>Таблица <code>orders</code>: <code>customer_id</code>, <code>order_id</code>, <code>order_date</code>, <code>order_amount</code>. Берём заказы за последние 365 дней.</p>
+<h2 id="решение"><a class="anchor" href="#решение">Решение</a></h2>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> customer_metrics <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span>
+        customer_id,
+        <span class="hljs-keyword">CURRENT_DATE</span> <span class="hljs-operator">-</span> <span class="hljs-built_in">MAX</span>(order_date) <span class="hljs-keyword">AS</span> recency_days,
+        <span class="hljs-built_in">COUNT</span>(<span class="hljs-keyword">DISTINCT</span> order_id) <span class="hljs-keyword">AS</span> frequency,
+        <span class="hljs-built_in">SUM</span>(order_amount) <span class="hljs-keyword">AS</span> monetary
+    <span class="hljs-keyword">FROM</span> orders
+    <span class="hljs-keyword">WHERE</span> order_date <span class="hljs-operator">&gt;=</span> <span class="hljs-keyword">CURRENT_DATE</span> <span class="hljs-operator">-</span> <span class="hljs-keyword">INTERVAL</span> <span class="hljs-string">'365 days'</span>
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> customer_id
+),
+rfm_scores <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span>
+        <span class="hljs-operator">*</span>,
+        <span class="hljs-built_in">NTILE</span>(<span class="hljs-number">5</span>) <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> recency_days <span class="hljs-keyword">DESC</span>) <span class="hljs-keyword">AS</span> r_score,
+        <span class="hljs-built_in">NTILE</span>(<span class="hljs-number">5</span>) <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> frequency) <span class="hljs-keyword">AS</span> f_score,
+        <span class="hljs-built_in">NTILE</span>(<span class="hljs-number">5</span>) <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> monetary) <span class="hljs-keyword">AS</span> m_score
+    <span class="hljs-keyword">FROM</span> customer_metrics
+)
+<span class="hljs-keyword">SELECT</span>
+    <span class="hljs-operator">*</span>,
+    <span class="hljs-built_in">CONCAT</span>(r_score, f_score, m_score) <span class="hljs-keyword">AS</span> rfm_cell,
+    <span class="hljs-keyword">CASE</span>
+        <span class="hljs-keyword">WHEN</span> r_score <span class="hljs-operator">&gt;=</span> <span class="hljs-number">4</span> <span class="hljs-keyword">AND</span> f_score <span class="hljs-operator">&gt;=</span> <span class="hljs-number">4</span> <span class="hljs-keyword">AND</span> m_score <span class="hljs-operator">&gt;=</span> <span class="hljs-number">4</span> <span class="hljs-keyword">THEN</span> <span class="hljs-string">'Champions'</span>
+        <span class="hljs-keyword">WHEN</span> r_score <span class="hljs-operator">&gt;=</span> <span class="hljs-number">3</span> <span class="hljs-keyword">AND</span> f_score <span class="hljs-operator">&gt;=</span> <span class="hljs-number">3</span> <span class="hljs-keyword">THEN</span> <span class="hljs-string">'Loyal'</span>
+        <span class="hljs-keyword">WHEN</span> r_score <span class="hljs-operator">&gt;=</span> <span class="hljs-number">4</span> <span class="hljs-keyword">AND</span> f_score <span class="hljs-operator">&lt;=</span> <span class="hljs-number">2</span> <span class="hljs-keyword">THEN</span> <span class="hljs-string">'New'</span>
+        <span class="hljs-keyword">WHEN</span> r_score <span class="hljs-operator">&lt;=</span> <span class="hljs-number">2</span> <span class="hljs-keyword">AND</span> f_score <span class="hljs-operator">&gt;=</span> <span class="hljs-number">3</span> <span class="hljs-keyword">THEN</span> <span class="hljs-string">'At risk'</span>
+        <span class="hljs-keyword">WHEN</span> r_score <span class="hljs-operator">&lt;=</span> <span class="hljs-number">2</span> <span class="hljs-keyword">AND</span> f_score <span class="hljs-operator">&lt;=</span> <span class="hljs-number">2</span> <span class="hljs-keyword">AND</span> m_score <span class="hljs-operator">&lt;=</span> <span class="hljs-number">2</span> <span class="hljs-keyword">THEN</span> <span class="hljs-string">'Lost'</span>
+        <span class="hljs-keyword">ELSE</span> <span class="hljs-string">'Others'</span>
+    <span class="hljs-keyword">END</span> <span class="hljs-keyword">AS</span> segment
+<span class="hljs-keyword">FROM</span> rfm_scores
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> r_score <span class="hljs-operator">+</span> f_score <span class="hljs-operator">+</span> m_score <span class="hljs-keyword">DESC</span>;</code></pre>
+<p>Как это работает:</p>
+<ol>
+<li><code>customer_metrics</code> — базовые R, F, M для каждого клиента. Вычитание дат в PostgreSQL даёт число дней.</li>
+<li><code>rfm_scores</code> — <code>NTILE(5)</code> делит клиентов на пять равных по численности групп по каждой оси и выдаёт баллы от 1 до 5. Recency сортируется <strong>по убыванию</strong> дней, чтобы недавние покупатели получили 5.</li>
+<li>Финальный запрос собирает код ячейки (например, <code>555</code> — лучшие клиенты) и присваивает сегмент по правилам <code>CASE</code>. Порядок условий важен: срабатывает первое подходящее.</li>
+</ol>
+<h2 id="как-проверить-результат"><a class="anchor" href="#как-проверить-результат">Как проверить результат</a></h2>
+<ul>
+<li>В каждом балле примерно по 20% клиентов: <code>SELECT r_score, COUNT(*) FROM ... GROUP BY r_score</code>.</li>
+<li>У <code>Champions</code> средняя выручка должна быть кратно выше, чем у <code>Lost</code>. Если нет — проверьте направление сортировки.</li>
+<li>Сегменты не пересекаются, и их сумма равна числу клиентов.</li>
+</ul>
+<h2 id="варианты"><a class="anchor" href="#варианты">Варианты</a></h2>
+<p><strong>Пороги вместо квантилей.</strong> <code>NTILE</code> удобен, но при сильно скошенной частоте (у большинства одна покупка) клиенты с одинаковым числом заказов попадают в разные баллы. Тогда задайте пороги вручную:</p>
+<pre class="code"><code class="language-sql-template"><span class="hljs-keyword">CASE</span>
+    <span class="hljs-keyword">WHEN</span> frequency <span class="hljs-operator">&gt;=</span> <span class="hljs-number">10</span> <span class="hljs-keyword">THEN</span> <span class="hljs-number">5</span>
+    <span class="hljs-keyword">WHEN</span> frequency <span class="hljs-operator">&gt;=</span> <span class="hljs-number">5</span> <span class="hljs-keyword">THEN</span> <span class="hljs-number">4</span>
+    <span class="hljs-keyword">WHEN</span> frequency <span class="hljs-operator">&gt;=</span> <span class="hljs-number">3</span> <span class="hljs-keyword">THEN</span> <span class="hljs-number">3</span>
+    <span class="hljs-keyword">WHEN</span> frequency <span class="hljs-operator">=</span> <span class="hljs-number">2</span> <span class="hljs-keyword">THEN</span> <span class="hljs-number">2</span>
+    <span class="hljs-keyword">ELSE</span> <span class="hljs-number">1</span>
+<span class="hljs-keyword">END</span> <span class="hljs-keyword">AS</span> f_score</code></pre>
+<p><strong>Что считать Monetary.</strong> Выручка, маржа и чистая прибыль дают разные сегменты. Если есть данные о марже — используйте её: клиент, покупающий только по скидкам, может приносить большой оборот и нулевую прибыль.</p>
+<p><strong>Окно анализа.</strong> Слишком короткое окно урезает Frequency, слишком длинное тянет устаревшее поведение. Ориентируйтесь на естественный цикл покупки: для продуктов питания — месяцы, для путешествий — пара лет.</p>
+<p><strong>Ограничения метода.</strong> RFM описывает прошлое и не предсказывает будущее. Для прогноза оттока и ценности клиента его дополняют моделями <a class="ref" href="/metrics/product/churn/">оттока</a> и <a class="ref" href="/metrics/financial/ltv/">LTV</a>, а для сегментации по многим признакам — <span class="ref ref--planned" title="Страница в планах">кластеризацией</span>.</p>
+<p><strong>Где применяют.</strong> В e-commerce — для персональных акций и возврата «уснувших» покупателей. В путешествиях — Recency как давность последней поездки, Frequency как число бронирований, чтобы находить лояльных гостей для спецпредложений.</p>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><span class="chip">Продажи и CRM</span><span class="chip">Ритейл и e-commerce</span><span class="chip">Маркетинговая</span><span class="chip">Интернет-магазины</span><span class="chip">Путешествия</span><span class="chip">Ресторанные сети</span><span class="chip">PostgreSQL</span><span class="chip chip--tag">#sql</span><span class="chip chip--tag">#segmentation</span><span class="chip chip--tag">#crm</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-11-27">27 ноября 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/methods/segmentation/rfm.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%ABRFM-%D1%81%D0%B5%D0%B3%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F%20%D0%BD%D0%B0%20SQL%C2%BB&amp;page=https%3A//anltx.xyz/methods/segmentation/rfm/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="methods/segmentation/rfm"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

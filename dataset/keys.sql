@@ -1,0 +1,13 @@
+ALTER TABLE campaigns ADD PRIMARY KEY (campaign_id);
+ALTER TABLE users ADD PRIMARY KEY (user_id);
+ALTER TABLE marketing_spend ADD PRIMARY KEY (spend_date, campaign_id);
+ALTER TABLE categories ADD PRIMARY KEY (category_id);
+ALTER TABLE products ADD PRIMARY KEY (product_id);
+ALTER TABLE orders ADD PRIMARY KEY (order_id);
+ALTER TABLE order_items ADD PRIMARY KEY (order_id, product_id);
+ALTER TABLE subscriptions ADD PRIMARY KEY (subscription_id);
+ALTER TABLE payments ADD PRIMARY KEY (payment_id);
+ALTER TABLE events ADD PRIMARY KEY (event_id);
+ALTER TABLE page_loads ADD PRIMARY KEY (load_id);
+ALTER TABLE experiments ADD PRIMARY KEY (experiment_id);
+ALTER TABLE experiment_assignments ADD PRIMARY KEY (experiment_id, user_id);

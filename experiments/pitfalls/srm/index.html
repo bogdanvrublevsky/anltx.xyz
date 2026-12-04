@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>SRM — нарушение пропорции групп — ANLTX</title>
+    <meta name="description" content="Когда в группах A/B-теста оказалось не то соотношение пользователей, что задумано, — и почему результатам тогда нельзя верить">
+<link rel="canonical" href="https://anltx.xyz/experiments/pitfalls/srm/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="SRM — нарушение пропорции групп — ANLTX">
+<meta property="og:description" content="Когда в группах A/B-теста оказалось не то соотношение пользователей, что задумано, — и почему результатам тогда нельзя верить">
+<meta property="og:url" content="https://anltx.xyz/experiments/pitfalls/srm/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/stats.js" defer></script>
+    <script src="/js/srm.js" defer></script>
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/experiments/">Эксперименты и причинность</a><span class="breadcrumbs__sep">/</span><a href="/experiments/pitfalls/">Типичные ошибки</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Средний</span><span class="badge badge--interactive">Интерактив</span></div>
+        <h1 class="article__title">SRM — нарушение пропорции групп</h1>
+        <p class="article__lead">Когда в группах A/B-теста оказалось не то соотношение пользователей, что задумано, — и почему результатам тогда нельзя верить</p>
+        <p class="article__aliases">Также: sample ratio mismatch, дисбаланс групп, проверка сплита</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/p-value/">p-value</a><span class="badge badge--reference">Справочник</span></li><li><span class="ref ref--planned" title="Страница в планах">Рандомизация</span><span class="badge badge--planned">в планах</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#проверка">Проверка</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-причины">Типичные причины</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>SRM</strong> (sample ratio mismatch) — статистически значимое расхождение между фактическим и запланированным соотношением участников по группам. Например, при сплите 50/50 результат 50,6/49,4 на ста тысячах участников — повод проверить назначение в группы, сбор и фильтрацию данных.</p>
+<p>SRM означает, что группы различаются не только изменением, которое вы тестируете. <strong>Результаты такого теста нельзя интерпретировать</strong>, пока не найдена и не устранена причина. По опыту крупных компаний, SRM встречается в нескольких процентах всех экспериментов.</p>
+<h2 id="проверка"><a class="anchor" href="#проверка">Проверка</a></h2>
+<div class="widget" data-widget="srm"></div>
+<p>Проверку делают <a class="ref" href="/stats/tests/chi-square/">критерием хи-квадрат</a> согласия по числу пользователей в группах. Порог берут строгим — обычно <span class="math">p &lt; 0{,}001</span>, потому что проверка выполняется в каждом тесте, и при <span class="math">\alpha = 0{,}05</span> ложные тревоги были бы слишком частыми.</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li>Считаются <strong>единицы рандомизации</strong> (пользователи), а не события или сессии.</li>
+<li>Проверка идёт по тем, кто был <strong>назначен</strong> в группу, а также отдельно по тем, кто попал в анализ — расхождение между этими шагами само по себе подсказка.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<div class="math math--block">\chi^2 = \sum_{i} \frac{(O_i - E_i)^2}{E_i}, \qquad E_i = N \cdot s_i</div>
+<p>где <span class="math">O_i</span> — фактическое число пользователей в группе, <span class="math">s_i</span> — запланированная доля, <span class="math">N</span> — всего пользователей. Число степеней свободы — число групп минус один.</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Задумано 50/50, в группах 50 312 и 49 214 пользователей. Ожидание — по 49 763.</p>
+<div class="math math--block">\chi^2 = \frac{549^2}{49763} + \frac{549^2}{49763} \approx 12{,}1, \qquad p \approx 0{,}0005</div>
+<p>Разница всего 1,1%, но на такой выборке это SRM. Проверка в SQL:</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">SELECT</span>
+    variant,
+    <span class="hljs-built_in">COUNT</span>(<span class="hljs-keyword">DISTINCT</span> user_id) <span class="hljs-keyword">AS</span> users,
+    <span class="hljs-built_in">COUNT</span>(<span class="hljs-keyword">DISTINCT</span> user_id) <span class="hljs-operator">*</span> <span class="hljs-number">1.0</span> <span class="hljs-operator">/</span> <span class="hljs-built_in">SUM</span>(<span class="hljs-built_in">COUNT</span>(<span class="hljs-keyword">DISTINCT</span> user_id)) <span class="hljs-keyword">OVER</span> () <span class="hljs-keyword">AS</span> share
+<span class="hljs-keyword">FROM</span> experiment_assignments
+<span class="hljs-keyword">WHERE</span> experiment_id <span class="hljs-operator">=</span> <span class="hljs-string">'new_checkout'</span>
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> variant;</code></pre>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> chisquare
+
+observed <span class="hljs-operator">=</span> [<span class="hljs-number">50312</span>, <span class="hljs-number">49214</span>]
+total <span class="hljs-operator">=</span> <span class="hljs-built_in">sum</span>(observed)
+stat, p_value <span class="hljs-operator">=</span> <span class="hljs-built_in">chisquare</span>(observed, f_exp<span class="hljs-operator">=</span>[total <span class="hljs-operator">/</span> <span class="hljs-number">2</span>, total <span class="hljs-operator">/</span> <span class="hljs-number">2</span>])</code></pre>
+<h2 id="типичные-причины"><a class="anchor" href="#типичные-причины">Типичные причины</a></h2>
+<div class="table"><table>
+<thead><tr><th>Причина</th><th>Как проявляется</th></tr></thead>
+<tbody>
+<tr><td>Новая версия чаще падает или медленнее грузится</td><td>Меньше пользователей в тесте: событие экспозиции не успевает отправиться</td></tr>
+<tr><td>Боты и фильтрация трафика</td><td>Антибот-фильтр по-разному срабатывает в группах</td></tr>
+<tr><td>Редиректы</td><td>Тестовая группа уходит на другой URL, часть пользователей теряется</td></tr>
+<tr><td>Ошибка в коде назначения</td><td>Хеширование зависит от атрибута, который коррелирует с группой</td></tr>
+<tr><td>Анализ после фильтра</td><td>В анализ берут «дошедших до шага X», а тест влияет на доход до этого шага</td></tr>
+<tr><td>Изменение сплита по ходу теста</td><td>Сплит поменяли с 10/90 на 50/50, а данные объединили</td></tr>
+</tbody>
+</table></div>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>«Разница всего процент, это ерунда».</strong> Значимость SRM определяется выборкой, а не процентом. 1% на 100 000 — это уже сигнал.</li>
+<li><strong>Исправлять SRM весами или обрезкой групп.</strong> Причина дисбаланса обычно связана с поведением пользователей, и взвешивание не устраняет смещение.</li>
+<li><strong>Проверять SRM только в конце.</strong> Автоматическая проверка в первый день сэкономит неделю трафика.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<p>Если групп больше двух, используйте ту же формулу хи-квадрат — калькулятор выше поддерживает любое число групп. Если есть подозрение на поломку в конкретном сегменте (браузер, платформа), повторите проверку внутри каждого сегмента.</p>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Fabijan A. et al. <a href="https://doi.org/10.1145/3292500.3330722" target="_blank" rel="noopener noreferrer">Diagnosing Sample Ratio Mismatch in Online Controlled Experiments</a>. KDD, 2019.</li>
+<li>Kohavi R., Tang D., Xu Y. <em>Trustworthy Online Controlled Experiments</em>. Cambridge University Press, 2020. Глава 21.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/experiments/pitfalls/peeking/">Подглядывание в A/B-тестах</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/cheatsheets/ab-launch-checklist/">Чек-лист запуска A/B-теста</a><span class="badge badge--cheatsheet">Шпаргалка</span></li><li><a class="ref" href="/stats/hypothesis-testing/errors/">Ошибки I и II рода</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li><li><a class="ref" href="/data/sql/dataset/">Учебный датасет</a><span class="badge badge--cheatsheet">Шпаргалка</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Веб-аналитика</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#data-quality</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-11-27">27 ноября 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/experiments/pitfalls/srm.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%ABSRM%20%E2%80%94%20%D0%BD%D0%B0%D1%80%D1%83%D1%88%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BF%D1%80%D0%BE%D0%BF%D0%BE%D1%80%D1%86%D0%B8%D0%B8%20%D0%B3%D1%80%D1%83%D0%BF%D0%BF%C2%BB&amp;page=https%3A//anltx.xyz/experiments/pitfalls/srm/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="experiments/pitfalls/srm"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

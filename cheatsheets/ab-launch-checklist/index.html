@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Чек-лист запуска A/B-теста — ANLTX</title>
+    <meta name="description" content="Что проверить до запуска, в первые дни и перед выводами, чтобы результату эксперимента можно было верить">
+<link rel="canonical" href="https://anltx.xyz/cheatsheets/ab-launch-checklist/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Чек-лист запуска A/B-теста — ANLTX">
+<meta property="og:description" content="Что проверить до запуска, в первые дни и перед выводами, чтобы результату эксперимента можно было верить">
+<meta property="og:url" content="https://anltx.xyz/cheatsheets/ab-launch-checklist/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--cheatsheet">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/cheatsheets/">Шпаргалки</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--cheatsheet">Шпаргалка</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Чек-лист запуска A/B-теста</h1>
+        <p class="article__lead">Что проверить до запуска, в первые дни и перед выводами, чтобы результату эксперимента можно было верить</p>
+        <p class="article__aliases">Также: чек-лист эксперимента, AB test checklist, план эксперимента</p>
+    </header>
+    
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#до-запуска">До запуска</a></li><li><a href="#первые-12-дня">Первые 1–2 дня</a></li><li><a href="#во-время-теста">Во время теста</a></li><li><a href="#перед-выводами">Перед выводами</a></li><li><a href="#решение">Решение</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="до-запуска"><a class="anchor" href="#до-запуска">До запуска</a></h2>
+<ol>
+<li><strong>Гипотеза записана</strong> в формате «если сделать X, то метрика Y изменится, потому что Z». См. <span class="ref ref--planned" title="Страница в планах">Гипотеза эксперимента</span>.</li>
+<li><strong>Одна целевая метрика</strong> выбрана заранее, плюс 2–3 <span class="ref ref--planned" title="Страница в планах">guardrail-метрики</span>, которые не должны просесть.</li>
+<li><strong>Единица рандомизации</strong> определена: пользователь, устройство, сессия, город. Метрики считаются на той же единице.</li>
+<li><strong>MDE, α и мощность</strong> зафиксированы, <a class="ref" href="/experiments/design/sample-size/">размер выборки</a> посчитан и переведён в целое число недель.</li>
+<li><strong>Логирование проверено</strong>: событие попадания в группу отправляется в обоих вариантах одинаково, в момент показа изменения.</li>
+<li><strong>A/A-проверка</strong> платформы проводилась недавно и не нашла ни SRM, ни лишних значимых различий.</li>
+<li><strong>Пересечения</strong> с другими тестами на той же аудитории учтены.</li>
+</ol>
+<h2 id="первые-12-дня"><a class="anchor" href="#первые-12-дня">Первые 1–2 дня</a></h2>
+<ul>
+<li><strong>Нет <a class="ref" href="/experiments/pitfalls/srm/">SRM</a></strong> — соотношение групп соответствует задуманному (<span class="math">p &gt; 0{,}001</span>).</li>
+<li><strong>Нет критических проблем</strong> — проверьте ошибки, скорость загрузки и guardrail-метрики. SRM или серьёзная техническая поломка тоже могут быть причиной остановки и разбора теста.</li>
+<li><strong>Данные доходят</strong> до хранилища в обеих группах.</li>
+</ul>
+<h2 id="во-время-теста"><a class="anchor" href="#во-время-теста">Во время теста</a></h2>
+<ul>
+<li><strong>Не смотреть на p-value целевой метрики</strong> и не останавливать тест при первой значимости — <a class="ref" href="/experiments/pitfalls/peeking/">Подглядывание в A/B-тестах</a>.</li>
+<li>Не менять сплит, аудиторию и сам вариант по ходу теста. Если пришлось — перезапустить.</li>
+</ul>
+<h2 id="перед-выводами"><a class="anchor" href="#перед-выводами">Перед выводами</a></h2>
+<ul>
+<li>Тест отработал <strong>запланированное число полных недель</strong>.</li>
+<li>Повторная проверка SRM на всей выборке.</li>
+<li>Эффект оценён <strong>с <a class="ref" href="/stats/estimation/confidence-interval/">доверительным интервалом</a></strong>, а не только p-value.</li>
+<li>Если метрик или сегментов много — применена <a class="ref" href="/stats/multiple-comparisons/bonferroni/">поправка на множественные сравнения</a>.</li>
+<li>Проверен <span class="ref ref--planned" title="Страница в планах">эффект новизны</span>: не падает ли эффект от недели к неделе.</li>
+<li>Сегментные выводы помечены как гипотезы для следующего теста, а не как результат.</li>
+</ul>
+<h2 id="решение"><a class="anchor" href="#решение">Решение</a></h2>
+<div class="table"><table>
+<thead><tr><th>Результат</th><th>Что делать</th></tr></thead>
+<tbody>
+<tr><td>Значимый рост, guardrails в норме</td><td>Рассмотреть выкладку с учётом размера эффекта и его ценности для бизнеса</td></tr>
+<tr><td>Значимый рост, guardrail просел</td><td>Взвесить компромисс, обычно — не выкатывать</td></tr>
+<tr><td>Незначимо, интервал целиком исключает минимально важный эффект</td><td>Достаточно данных, чтобы отказаться от идеи в текущем виде</td></tr>
+<tr><td>Незначимо, интервал широкий</td><td>Тест неинформативен — не хватило мощности</td></tr>
+<tr><td>Значимое падение</td><td>Не выкатывать, разобрать причину</td></tr>
+</tbody>
+</table></div>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><span class="ref ref--planned" title="Страница в планах">Как спланировать A/B-тест</span><span class="badge badge--planned">в планах</span></li><li><span class="ref ref--planned" title="Страница в планах">Интерпретация результата теста</span><span class="badge badge--planned">в планах</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Веб-аналитика</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#checklist</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-11-27">27 ноября 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/cheatsheets/ab-launch-checklist.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%A7%D0%B5%D0%BA-%D0%BB%D0%B8%D1%81%D1%82%20%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA%D0%B0%20A/B-%D1%82%D0%B5%D1%81%D1%82%D0%B0%C2%BB&amp;page=https%3A//anltx.xyz/cheatsheets/ab-launch-checklist/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="cheatsheets/ab-launch-checklist"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

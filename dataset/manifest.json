@@ -1,0 +1,75 @@
+{
+ "version": "75a72744d583",
+ "tables": [
+  {
+   "name": "campaigns",
+   "rows": 26,
+   "bytes": 343
+  },
+  {
+   "name": "users",
+   "rows": 15000,
+   "bytes": 133629
+  },
+  {
+   "name": "marketing_spend",
+   "rows": 1107,
+   "bytes": 14246
+  },
+  {
+   "name": "categories",
+   "rows": 36,
+   "bytes": 378
+  },
+  {
+   "name": "products",
+   "rows": 1500,
+   "bytes": 19937
+  },
+  {
+   "name": "orders",
+   "rows": 8343,
+   "bytes": 149992
+  },
+  {
+   "name": "order_items",
+   "rows": 20466,
+   "bytes": 94541
+  },
+  {
+   "name": "subscriptions",
+   "rows": 761,
+   "bytes": 9812
+  },
+  {
+   "name": "payments",
+   "rows": 2652,
+   "bytes": 25905
+  },
+  {
+   "name": "events",
+   "rows": 598261,
+   "bytes": 6403363
+  },
+  {
+   "name": "page_loads",
+   "rows": 94436,
+   "bytes": 1012812
+  },
+  {
+   "name": "experiments",
+   "rows": 6,
+   "bytes": 388
+  },
+  {
+   "name": "experiment_assignments",
+   "rows": 37024,
+   "bytes": 263565
+  },
+  {
+   "name": "events_raw",
+   "rows": 18350,
+   "bytes": 365480
+  }
+ ]
+}

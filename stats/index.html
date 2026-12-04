@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Статистика — ANLTX</title>
+    <meta name="description" content="Ядро справочника: от описания данных до проверки гипотез и моделей.">
+<link rel="canonical" href="https://anltx.xyz/stats/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Статистика — ANLTX">
+<meta property="og:description" content="Ядро справочника: от описания данных до проверки гипотез и моделей.">
+<meta property="og:url" content="https://anltx.xyz/stats/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<section class="listing">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><span>Статистика</span></nav>
+    <header class="listing__header">
+        <h1 class="listing__title">Статистика</h1>
+        <p class="listing__lead">Ядро справочника: от описания данных до проверки гипотез и моделей.</p>
+    </header>
+    <section class="group" id="descriptive"><h2 class="group__title"><a href="/stats/descriptive/">Описательная статистика</a><span class="count">4</span></h2><p class="group__text">Как кратко описать выборку и её форму.</p><ul class="cards"><li class="card"><a class="card__title" href="/stats/descriptive/mean-median/">Среднее и медиана</a><span class="card__meta"><span class="badge badge--lesson">Урок</span></span><p class="card__text">Почему средняя зарплата почти всегда выше типичной и какую меру центра выбирать</p></li><li class="card"><a class="card__title" href="/stats/descriptive/skewness/">Асимметрия и тяжёлые хвосты</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Почему у денежных метрик среднее больше медианы, как измерить «скошенность» и что она ломает в A/B-тестах</p></li><li class="card"><a class="card__title" href="/stats/descriptive/percentiles/">Квантили и перцентили</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Что значит p50, p90 и p99, почему для скошенных метрик они честнее среднего и почему перцентили нельзя усреднять</p></li><li class="card"><a class="card__title" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a><span class="card__meta"><span class="badge badge--guide">Гайд</span></span><p class="card__text">Как найти выбросы, отличить ошибку в данных от настоящего крупного клиента и обработать их так, чтобы не исказить вывод A/B-теста</p></li></ul><div class="planned"><p class="planned__title">В планах</p><ul><li>Стандартное отклонение <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">3</span></li><li>Гистограмма <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">2</span></li></ul></div></section><section class="group" id="estimation"><h2 class="group__title"><a href="/stats/estimation/">Выборки и оценивание</a><span class="count">3</span></h2><p class="group__text">От выборки к генеральной совокупности.</p><ul class="cards"><li class="card"><a class="card__title" href="/stats/estimation/bootstrap/">Бутстреп</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Оценка неопределённости любой статистики через многократную пересборку выборки с возвращением</p></li><li class="card"><a class="card__title" href="/stats/estimation/confidence-interval/">Доверительный интервал</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Диапазон правдоподобных значений параметра, построенный по выборке с заданной надёжностью</p></li><li class="card"><a class="card__title" href="/stats/estimation/standard-error/">Стандартная ошибка</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Насколько сильно оценка метрики «дрожала» бы, если повторить сбор данных, — основа любого интервала и теста</p></li></ul><div class="planned"><p class="planned__title">В планах</p><ul><li>Выборка и смещение</li></ul></div></section><section class="group" id="hypothesis-testing"><h2 class="group__title"><a href="/stats/hypothesis-testing/">Проверка гипотез</a><span class="count">4</span></h2><p class="group__text">Логика и язык проверки гипотез.</p><ul class="cards"><li class="card"><a class="card__title" href="/stats/hypothesis-testing/p-value/">p-value</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Вероятность получить такой же или более экстремальный результат, если на самом деле эффекта нет</p></li><li class="card"><a class="card__title" href="/stats/hypothesis-testing/power/">Мощность теста</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Вероятность, что тест заметит эффект, если он действительно есть</p></li><li class="card"><a class="card__title" href="/stats/hypothesis-testing/null-hypothesis/">Нулевая и альтернативная гипотезы</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">С чего начинается любая проверка гипотезы — что именно мы пытаемся опровергнуть и что будем считать находкой</p></li><li class="card"><a class="card__title" href="/stats/hypothesis-testing/errors/">Ошибки I и II рода</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Ложная тревога и пропущенный эффект — две ошибки, которые можно совершить при проверке любой гипотезы</p></li></ul><div class="planned"><p class="planned__title">В планах</p><ul><li>Тесты не меньшей эффективности <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">1</span></li></ul></div></section><section class="group" id="tests"><h2 class="group__title"><a href="/stats/tests/">Статистические тесты</a><span class="count">5</span></h2><p class="group__text">Справочник тестов по единому шаблону.</p><ul class="cards"><li class="card"><a class="card__title" href="/stats/tests/t-test/">t-критерий Стьюдента</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Проверка гипотезы о равенстве средних двух независимых выборок</p></li><li class="card"><a class="card__title" href="/stats/tests/z-test-proportions/">z-тест для долей</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Проверка гипотезы о равенстве конверсий или других долей в двух группах</p></li><li class="card"><a class="card__title" href="/stats/tests/mann-whitney/">Критерий Манна–Уитни</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Непараметрический тест, который проверяет, склонны ли значения одной группы быть больше значений другой</p></li><li class="card"><a class="card__title" href="/stats/tests/chi-square/">Критерий хи-квадрат</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Проверка, отличаются ли наблюдаемые частоты от ожидаемых, — для долей в нескольких группах, распределений по категориям и проверки сплита</p></li><li class="card"><a class="card__title" href="/stats/tests/fisher-exact/">Точный тест Фишера</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Сравнение двух долей в таблице 2×2, особенно когда выборка мала и нормальное приближение ненадёжно</p></li></ul><div class="planned"><p class="planned__title">В планах</p><ul><li>t-тест Уэлча <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">4</span></li><li>Парный t-тест <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">2</span></li><li>Критерий Краскела–Уоллиса <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">1</span></li></ul></div></section><section class="group" id="anova"><h2 class="group__title"><a href="/stats/anova/">Дисперсионный анализ</a><span class="count">1</span></h2><p class="group__text">Сравнение средних в нескольких группах.</p><ul class="cards"><li class="card"><a class="card__title" href="/stats/anova/one-way/">Однофакторный ANOVA</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Как одной проверкой узнать, различаются ли средние в трёх и более группах, и что делать дальше</p></li></ul><div class="planned"><p class="planned__title">В планах</p><ul><li>Post-hoc сравнения <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">2</span></li><li>Двухфакторный ANOVA <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">1</span></li></ul></div></section><section class="group" id="multiple-comparisons"><h2 class="group__title"><a href="/stats/multiple-comparisons/">Множественные сравнения</a><span class="count">1</span></h2><p class="group__text">Что делать, когда гипотез много.</p><ul class="cards"><li class="card"><a class="card__title" href="/stats/multiple-comparisons/bonferroni/">Поправка Бонферрони</a><span class="card__meta"><span class="badge badge--reference">Справочник</span></span><p class="card__text">Самый простой способ не утонуть в ложных открытиях, когда проверяете сразу много гипотез</p></li></ul><div class="planned"><p class="planned__title">В планах</p><ul><li>FDR и метод Бенджамини–Хохберга <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">2</span></li><li>Метод Холма <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">1</span></li></ul></div></section><section class="group" id="regression"><h2 class="group__title"><a href="/stats/regression/">Регрессия</a></h2><p class="group__text">Связь между переменными и её интерпретация.</p><div class="planned"><p class="planned__title">В планах</p><ul><li>Линейная регрессия <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">1</span></li><li>Логистическая регрессия</li><li>Мультиколлинеарность</li></ul></div></section><section class="group" id="bayesian"><h2 class="group__title"><a href="/stats/bayesian/">Байесовская статистика</a></h2><p class="group__text">Альтернативный подход к выводам.</p><div class="planned"><p class="planned__title">В планах</p><ul><li>Байесовский A/B-тест <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">3</span></li><li>Априорное и апостериорное распределение <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">1</span></li></ul></div></section><section class="group" id="pitfalls"><h2 class="group__title"><a href="/stats/pitfalls/">Ловушки интерпретации</a></h2><p class="group__text">Как данные обманывают даже аккуратного аналитика.</p><div class="planned"><p class="planned__title">В планах</p><ul><li>Парадокс Симпсона <span class="planned__demand" title="Столько страниц уже ссылается на эту тему">1</span></li><li>Ошибка выжившего</li><li>Регрессия к среднему</li></ul></div></section>
+</section>
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

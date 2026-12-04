@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>z-тест для долей — ANLTX</title>
+    <meta name="description" content="Проверка гипотезы о равенстве конверсий или других долей в двух группах">
+<link rel="canonical" href="https://anltx.xyz/stats/tests/z-test-proportions/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="z-тест для долей — ANLTX">
+<meta property="og:description" content="Проверка гипотезы о равенстве конверсий или других долей в двух группах">
+<meta property="og:url" content="https://anltx.xyz/stats/tests/z-test-proportions/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/tests/">Статистические тесты</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">z-тест для долей</h1>
+        <p class="article__lead">Проверка гипотезы о равенстве конверсий или других долей в двух группах</p>
+        <p class="article__aliases">Также: z-тест, z-test for proportions, тест для конверсий, two-proportion z-test</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/p-value/">p-value</a><span class="badge badge--reference">Справочник</span></li><li><span class="ref ref--planned" title="Страница в планах">Биномиальное распределение</span><span class="badge badge--planned">в планах</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>z-тест для долей</strong> — стандартный способ сравнить конверсии в A/B-тесте: доля купивших, доля кликнувших, доля вернувшихся на 7-й день.</p>
+<p>Каждый пользователь либо совершил действие (1), либо нет (0), поэтому число успехов в группе подчиняется <span class="ref ref--planned" title="Страница в планах">биномиальному распределению</span>. На больших выборках доля распределена почти нормально, и разницу долей можно сравнить через z-статистику.</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li>Пользователи независимы и каждый учтён один раз.</li>
+<li>Конверсия считается <strong>на единицу рандомизации</strong>. «Заказы / сессии» при рандомизации по пользователям — это уже <a class="ref" href="/experiments/analysis/ratio-metrics/">ratio-метрика</a>, для неё z-тест неверен.</li>
+<li>Выборка достаточна: ожидаемое число успехов и неуспехов в каждой группе не меньше ~10. Иначе используйте <a class="ref" href="/stats/tests/fisher-exact/">Точный тест Фишера</a>.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<div class="math math--block">z = \frac{\hat{p}_B - \hat{p}_A}{\sqrt{\hat{p}(1-\hat{p})\left(\frac{1}{n_A} + \frac{1}{n_B}\right)}}, \qquad \hat{p} = \frac{x_A + x_B}{n_A + n_B}</div>
+<p>Здесь <span class="math">x</span> — число конверсий, <span class="math">\hat{p}</span> — объединённая доля, которая используется потому, что при <span class="math">H_0</span> доли равны. Двусторонний p-value: <span class="math">2(1 - \Phi(|z|))</span>.</p>
+<p>Для доверительного интервала разницы используют необъединённую ошибку: <span class="math">\sqrt{\hat p_A(1-\hat p_A)/n_A + \hat p_B(1-\hat p_B)/n_B}</span>.</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Новый лендинг: A — 480 заявок из 12 000 (4,0%), B — 552 из 12 000 (4,6%).</p>
+<div class="math math--block">\hat p = \frac{1032}{24000} = 0{,}043, \quad z = \frac{0{,}006}{\sqrt{0{,}043 \cdot 0{,}957 \cdot \frac{2}{12000}}} \approx 2{,}29, \quad p \approx 0{,}022</div>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">from</span> statsmodels.stats.proportion <span class="hljs-keyword">import</span> proportions_ztest, confint_proportions_2indep
+
+stat, p_value <span class="hljs-operator">=</span> <span class="hljs-built_in">proportions_ztest</span>(count<span class="hljs-operator">=</span>[<span class="hljs-number">552</span>, <span class="hljs-number">480</span>], nobs<span class="hljs-operator">=</span>[<span class="hljs-number">12000</span>, <span class="hljs-number">12000</span>])
+low, high <span class="hljs-operator">=</span> <span class="hljs-built_in">confint_proportions_2indep</span>(<span class="hljs-number">552</span>, <span class="hljs-number">12000</span>, <span class="hljs-number">480</span>, <span class="hljs-number">12000</span>, method<span class="hljs-operator">=</span><span class="hljs-string">"wald"</span>)</code></pre>
+<p>Или в SQL — посчитать доли и z прямо в хранилище:</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> groups <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span>
+        variant,
+        <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> users,
+        <span class="hljs-built_in">SUM</span>(<span class="hljs-keyword">CASE</span> <span class="hljs-keyword">WHEN</span> converted <span class="hljs-keyword">THEN</span> <span class="hljs-number">1</span> <span class="hljs-keyword">ELSE</span> <span class="hljs-number">0</span> <span class="hljs-keyword">END</span>) <span class="hljs-keyword">AS</span> conversions
+    <span class="hljs-keyword">FROM</span> experiment_users
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> variant
+),
+pooled <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">SUM</span>(conversions) <span class="hljs-operator">*</span> <span class="hljs-number">1.0</span> <span class="hljs-operator">/</span> <span class="hljs-built_in">SUM</span>(users) <span class="hljs-keyword">AS</span> p <span class="hljs-keyword">FROM</span> groups
+)
+<span class="hljs-keyword">SELECT</span>
+    (b.conversions <span class="hljs-operator">*</span> <span class="hljs-number">1.0</span> <span class="hljs-operator">/</span> b.users <span class="hljs-operator">-</span> a.conversions <span class="hljs-operator">*</span> <span class="hljs-number">1.0</span> <span class="hljs-operator">/</span> a.users)
+    <span class="hljs-operator">/</span> <span class="hljs-built_in">SQRT</span>(p.p <span class="hljs-operator">*</span> (<span class="hljs-number">1</span> <span class="hljs-operator">-</span> p.p) <span class="hljs-operator">*</span> (<span class="hljs-number">1.0</span> <span class="hljs-operator">/</span> a.users <span class="hljs-operator">+</span> <span class="hljs-number">1.0</span> <span class="hljs-operator">/</span> b.users)) <span class="hljs-keyword">AS</span> z
+<span class="hljs-keyword">FROM</span> groups a, groups b, pooled p
+<span class="hljs-keyword">WHERE</span> a.variant <span class="hljs-operator">=</span> <span class="hljs-string">'A'</span> <span class="hljs-keyword">AND</span> b.variant <span class="hljs-operator">=</span> <span class="hljs-string">'B'</span>;</code></pre>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Считать конверсию по событиям</strong>, когда рандомизировали пользователей. Один пользователь с 30 сессиями становится 30 «независимыми» наблюдениями — ложных побед становится в разы больше.</li>
+<li><strong>Сравнивать относительный рост без абсолютного.</strong> «+15% к конверсии» на базе 0,4% — это 0,06 п. п., и для такого эффекта нужна огромная выборка.</li>
+<li><strong>Смотреть на p-value каждый день</strong> и остановиться при первом <span class="math">p &lt; 0{,}05</span> — см. <a class="ref" href="/experiments/pitfalls/peeking/">Подглядывание в A/B-тестах</a>.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<ul>
+<li>Мало данных или редкое событие — <a class="ref" href="/stats/tests/fisher-exact/">Точный тест Фишера</a>.</li>
+<li>Больше двух групп или категорий — <a class="ref" href="/stats/tests/chi-square/">Критерий хи-квадрат</a>. Для двух групп хи-квадрат без поправки даёт тот же p-value: <span class="math">\chi^2 = z^2</span>.</li>
+<li>Метрика «сумма / количество» — <a class="ref" href="/experiments/analysis/delta-method/">Дельта-метод</a> или <a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a>.</li>
+</ul>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Agresti A. <em>Categorical Data Analysis</em>. 3rd ed., Wiley, 2013.</li>
+<li><a href="https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportions_ztest.html" target="_blank" rel="noopener noreferrer">Документация statsmodels: proportions_ztest</a></li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/experiments/design/sample-size/">Расчёт размера выборки</a><span class="badge badge--guide">Гайд</span></li><li><span class="ref ref--planned" title="Страница в планах">Анализ воронки</span><span class="badge badge--planned">в планах</span></li><li><a class="ref" href="/stats/tests/t-test/">t-критерий Стьюдента</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/cheatsheets/which-stat-test/">Какой статтест выбрать</a><span class="badge badge--cheatsheet">Шпаргалка</span></li><li><a class="ref" href="/stats/tests/mann-whitney/">Критерий Манна–Уитни</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/distributions/normal/">Нормальное распределение</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Веб-аналитика</span><span class="chip">Python</span><span class="chip">statsmodels</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#parametric-tests</span><span class="chip chip--tag">#conversion</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-11-27">27 ноября 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/stats/tests/z-test-proportions.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%ABz-%D1%82%D0%B5%D1%81%D1%82%20%D0%B4%D0%BB%D1%8F%20%D0%B4%D0%BE%D0%BB%D0%B5%D0%B9%C2%BB&amp;page=https%3A//anltx.xyz/stats/tests/z-test-proportions/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="stats/tests/z-test-proportions"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

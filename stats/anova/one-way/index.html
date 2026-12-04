@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Однофакторный ANOVA — ANLTX</title>
+    <meta name="description" content="Как одной проверкой узнать, различаются ли средние в трёх и более группах, и что делать дальше">
+<link rel="canonical" href="https://anltx.xyz/stats/anova/one-way/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Однофакторный ANOVA — ANLTX">
+<meta property="og:description" content="Как одной проверкой узнать, различаются ли средние в трёх и более группах, и что делать дальше">
+<meta property="og:url" content="https://anltx.xyz/stats/anova/one-way/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/anova/">Дисперсионный анализ</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Однофакторный ANOVA</h1>
+        <p class="article__lead">Как одной проверкой узнать, различаются ли средние в трёх и более группах, и что делать дальше</p>
+        <p class="article__aliases">Также: ANOVA, one-way ANOVA, дисперсионный анализ, F-тест, F-критерий, A/B/n-тест, анализ дисперсии</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/tests/t-test/">t-критерий Стьюдента</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/hypothesis-testing/p-value/">p-value</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/random-variables/variance/">Дисперсия</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>Однофакторный ANOVA</strong> (analysis of variance) проверяет, различаются ли средние значения метрики в трёх и более группах. Типичная задача — A/B/n-тест: контроль и две-три новые версии экрана, и нужно понять, есть ли разница хоть где-то.</p>
+<p>Нулевая гипотеза: все средние равны, <span class="math">H_0: \mu_1 = \mu_2 = \dots = \mu_k</span>. Альтернатива — хотя бы одно среднее отличается от остальных.</p>
+<p>Идея в названии: тест сравнивает две дисперсии.</p>
+<ul>
+<li><strong>Разброс между группами</strong> — насколько средние групп отличаются от общего среднего.</li>
+<li><strong>Разброс внутри групп</strong> — насколько пользователи отличаются друг от друга в пределах одной группы. Это фоновый шум.</li>
+</ul>
+<p>Если групповые средние разбросаны сильнее, чем можно объяснить шумом, — средние, скорее всего, действительно различаются. Отношение этих двух разбросов и есть статистика <span class="math">F</span>.</p>
+<aside class="callout callout--tip"><p class="callout__title">Зачем не сделать три t-теста</p>
+<p>При трёх группах попарных сравнений три. Каждое с <span class="math">\alpha = 0{,}05</span> даёт свой шанс ложной тревоги, и вместе он вырастает примерно до 14%. ANOVA отвечает на общий вопрос одной проверкой с честными 5%. Подробнее о проблеме — в <a class="ref" href="/stats/multiple-comparisons/bonferroni/">Поправка Бонферрони</a>.</p>
+</aside>
+<p>ANOVA говорит только <strong>есть ли</strong> разница, но не <strong>где</strong> она. Чтобы найти, какие пары групп различаются, после значимого ANOVA делают <span class="ref ref--planned" title="Страница в планах">post-hoc сравнения</span>.</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li><strong>Независимость наблюдений.</strong> Как и в <a class="ref" href="/stats/tests/t-test/">t-тесте</a>, самое важное условие. Одна строка — один пользователь, а не заказ или сессия.</li>
+<li><strong>Нормальность групповых средних</strong>, а не самих данных. На выборках в тысячи пользователей её обеспечивает <a class="ref" href="/math/limit-theorems/clt/">ЦПТ</a>, даже если метрика сильно скошена.</li>
+<li><strong>Равенство дисперсий в группах.</strong> Классический ANOVA на него опирается, и при разных дисперсиях и разных размерах групп ошибается. Если сомневаетесь, берите <strong>ANOVA Уэлча</strong> — он не требует равенства дисперсий, как и <span class="ref ref--planned" title="Страница в планах">t-тест Уэлча</span>.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p>Пусть <span class="math">k</span> групп, в группе <span class="math">i</span> — <span class="math">n_i</span> наблюдений со средним <span class="math">\bar{x}_i</span> и дисперсией <span class="math">s_i^2</span>, всего <span class="math">N</span> наблюдений с общим средним <span class="math">\bar{x}</span>.</p>
+<p>Межгрупповая сумма квадратов — насколько средние групп отличаются от общего:</p>
+<div class="math math--block">SS_{between} = \sum_{i=1}^{k} n_i (\bar{x}_i - \bar{x})^2</div>
+<p>Внутригрупповая сумма квадратов — шум внутри групп:</p>
+<div class="math math--block">SS_{within} = \sum_{i=1}^{k} (n_i - 1)\, s_i^2</div>
+<p>Каждую сумму делят на её число степеней свободы и получают средние квадраты, а их отношение — статистику:</p>
+<div class="math math--block">F = \frac{MS_{between}}{MS_{within}} = \frac{SS_{between} / (k - 1)}{SS_{within} / (N - k)}</div>
+<p>При верной <span class="math">H_0</span> статистика имеет F-распределение с <span class="math">(k-1,\ N-k)</span> степенями свободы. Значение около 1 — средние различаются не больше, чем позволяет шум. Чем больше <span class="math">F</span>, тем меньше p-value.</p>
+<p>Размер эффекта показывает <strong>η²</strong> — доля всей изменчивости, которую объясняет принадлежность к группе:</p>
+<div class="math math--block">\eta^2 = \frac{SS_{between}}{SS_{between} + SS_{within}}</div>
+<p>При двух группах ANOVA совпадает с классическим t-тестом: <span class="math">F = t^2</span>, p-value одинаковые.</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Тестируем три варианта показа цен в корзине. Метрика — средний чек на пользователя, в каждой группе по 3000 человек.</p>
+<div class="table"><table>
+<thead><tr><th>Группа</th><th><span class="math">n</span></th><th>Средний чек, ₽</th><th>Стандартное отклонение, ₽</th></tr></thead>
+<tbody>
+<tr><td>A (контроль)</td><td>3000</td><td>1840</td><td>950</td></tr>
+<tr><td>B</td><td>3000</td><td>1870</td><td>970</td></tr>
+<tr><td>C</td><td>3000</td><td>1905</td><td>990</td></tr>
+</tbody>
+</table></div>
+<p>Общее среднее при равных группах — среднее из трёх: <span class="math">\bar{x} = 1871{,}67</span>.</p>
+<div class="math math--block">SS_{between} = 3000 \cdot \left(31{,}67^2 + 1{,}67^2 + 33{,}33^2\right) = 6\,350\,000</div>
+<div class="math math--block">SS_{within} = 2999 \cdot \left(950^2 + 970^2 + 990^2\right) = 8\,467\,676\,500</div>
+<div class="math math--block">F = \frac{6\,350\,000 / 2}{8\,467\,676\,500 / 8997} = \frac{3\,175\,000}{941\,167} \approx 3{,}37, \qquad p \approx 0{,}034</div>
+<p>На уровне <span class="math">\alpha = 0{,}05</span> отвергаем <span class="math">H_0</span>: хотя бы один вариант отличается. При этом <span class="math">\eta^2 \approx 0{,}00075</span> — группа объясняет меньше 0,1% разброса чеков. Для A/B-тестов это нормально: индивидуальный разброс всегда огромен, а важен абсолютный эффект — здесь до 65 ₽ на пользователя.</p>
+<p>Дальше — post-hoc. Попарные t-тесты Уэлча дают p-value: A–B 0,226, A–C 0,0095, B–C 0,167. С <a class="ref" href="/stats/multiple-comparisons/bonferroni/">поправкой Бонферрони</a> на три сравнения значимой остаётся только пара A–C: <span class="math">0{,}0095 \cdot 3 \approx 0{,}028 &lt; 0{,}05</span>. Вывод: вариант C поднимает средний чек относительно контроля, а про B данных недостаточно.</p>
+<h3 id="python"><a class="anchor" href="#python">Python</a></h3>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+<span class="hljs-keyword">from</span> statsmodels.stats.oneway <span class="hljs-keyword">import</span> anova_oneway
+<span class="hljs-keyword">from</span> statsmodels.stats.multicomp <span class="hljs-keyword">import</span> pairwise_tukeyhsd
+
+rng <span class="hljs-operator">=</span> np.random.<span class="hljs-built_in">default_rng</span>(<span class="hljs-number">7</span>)
+df <span class="hljs-operator">=</span> pd.<span class="hljs-built_in">DataFrame</span>({
+    <span class="hljs-string">"variant"</span>: np.<span class="hljs-built_in">repeat</span>([<span class="hljs-string">"A"</span>, <span class="hljs-string">"B"</span>, <span class="hljs-string">"C"</span>], <span class="hljs-number">3000</span>),
+    <span class="hljs-string">"revenue"</span>: np.<span class="hljs-built_in">concatenate</span>([
+        rng.<span class="hljs-built_in">gamma</span>(<span class="hljs-number">3.75</span>, <span class="hljs-number">1840</span> <span class="hljs-operator">/</span> <span class="hljs-number">3.75</span>, <span class="hljs-number">3000</span>),
+        rng.<span class="hljs-built_in">gamma</span>(<span class="hljs-number">3.75</span>, <span class="hljs-number">1870</span> <span class="hljs-operator">/</span> <span class="hljs-number">3.75</span>, <span class="hljs-number">3000</span>),
+        rng.<span class="hljs-built_in">gamma</span>(<span class="hljs-number">3.75</span>, <span class="hljs-number">1905</span> <span class="hljs-operator">/</span> <span class="hljs-number">3.75</span>, <span class="hljs-number">3000</span>),
+    ]),
+})
+
+groups <span class="hljs-operator">=</span> [g[<span class="hljs-string">"revenue"</span>].<span class="hljs-built_in">to_numpy</span>() <span class="hljs-keyword">for</span> _, g <span class="hljs-keyword">in</span> df.<span class="hljs-built_in">groupby</span>(<span class="hljs-string">"variant"</span>)]
+
+<span class="hljs-built_in">print</span>(stats.<span class="hljs-built_in">f_oneway</span>(<span class="hljs-operator">*</span>groups))
+
+welch <span class="hljs-operator">=</span> <span class="hljs-built_in">anova_oneway</span>(groups, use_var<span class="hljs-operator">=</span><span class="hljs-string">"unequal"</span>)
+<span class="hljs-built_in">print</span>(welch.statistic, welch.pvalue)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">pairwise_tukeyhsd</span>(df[<span class="hljs-string">"revenue"</span>], df[<span class="hljs-string">"variant"</span>], alpha<span class="hljs-operator">=</span><span class="hljs-number">0.05</span>))</code></pre>
+<p><code>stats.f_oneway</code> — классический ANOVA, <code>anova_oneway(..., use_var="unequal")</code> — ANOVA Уэлча, <code>pairwise_tukeyhsd</code> — post-hoc по Тьюки с контролем общей ошибки по всем парам.</p>
+<h3 id="sql"><a class="anchor" href="#sql">SQL</a></h3>
+<p>Статистику <span class="math">F</span> можно посчитать прямо в базе по агрегатам групп, а p-value потом взять в Python: <code>stats.f.sf(f, df1, df2)</code>.</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> users <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> variant, user_id, <span class="hljs-built_in">SUM</span>(revenue) <span class="hljs-keyword">AS</span> revenue
+    <span class="hljs-keyword">FROM</span> experiment_orders
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> variant, user_id
+),
+groups <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> variant,
+           <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>)<span class="hljs-operator">::</span>numeric <span class="hljs-keyword">AS</span> n,
+           <span class="hljs-built_in">AVG</span>(revenue) <span class="hljs-keyword">AS</span> mean,
+           <span class="hljs-built_in">VAR_SAMP</span>(revenue) <span class="hljs-keyword">AS</span> var
+    <span class="hljs-keyword">FROM</span> users
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> variant
+),
+total <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">SUM</span>(n <span class="hljs-operator">*</span> mean) <span class="hljs-operator">/</span> <span class="hljs-built_in">SUM</span>(n) <span class="hljs-keyword">AS</span> grand_mean,
+           <span class="hljs-built_in">SUM</span>(n) <span class="hljs-keyword">AS</span> n_total,
+           <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> k
+    <span class="hljs-keyword">FROM</span> groups
+)
+<span class="hljs-keyword">SELECT</span>
+    t.k <span class="hljs-operator">-</span> <span class="hljs-number">1</span> <span class="hljs-keyword">AS</span> df1,
+    t.n_total <span class="hljs-operator">-</span> t.k <span class="hljs-keyword">AS</span> df2,
+    (<span class="hljs-built_in">SUM</span>(g.n <span class="hljs-operator">*</span> (g.mean <span class="hljs-operator">-</span> t.grand_mean) ^ <span class="hljs-number">2</span>) <span class="hljs-operator">/</span> (t.k <span class="hljs-operator">-</span> <span class="hljs-number">1</span>))
+        <span class="hljs-operator">/</span> (<span class="hljs-built_in">SUM</span>((g.n <span class="hljs-operator">-</span> <span class="hljs-number">1</span>) <span class="hljs-operator">*</span> g.var) <span class="hljs-operator">/</span> (t.n_total <span class="hljs-operator">-</span> t.k)) <span class="hljs-keyword">AS</span> f
+<span class="hljs-keyword">FROM</span> groups g
+<span class="hljs-keyword">CROSS</span> <span class="hljs-keyword">JOIN</span> total t
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> t.grand_mean, t.n_total, t.k;</code></pre>
+<p>Сначала выручка агрегируется до пользователя — иначе наблюдениями станут заказы и нарушится независимость.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Останавливаться на значимом ANOVA.</strong> «p &lt; 0,05» значит только, что где-то есть разница. Какой вариант выкатывать, скажут <span class="ref ref--planned" title="Страница в планах">post-hoc сравнения</span>.</li>
+<li><strong>Делать post-hoc, когда ANOVA незначим, и искать, что «прокрасилось».</strong> Это та же <a class="ref" href="/stats/multiple-comparisons/bonferroni/">проблема множественных сравнений</a>, только в обход.</li>
+<li><strong>Путать маленький η² с отсутствием эффекта.</strong> В продуктовых тестах η² почти всегда крошечный. Решение принимают по абсолютной разнице средних и её <a class="ref" href="/stats/estimation/confidence-interval/">доверительному интервалу</a>.</li>
+<li><strong>Применять классический ANOVA при разных дисперсиях и неравных группах.</strong> Ошибка первого рода уходит от номинальных 5% в любую сторону. ANOVA Уэлча почти ничего не стоит и защищает от этого.</li>
+<li><strong>Считать наблюдениями заказы или сессии.</strong> Как и в t-тесте, агрегируйте до пользователя; для ratio-метрик см. <a class="ref" href="/experiments/analysis/ratio-metrics/">Ratio-метрики</a>.</li>
+<li><strong>Оставлять выбросы.</strong> Один покупатель на 2 млн ₽ раздувает <span class="math">SS_{within}</span> и съедает мощность. Ограничьте метрику сверху заранее — см. <a class="ref" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a>.</li>
+<li><strong>Забывать про контроль.</strong> В A/B/n-тесте часто интересно сравнить каждый вариант именно с контролем, а не все пары. Тогда сравнений меньше и мощность выше — это тоже решается на этапе post-hoc.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<div class="table"><table>
+<thead><tr><th>Ситуация</th><th>Что взять</th></tr></thead>
+<tbody>
+<tr><td>Всего две группы</td><td><span class="ref ref--planned" title="Страница в планах">t-тест Уэлча</span></td></tr>
+<tr><td>Дисперсии в группах разные</td><td>ANOVA Уэлча (<code>anova_oneway(..., use_var="unequal")</code>)</td></tr>
+<tr><td>Малые выборки, тяжёлые хвосты, порядковые данные</td><td><span class="ref ref--planned" title="Страница в планах">Критерий Краскела–Уоллиса</span> или <a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a></td></tr>
+<tr><td>Метрика — доля (конверсия) в нескольких группах</td><td><a class="ref" href="/stats/tests/chi-square/">Критерий хи-квадрат</a></td></tr>
+<tr><td>Два фактора сразу (вариант × платформа)</td><td><span class="ref ref--planned" title="Страница в планах">Двухфакторный ANOVA</span></td></tr>
+<tr><td>Нужно найти, какие группы различаются</td><td><span class="ref ref--planned" title="Страница в планах">Post-hoc сравнения</span></td></tr>
+</tbody>
+</table></div>
+<p>Полная схема выбора — в шпаргалке <a class="ref" href="/cheatsheets/which-stat-test/">Какой статтест выбрать</a>.</p>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Fisher R. A. Statistical Methods for Research Workers. Oliver and Boyd, 1925.</li>
+<li>Welch B. L. <a href="https://doi.org/10.2307/2332579" target="_blank" rel="noopener noreferrer">On the Comparison of Several Mean Values: An Alternative Approach</a>. Biometrika, 1951.</li>
+<li>Tukey J. W. <a href="https://doi.org/10.2307/3001913" target="_blank" rel="noopener noreferrer">Comparing Individual Means in the Analysis of Variance</a>. Biometrics, 1949.</li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html" target="_blank" rel="noopener noreferrer">scipy.stats.f_oneway</a> — документация SciPy.</li>
+<li><a href="https://www.statsmodels.org/stable/generated/statsmodels.stats.oneway.anova_oneway.html" target="_blank" rel="noopener noreferrer">statsmodels.stats.oneway.anova_oneway</a> — документация statsmodels.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Python</span><span class="chip">SciPy</span><span class="chip">statsmodels</span><span class="chip">PostgreSQL</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#parametric-tests</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-02">2 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/stats/anova/one-way.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%9E%D0%B4%D0%BD%D0%BE%D1%84%D0%B0%D0%BA%D1%82%D0%BE%D1%80%D0%BD%D1%8B%D0%B9%20ANOVA%C2%BB&amp;page=https%3A//anltx.xyz/stats/anova/one-way/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="stats/anova/one-way"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

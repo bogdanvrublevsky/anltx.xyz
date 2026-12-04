@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>CTE — общие табличные выражения — ANLTX</title>
+    <meta name="description" content="Как разбить длинный SQL-запрос на понятные шаги с помощью WITH и когда пригодится рекурсивный CTE">
+<link rel="canonical" href="https://anltx.xyz/data/sql/cte/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="CTE — общие табличные выражения — ANLTX">
+<meta property="og:description" content="Как разбить длинный SQL-запрос на понятные шаги с помощью WITH и когда пригодится рекурсивный CTE">
+<meta property="og:url" content="https://anltx.xyz/data/sql/cte/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/data/">Работа с данными</a><span class="breadcrumbs__sep">/</span><a href="/data/sql/">SQL</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">CTE — общие табличные выражения</h1>
+        <p class="article__lead">Как разбить длинный SQL-запрос на понятные шаги с помощью WITH и когда пригодится рекурсивный CTE</p>
+        <p class="article__aliases">Также: CTE, WITH, common table expression, подзапрос, рекурсивный запрос, WITH RECURSIVE</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><span class="ref ref--planned" title="Страница в планах">GROUP BY и агрегаты</span><span class="badge badge--planned">в планах</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>CTE</strong> (common table expression) — именованный подзапрос, объявленный перед основным запросом через <code>WITH</code>. Он живёт только внутри этого запроса и читается как временная таблица.</p>
+<p>Главная польза — читаемость. Вместо матрёшки из подзапросов запрос превращается в последовательность шагов сверху вниз: «взяли заказы → посчитали по пользователю → разметили сегменты → свели в отчёт». Каждый шаг можно проверить отдельно.</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li>CTE видны только в одном запросе: после точки с запятой их нет.</li>
+<li>Каждый следующий CTE может ссылаться на предыдущие.</li>
+<li>Хранить результат CTE или подставлять его как подзапрос, решает оптимизатор конкретной СУБД — см. «Типичные ошибки».</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<pre class="code"><code class="language-sql-template"><span class="hljs-keyword">WITH</span>
+    step_one <span class="hljs-keyword">AS</span> (
+        <span class="hljs-keyword">SELECT</span> ...
+    ),
+    step_two <span class="hljs-keyword">AS</span> (
+        <span class="hljs-keyword">SELECT</span> ... <span class="hljs-keyword">FROM</span> step_one
+    )
+<span class="hljs-keyword">SELECT</span> ...
+<span class="hljs-keyword">FROM</span> step_two;</code></pre>
+<p>Рекурсивный CTE состоит из стартовой части и шага, который ссылается на сам CTE; объединяются через <code>UNION ALL</code>, рекурсия останавливается, когда шаг не вернёт ни одной строки:</p>
+<pre class="code"><code class="language-sql-template"><span class="hljs-keyword">WITH</span> <span class="hljs-keyword">RECURSIVE</span> name <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> ...              <span class="hljs-comment">-- стартовые строки</span>
+    <span class="hljs-keyword">UNION</span> <span class="hljs-keyword">ALL</span>
+    <span class="hljs-keyword">SELECT</span> ... <span class="hljs-keyword">FROM</span> name    <span class="hljs-comment">-- шаг</span>
+    <span class="hljs-keyword">WHERE</span> ...               <span class="hljs-comment">-- условие остановки</span>
+)
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> name;</code></pre>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Доля выручки от клиентов с тремя и более заказами по месяцам. С подзапросами это три уровня вложенности, с CTE — три шага:</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> orders_by_user <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span>
+        user_id,
+        <span class="hljs-built_in">DATE_TRUNC</span>(<span class="hljs-string">'month'</span>, created_at)<span class="hljs-operator">::</span>date <span class="hljs-keyword">AS</span> month,
+        <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> orders,
+        <span class="hljs-built_in">SUM</span>(amount) <span class="hljs-keyword">AS</span> revenue
+    <span class="hljs-keyword">FROM</span> orders
+    <span class="hljs-keyword">WHERE</span> status <span class="hljs-operator">=</span> <span class="hljs-string">'completed'</span>
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> user_id, <span class="hljs-built_in">DATE_TRUNC</span>(<span class="hljs-string">'month'</span>, created_at)
+),
+segmented <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span>
+        month,
+        revenue,
+        <span class="hljs-keyword">CASE</span> <span class="hljs-keyword">WHEN</span> orders <span class="hljs-operator">&gt;=</span> <span class="hljs-number">3</span> <span class="hljs-keyword">THEN</span> <span class="hljs-string">'loyal'</span> <span class="hljs-keyword">ELSE</span> <span class="hljs-string">'regular'</span> <span class="hljs-keyword">END</span> <span class="hljs-keyword">AS</span> segment
+    <span class="hljs-keyword">FROM</span> orders_by_user
+)
+<span class="hljs-keyword">SELECT</span>
+    month,
+    <span class="hljs-built_in">ROUND</span>(<span class="hljs-number">100.0</span> <span class="hljs-operator">*</span> <span class="hljs-built_in">SUM</span>(revenue) <span class="hljs-keyword">FILTER</span> (<span class="hljs-keyword">WHERE</span> segment <span class="hljs-operator">=</span> <span class="hljs-string">'loyal'</span>) <span class="hljs-operator">/</span> <span class="hljs-built_in">SUM</span>(revenue), <span class="hljs-number">1</span>) <span class="hljs-keyword">AS</span> loyal_share_pct
+<span class="hljs-keyword">FROM</span> segmented
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> month
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> month;</code></pre>
+<p>Рекурсивный CTE пригодится для иерархий: категории каталога, структура отделов, реферальные цепочки. Вся ветка под категорией «Электроника»:</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> <span class="hljs-keyword">RECURSIVE</span> tree <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> id, parent_id, name, <span class="hljs-number">1</span> <span class="hljs-keyword">AS</span> depth
+    <span class="hljs-keyword">FROM</span> categories
+    <span class="hljs-keyword">WHERE</span> name <span class="hljs-operator">=</span> <span class="hljs-string">'Электроника'</span>
+    <span class="hljs-keyword">UNION</span> <span class="hljs-keyword">ALL</span>
+    <span class="hljs-keyword">SELECT</span> c.id, c.parent_id, c.name, t.depth <span class="hljs-operator">+</span> <span class="hljs-number">1</span>
+    <span class="hljs-keyword">FROM</span> categories c
+    <span class="hljs-keyword">JOIN</span> tree t <span class="hljs-keyword">ON</span> c.parent_id <span class="hljs-operator">=</span> t.id
+)
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> tree
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> depth, name;</code></pre>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Считать, что CTE всегда кэшируется.</strong> В PostgreSQL с 12-й версии CTE без побочных эффектов, который используется один раз, подставляется в запрос как обычный подзапрос; если он используется несколько раз — вычисляется один раз. Управлять этим можно явно: <code>AS MATERIALIZED</code> или <code>AS NOT MATERIALIZED</code>. В ClickHouse CTE подставляется заново в каждом месте использования, тяжёлый CTE, упомянутый трижды, посчитается трижды.</li>
+<li><strong>Фильтровать в конце.</strong> Если условие <code>WHERE</code> можно применить в первом шаге, применяйте там: меньше строк пройдёт через все остальные.</li>
+<li><strong>Рекурсия без остановки.</strong> Цикл в данных (категория — сама себе родитель) делает рекурсию бесконечной. Ограничивайте глубину условием вроде <code>WHERE t.depth &lt; 20</code>.</li>
+<li><strong>CTE ради одного JOIN.</strong> Шаг, который ничего не проясняет, только удлиняет запрос.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<ul>
+<li>Промежуточный результат нужен в нескольких запросах — временная таблица (<code>CREATE TEMP TABLE</code>) или витрина.</li>
+<li>Нужно посчитать что-то «по окну» строк — <a class="ref" href="/data/sql/window-functions/">оконные функции</a>, часто прямо внутри CTE.</li>
+<li>Запрос медленный — смотрите план выполнения, см. <span class="ref ref--planned" title="Страница в планах">Оптимизация запросов</span>.</li>
+</ul>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li><a href="https://www.postgresql.org/docs/current/queries-with.html" target="_blank" rel="noopener noreferrer">PostgreSQL: WITH Queries (Common Table Expressions)</a></li>
+<li><a href="https://clickhouse.com/docs/en/sql-reference/statements/select/with" target="_blank" rel="noopener noreferrer">ClickHouse: WITH Clause</a></li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/methods/segmentation/rfm/">RFM-сегментация на SQL</a><span class="badge badge--recipe">Рецепт</span></li><li><a class="ref" href="/methods/cohorts/cohort-retention-sql/">Когортная таблица retention в SQL</a><span class="badge badge--recipe">Рецепт</span></li></ul></section>
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><span class="ref ref--planned" title="Страница в планах">JOIN</span><span class="badge badge--planned">в планах</span></li><li><a class="ref" href="/data/sql/dataset/">Учебный датасет</a><span class="badge badge--cheatsheet">Шпаргалка</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Финансовая</span><span class="chip">PostgreSQL</span><span class="chip">ClickHouse</span><span class="chip">BigQuery</span><span class="chip chip--tag">#sql</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-02">2 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/data/sql/cte.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%ABCTE%20%E2%80%94%20%D0%BE%D0%B1%D1%89%D0%B8%D0%B5%20%D1%82%D0%B0%D0%B1%D0%BB%D0%B8%D1%87%D0%BD%D1%8B%D0%B5%20%D0%B2%D1%8B%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F%C2%BB&amp;page=https%3A//anltx.xyz/data/sql/cte/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="data/sql/cte"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Нулевая и альтернативная гипотезы — ANLTX</title>
+    <meta name="description" content="С чего начинается любая проверка гипотезы — что именно мы пытаемся опровергнуть и что будем считать находкой">
+<link rel="canonical" href="https://anltx.xyz/stats/hypothesis-testing/null-hypothesis/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Нулевая и альтернативная гипотезы — ANLTX">
+<meta property="og:description" content="С чего начинается любая проверка гипотезы — что именно мы пытаемся опровергнуть и что будем считать находкой">
+<meta property="og:url" content="https://anltx.xyz/stats/hypothesis-testing/null-hypothesis/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/hypothesis-testing/">Проверка гипотез</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Нулевая и альтернативная гипотезы</h1>
+        <p class="article__lead">С чего начинается любая проверка гипотезы — что именно мы пытаемся опровергнуть и что будем считать находкой</p>
+        <p class="article__aliases">Также: нулевая гипотеза, альтернативная гипотеза, H0, H1, null hypothesis, alternative hypothesis, односторонняя гипотеза, двусторонняя гипотеза</p>
+    </header>
+    
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p>В проверке гипотез задают два взаимоисключающих предположения о генеральной совокупности:</p>
+<ul>
+<li><strong>Нулевая гипотеза</strong> <span class="math">H_0</span> обычно описывает отсутствие эффекта или различия: например, конверсия с новой кнопкой такая же, как со старой.</li>
+<li><strong>Альтернативная гипотеза</strong> <span class="math">H_1</span> описывает различие или эффект, который проверяют.</li>
+</ul>
+<p>Тест не доказывает <span class="math">H_1</span> напрямую. Он считает, насколько данные были бы неожиданны, если верна <span class="math">H_0</span> — это <a class="ref" href="/stats/hypothesis-testing/p-value/">p-value</a>. Если очень неожиданны, <span class="math">H_0</span> отвергают в пользу <span class="math">H_1</span>. Если нет — говорят «отвергнуть не удалось», а не «доказали, что эффекта нет».</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li>Гипотезы формулируются <strong>до</strong> того, как вы посмотрели на данные.</li>
+<li><span class="math">H_0</span> и <span class="math">H_1</span> задают взаимоисключающие варианты в рамках выбранной модели. Для составных гипотез их формулировка может быть сложнее, чем «эффекта нет» и «эффект есть».</li>
+<li>Гипотеза говорит о <strong>генеральной совокупности</strong> — всех будущих пользователях, — а не о конкретной выборке, которую вы видите.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p>Для A/B-теста с конверсиями <span class="math">p_A</span> и <span class="math">p_B</span> есть два варианта альтернативы:</p>
+<div class="table"><table>
+<thead><tr><th>Вариант</th><th><span class="math">H_0</span></th><th><span class="math">H_1</span></th><th>Когда</th></tr></thead>
+<tbody>
+<tr><td>Двусторонняя</td><td><span class="math">p_B = p_A</span></td><td><span class="math">p_B \ne p_A</span></td><td>По умолчанию: важно заметить и рост, и падение</td></tr>
+<tr><td>Односторонняя</td><td><span class="math">p_B \le p_A</span></td><td><span class="math">p_B &gt; p_A</span></td><td>Падение и «без изменений» ведут к одному решению — не катить</td></tr>
+</tbody>
+</table></div>
+<p>Односторонний тест при том же <span class="math">\alpha</span> мощнее, но не замечает эффекта в другую сторону. Выбирают его заранее и с аргументом, а не когда двусторонний «почти прошёл».</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Команда меняет форму оплаты и хочет понять, растёт ли конверсия в покупку. Текущая конверсия 5%.</p>
+<aside class="callout callout--example"><p class="callout__title">Формулировка</p>
+<ul>
+<li><strong><span class="math">H_0</span>:</strong> конверсия в покупку с новой формой такая же, как со старой.</li>
+<li><strong><span class="math">H_1</span>:</strong> конверсия с новой формой отличается (двусторонняя).</li>
+<li><strong>Уровень значимости</strong> <span class="math">\alpha = 0{,}05</span>, целевая метрика — конверсия пользователя в покупку за 7 дней.</li>
+</ul>
+</aside>
+<p>Через две недели <span class="math">p = 0{,}21</span>. Правильный вывод: «данные не противоречат тому, что форма ничего не изменила; эффект, если он есть, меньше, чем тест способен заметить». Неправильный: «форма не влияет на конверсию». Насколько маленький эффект тест мог пропустить, зависит от его <a class="ref" href="/stats/hypothesis-testing/power/">мощности</a>.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>«Не отвергли» = «доказали отсутствие».</strong> Отсутствие доказательства — не доказательство отсутствия. Чтобы утверждать «новая версия не хуже», нужна другая постановка — <span class="ref ref--planned" title="Страница в планах">тест не меньшей эффективности</span>.</li>
+<li><strong>Гипотеза после данных.</strong> Посмотрели на результаты, нашли сегмент с ростом и сформулировали гипотезу про него. Это уже не проверка, а подгонка, и p-value теряет смысл. См. <a class="ref" href="/stats/multiple-comparisons/bonferroni/">множественные сравнения</a>.</li>
+<li><strong>Расплывчатая <span class="math">H_1</span>.</strong> «Пользователям понравится» — не гипотеза. Нужны метрика, направление и горизонт: «конверсия в покупку за 7 дней вырастет».</li>
+<li><strong>Путать продуктовую и статистическую гипотезу.</strong> «Упрощение формы увеличит продажи, потому что люди бросают её на третьем поле» — продуктовая гипотеза; из неё выводят статистическую пару <span class="math">H_0</span> / <span class="math">H_1</span>. См. <span class="ref ref--planned" title="Страница в планах">Гипотеза эксперимента</span>.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<ul>
+<li>Нужно показать, что изменение <strong>не ухудшило</strong> метрику (перенос на новую инфраструктуру, упрощение интерфейса) — <span class="ref ref--planned" title="Страница в планах">тест не меньшей эффективности</span>.</li>
+<li>Нужна не дихотомия «отвергли / нет», а вероятность того, что B лучше A, — <span class="ref ref--planned" title="Страница в планах">байесовский A/B-тест</span>.</li>
+</ul>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Wasserman L. <em>All of Statistics: A Concise Course in Statistical Inference</em>. Springer, 2004. Глава 10.</li>
+<li>Wasserstein R., Lazar N. <a href="https://doi.org/10.1080/00031305.2016.1154108" target="_blank" rel="noopener noreferrer">The ASA Statement on p-Values: Context, Process, and Purpose</a>. The American Statistician, 2016.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/p-value/">p-value</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/hypothesis-testing/errors/">Ошибки I и II рода</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/stats/tests/fisher-exact/">Точный тест Фишера</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#hypothesis-testing</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-02">2 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/stats/hypothesis-testing/null-hypothesis.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%B0%D1%8F%20%D0%B8%20%D0%B0%D0%BB%D1%8C%D1%82%D0%B5%D1%80%D0%BD%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%B0%D1%8F%20%D0%B3%D0%B8%D0%BF%D0%BE%D1%82%D0%B5%D0%B7%D1%8B%C2%BB&amp;page=https%3A//anltx.xyz/stats/hypothesis-testing/null-hypothesis/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="stats/hypothesis-testing/null-hypothesis"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

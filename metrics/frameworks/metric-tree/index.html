@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Дерево метрик — ANLTX</title>
+    <meta name="description" content="Как разложить главную метрику на рычаги, за которые отвечают команды, и понять, какой из них двигать">
+<link rel="canonical" href="https://anltx.xyz/metrics/frameworks/metric-tree/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Дерево метрик — ANLTX">
+<meta property="og:description" content="Как разложить главную метрику на рычаги, за которые отвечают команды, и понять, какой из них двигать">
+<meta property="og:url" content="https://anltx.xyz/metrics/frameworks/metric-tree/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+    <script src="/js/diagram.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--guide">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/metrics/">Метрики</a><span class="breadcrumbs__sep">/</span><a href="/metrics/frameworks/">Фреймворки и иерархии</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--guide">Гайд</span><span class="badge badge--level">Средний</span></div>
+        <h1 class="article__title">Дерево метрик</h1>
+        <p class="article__lead">Как разложить главную метрику на рычаги, за которые отвечают команды, и понять, какой из них двигать</p>
+        <p class="article__aliases">Также: metric tree, дерево метрик, декомпозиция метрик, driver tree, KPI tree, иерархия метрик</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><span class="ref ref--planned" title="Страница в планах">Виды North Star</span><span class="badge badge--planned">в планах</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#зачем-это-нужно">Зачем это нужно</a></li><li><a href="#шаг-1-выберите-корень">Шаг 1. Выберите корень</a></li><li><a href="#шаг-2-разложите-корень-формулой">Шаг 2. Разложите корень формулой</a></li><li><a href="#шаг-3-подставьте-числа">Шаг 3. Подставьте числа</a></li><li><a href="#шаг-4-добавьте-связи-между-ветками">Шаг 4. Добавьте связи между ветками</a></li><li><a href="#шаг-5-разметьте-кто-и-как-влияет">Шаг 5. Разметьте, кто и как влияет</a></li><li><a href="#шаг-6-пользуйтесь-деревом-для-диагностики">Шаг 6. Пользуйтесь деревом для диагностики</a></li><li><a href="#итог">Итог</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="зачем-это-нужно"><a class="anchor" href="#зачем-это-нужно">Зачем это нужно</a></h2>
+<p>Выручка или <span class="ref ref--planned" title="Страница в планах">North Star Metric</span> — слишком крупная цель, чтобы команда могла влиять на неё напрямую. <strong>Дерево метрик</strong> раскладывает её на составляющие, пока не получатся рычаги, которые можно двигать конкретными задачами: конверсия корзины, частота заказов, доля отмен.</p>
+<p>Дерево отвечает на три вопроса:</p>
+<ul>
+<li><strong>Почему метрика изменилась?</strong> Спускаемся по дереву и находим ветку, которая просела.</li>
+<li><strong>Что двигать?</strong> Сравниваем, какой рычаг даст больший прирост наверху.</li>
+<li><strong>Кто за что отвечает?</strong> Каждая ветка — зона ответственности команды.</li>
+</ul>
+<h2 id="шаг-1-выберите-корень"><a class="anchor" href="#шаг-1-выберите-корень">Шаг 1. Выберите корень</a></h2>
+<p>В корне — метрика, которая отражает ценность продукта и ведёт к деньгам: выручка, число выполненных заказов, недельные активные команды в B2B-сервисе. Корень должен быть один: два корня — это два дерева.</p>
+<h2 id="шаг-2-разложите-корень-формулой"><a class="anchor" href="#шаг-2-разложите-корень-формулой">Шаг 2. Разложите корень формулой</a></h2>
+<p>Каждый узел раскладывается на дочерние так, чтобы они <strong>в точности</strong> давали родителя — умножением или сложением.</p>
+<p>Выручка интернет-магазина за месяц:</p>
+<div class="math math--block">\text{Выручка} = \text{Посетители} \times \text{Конверсия в покупку} \times \text{Заказов на покупателя} \times \text{Средний чек}</div>
+<pre class="mermaid">flowchart TD
+    R[Выручка] --&gt; U[Посетители]
+    R --&gt; C[Конверсия в покупку]
+    R --&gt; F[Заказов на покупателя]
+    R --&gt; A[Средний чек]
+    U --&gt; U1[Новые]
+    U --&gt; U2[Вернувшиеся]
+    C --&gt; C1[Конверсия в корзину]
+    C --&gt; C2[Конверсия корзины в оплату]
+    A --&gt; A1[Товаров в заказе]
+    A --&gt; A2[Средняя цена товара]</pre>
+<p>Мультипликативные узлы раскладывают «как устроено», аддитивные — «из чего состоит»: выручка = выручка новых + выручка вернувшихся, или сумма по категориям.</p>
+<h2 id="шаг-3-подставьте-числа"><a class="anchor" href="#шаг-3-подставьте-числа">Шаг 3. Подставьте числа</a></h2>
+<div class="table"><table>
+<thead><tr><th>Узел</th><th>Значение</th></tr></thead>
+<tbody>
+<tr><td>Посетители</td><td>100 000</td></tr>
+<tr><td>Конверсия в покупку</td><td>3%</td></tr>
+<tr><td>Заказов на покупателя</td><td>1,2</td></tr>
+<tr><td>Средний чек</td><td>2 500 ₽</td></tr>
+<tr><td><strong>Выручка</strong></td><td><span class="math">100\,000 \cdot 0{,}03 \cdot 1{,}2 \cdot 2500 = 9</span> млн ₽</td></tr>
+</tbody>
+</table></div>
+<p>В произведении рост любого множителя на 10% даёт те же +10% выручки, то есть +900 тысяч ₽. Значит, выбирать рычаг надо не по формуле, а по <strong>стоимости</strong> его сдвига: где +10% дешевле получить — в трафике, конверсии или чеке.</p>
+<h2 id="шаг-4-добавьте-связи-между-ветками"><a class="anchor" href="#шаг-4-добавьте-связи-между-ветками">Шаг 4. Добавьте связи между ветками</a></h2>
+<p>Ветки дерева не независимы. Скидка поднимает конверсию, но снижает средний чек. Если конверсия выросла на 10%, а чек упал на 8%, выручка изменится на <span class="math">1{,}1 \cdot 0{,}92 - 1 \approx +1{,}2\%</span>, а не на +10%.</p>
+<p>Для таких пар задают <span class="ref ref--planned" title="Страница в планах">guardrail-метрики</span>: команда, отвечающая за конверсию, следит и за средним чеком.</p>
+<h2 id="шаг-5-разметьте-кто-и-как-влияет"><a class="anchor" href="#шаг-5-разметьте-кто-и-как-влияет">Шаг 5. Разметьте, кто и как влияет</a></h2>
+<ul>
+<li>Листья, на которые команда влияет напрямую за недели, — <strong>input-метрики</strong>; корень и верхние узлы — <strong>output</strong>. Подробнее — <span class="ref ref--planned" title="Страница в планах">Input- и output-метрики</span>.</li>
+<li>Отметьте, какие метрики <strong>опережающие</strong>, а какие <strong>запаздывающие</strong>: конверсия в корзину меняется сразу, <a class="ref" href="/metrics/product/retention/">retention</a> и <a class="ref" href="/metrics/financial/ltv/">LTV</a> — через месяцы. См. <span class="ref ref--planned" title="Страница в планах">Опережающие и запаздывающие метрики</span>.</li>
+<li>У каждого листа должен быть один владелец.</li>
+</ul>
+<h2 id="шаг-6-пользуйтесь-деревом-для-диагностики"><a class="anchor" href="#шаг-6-пользуйтесь-деревом-для-диагностики">Шаг 6. Пользуйтесь деревом для диагностики</a></h2>
+<p>Выручка упала на 5%? Сравните каждый множитель с прошлым периодом. Для произведения относительные изменения складываются приблизительно: <span class="math">\Delta \text{Выручка} \approx \Delta U + \Delta C + \Delta F + \Delta A</span> в процентах. Ветка с наибольшим падением — где искать причину; дальше спускайтесь по её детям.</p>
+<h2 id="итог"><a class="anchor" href="#итог">Итог</a></h2>
+<ol>
+<li>В корне — одна метрика ценности, обычно связанная с деньгами.</li>
+<li>Каждый узел раскладывается формулой, которая точно даёт родителя.</li>
+<li>Рычаги сравнивают по цене сдвига, а не по вкладу в формулу.</li>
+<li>Связанные ветки защищают guardrail-метриками.</li>
+<li>Пошаговое построение для разных моделей монетизации — в <span class="ref ref--planned" title="Страница в планах">деревьях по моделям монетизации</span>.</li>
+</ol>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/metrics/product/churn/">Churn — отток</a><span class="badge badge--metric">Карточка метрики</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Финансовая</span><span class="chip">Интернет-магазины</span><span class="chip">Маркетплейсы</span><span class="chip">Доставка еды</span><span class="chip">B2B SaaS</span><span class="chip chip--tag">#metrics</span><span class="chip chip--tag">#decomposition</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-02">2 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/metrics/frameworks/metric-tree.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%94%D0%B5%D1%80%D0%B5%D0%B2%D0%BE%20%D0%BC%D0%B5%D1%82%D1%80%D0%B8%D0%BA%C2%BB&amp;page=https%3A//anltx.xyz/metrics/frameworks/metric-tree/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="metrics/frameworks/metric-tree"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

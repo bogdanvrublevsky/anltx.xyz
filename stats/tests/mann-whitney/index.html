@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Критерий Манна–Уитни — ANLTX</title>
+    <meta name="description" content="Непараметрический тест, который проверяет, склонны ли значения одной группы быть больше значений другой">
+<link rel="canonical" href="https://anltx.xyz/stats/tests/mann-whitney/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Критерий Манна–Уитни — ANLTX">
+<meta property="og:description" content="Непараметрический тест, который проверяет, склонны ли значения одной группы быть больше значений другой">
+<meta property="og:url" content="https://anltx.xyz/stats/tests/mann-whitney/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/tests/">Статистические тесты</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Средний</span></div>
+        <h1 class="article__title">Критерий Манна–Уитни</h1>
+        <p class="article__lead">Непараметрический тест, который проверяет, склонны ли значения одной группы быть больше значений другой</p>
+        <p class="article__aliases">Также: U-тест, Mann-Whitney U, тест Уилкоксона–Манна–Уитни, Wilcoxon rank-sum</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/p-value/">p-value</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/descriptive/mean-median/">Среднее и медиана</a><span class="badge badge--lesson">Урок</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>Критерий Манна–Уитни</strong> сравнивает две независимые выборки по <strong>рангам</strong>, а не по значениям. Все наблюдения сортируют вместе, нумеруют, и проверяют, не скопились ли ранги одной группы наверху.</p>
+<p>Точная нулевая гипотеза: <span class="math">P(X_A &gt; X_B) = P(X_B &gt; X_A)</span>, то есть случайный пользователь из A с равной вероятностью окажется «больше» или «меньше» случайного пользователя из B.</p>
+<aside class="callout callout--warning"><p class="callout__title">Это не тест на медианы и не тест на средние</p>
+<p>Манна–Уитни может дать значимый результат при равных средних (если различается форма распределения) и не заметить разницы средних, которую создают несколько крупных покупателей. Если бизнесу важна выручка — то есть среднее — этот тест отвечает на другой вопрос.</p>
+</aside>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li>Наблюдения независимы.</li>
+<li>Метрика хотя бы порядковая (значения можно упорядочить).</li>
+<li>Интерпретация как «сдвиг медианы» верна, только если распределения в группах одинаковой формы и отличаются лишь сдвигом.</li>
+<li>Много одинаковых значений (например, нулей у неплативших) — нужна поправка на связанные ранги; в <code>scipy</code> она есть.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<div class="math math--block">U_A = R_A - \frac{n_A(n_A + 1)}{2}</div>
+<p>где <span class="math">R_A</span> — сумма рангов группы A в объединённой выборке. На больших выборках</p>
+<div class="math math--block">z = \frac{U_A - n_A n_B / 2}{\sqrt{n_A n_B (n_A + n_B + 1)/12}}</div>
+<p>распределена примерно нормально. Полезная интерпретация: <span class="math">U_A / (n_A n_B)</span> — оценка вероятности <span class="math">P(X_A &gt; X_B)</span>.</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Время до первой покупки (в часах) в двух вариантах онбординга, распределение с длинным хвостом:</p>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+rng <span class="hljs-operator">=</span> np.random.<span class="hljs-built_in">default_rng</span>(<span class="hljs-number">3</span>)
+group_a <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">lognormal</span>(np.<span class="hljs-built_in">log</span>(<span class="hljs-number">24</span>), <span class="hljs-number">1.0</span>, <span class="hljs-number">2000</span>)
+group_b <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">lognormal</span>(np.<span class="hljs-built_in">log</span>(<span class="hljs-number">28</span>), <span class="hljs-number">1.0</span>, <span class="hljs-number">2000</span>)
+
+result <span class="hljs-operator">=</span> stats.<span class="hljs-built_in">mannwhitneyu</span>(group_b, group_a, alternative<span class="hljs-operator">=</span><span class="hljs-string">"two-sided"</span>)
+probability <span class="hljs-operator">=</span> result.statistic <span class="hljs-operator">/</span> (<span class="hljs-built_in">len</span>(group_a) <span class="hljs-operator">*</span> <span class="hljs-built_in">len</span>(group_b))
+<span class="hljs-built_in">print</span>(result.pvalue, probability)
+<span class="hljs-built_in">print</span>(np.<span class="hljs-built_in">median</span>(group_a), np.<span class="hljs-built_in">median</span>(group_b))</code></pre>
+<p>По 2000 пользователей в группе, p ≈ 0,0001, <code>probability</code> ≈ 0,54: случайный пользователь из B в 54% пар тратит на первую покупку больше времени, чем случайный пользователь из A. Медианы — около 25 и 28 часов.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Писать в отчёте «медиана выросла», опираясь на Манна–Уитни.</strong> Тест не про медиану. Посчитайте разницу медиан отдельно и оцените её через <a class="ref" href="/stats/estimation/bootstrap/">бутстреп</a>.</li>
+<li><strong>Использовать для выручки, потому что «распределение ненормальное».</strong> На больших выборках <a class="ref" href="/stats/tests/t-test/">t-тест</a> корректен и отвечает на правильный вопрос о среднем.</li>
+<li><strong>Применять к парным данным</strong> (до/после на тех же пользователях). Для них есть знаковый ранговый тест Уилкоксона.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<ul>
+<li>Важно среднее (выручка, ARPU) — <a class="ref" href="/stats/tests/t-test/">t-тест Уэлча</a> с ограничением выбросов.</li>
+<li>Нужна медиана или перцентиль — <a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a>.</li>
+<li>Метрика бинарная — <a class="ref" href="/stats/tests/z-test-proportions/">z-тест для долей</a> или <a class="ref" href="/stats/tests/chi-square/">Критерий хи-квадрат</a>.</li>
+</ul>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Mann H., Whitney D. <a href="https://doi.org/10.1214/aoms/1177730491" target="_blank" rel="noopener noreferrer">On a Test of Whether One of Two Random Variables Is Stochastically Larger than the Other</a>. Annals of Mathematical Statistics, 1947.</li>
+<li>Fay M., Proschan M. <a href="https://doi.org/10.1214/09-SS051" target="_blank" rel="noopener noreferrer">Wilcoxon–Mann–Whitney or t-test? On assumptions for hypothesis tests and multiple interpretations of decision rules</a>. Statistics Surveys, 2010.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a><span class="badge badge--guide">Гайд</span></li><li><a class="ref" href="/stats/descriptive/skewness/">Асимметрия и тяжёлые хвосты</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/cheatsheets/which-stat-test/">Какой статтест выбрать</a><span class="badge badge--cheatsheet">Шпаргалка</span></li><li><a class="ref" href="/math/limit-theorems/clt/">Центральная предельная теорема</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Python</span><span class="chip">SciPy</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#nonparametric-tests</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-04">4 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/stats/tests/mann-whitney.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%9A%D1%80%D0%B8%D1%82%D0%B5%D1%80%D0%B8%D0%B9%20%D0%9C%D0%B0%D0%BD%D0%BD%D0%B0%E2%80%93%D0%A3%D0%B8%D1%82%D0%BD%D0%B8%C2%BB&amp;page=https%3A//anltx.xyz/stats/tests/mann-whitney/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="stats/tests/mann-whitney"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

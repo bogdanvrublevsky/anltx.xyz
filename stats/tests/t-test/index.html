@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>t-критерий Стьюдента — ANLTX</title>
+    <meta name="description" content="Проверка гипотезы о равенстве средних двух независимых выборок">
+<link rel="canonical" href="https://anltx.xyz/stats/tests/t-test/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="t-критерий Стьюдента — ANLTX">
+<meta property="og:description" content="Проверка гипотезы о равенстве средних двух независимых выборок">
+<meta property="og:url" content="https://anltx.xyz/stats/tests/t-test/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/tests/">Статистические тесты</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">t-критерий Стьюдента</h1>
+        <p class="article__lead">Проверка гипотезы о равенстве средних двух независимых выборок</p>
+        <p class="article__aliases">Также: t-тест, Student's t-test, тест Стьюдента, ttest</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/p-value/">p-value</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/distributions/normal/">Нормальное распределение</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/limit-theorems/clt/">Центральная предельная теорема</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>t-тест</strong> проверяет, различаются ли средние значения метрики в двух группах. Это основной тест для непрерывных метрик в A/B-тестах: средний чек, время в приложении, выручка на пользователя.</p>
+<p>Нулевая гипотеза: <span class="math">H_0: \mu_A = \mu_B</span>. Статистика теста — разница средних, делённая на её стандартную ошибку.</p>
+<aside class="callout callout--tip"><p class="callout__title">На практике</p>
+<p>Используйте <strong>вариант Уэлча</strong> (<span class="ref ref--planned" title="Страница в планах">t-тест Уэлча</span>) по умолчанию: он не требует равенства дисперсий и почти ничего не теряет, если они равны. В <code>scipy</code> это <code>equal_var=False</code>.</p>
+</aside>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li><strong>Независимость наблюдений</strong> внутри и между группами. Самое важное допущение; его нарушает, например, анализ сессий вместо пользователей.</li>
+<li><strong>Нормальность выборочного среднего</strong>, а не самих данных. Благодаря <a class="ref" href="/math/limit-theorems/clt/">ЦПТ</a> на выборках в тысячи наблюдений это обычно выполняется даже для скошенных метрик. На малых выборках с тяжёлыми хвостами — нет.</li>
+<li><strong>Равенство дисперсий</strong> — только для классического варианта Стьюдента. Вариант Уэлча его не требует.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p>Классический вариант с объединённой дисперсией:</p>
+<div class="math math--block">t = \frac{\bar{x}_B - \bar{x}_A}{s_p\sqrt{\frac{1}{n_A} + \frac{1}{n_B}}}, \qquad s_p^2 = \frac{(n_A - 1)s_A^2 + (n_B - 1)s_B^2}{n_A + n_B - 2}</div>
+<p>Статистика имеет t-распределение с <span class="math">n_A + n_B - 2</span> степенями свободы. С ростом числа степеней свободы t-распределение приближается к нормальному, но тест остаётся t-тестом.</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Тестируем новый экран корзины. Средний чек: A — 1840 ₽ (<span class="math">s = 950</span>, <span class="math">n = 4000</span>), B — 1895 ₽ (<span class="math">s = 990</span>, <span class="math">n = 4000</span>).</p>
+<div class="math math--block">t = \frac{55}{\sqrt{950^2/4000 + 990^2/4000}} \approx \frac{55}{21{,}7} \approx 2{,}53, \qquad p \approx 0{,}011</div>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+result <span class="hljs-operator">=</span> stats.<span class="hljs-built_in">ttest_ind_from_stats</span>(<span class="hljs-number">1895</span>, <span class="hljs-number">990</span>, <span class="hljs-number">4000</span>, <span class="hljs-number">1840</span>, <span class="hljs-number">950</span>, <span class="hljs-number">4000</span>, equal_var<span class="hljs-operator">=</span><span class="hljs-keyword">False</span>)
+<span class="hljs-built_in">print</span>(result.statistic, result.pvalue)</code></pre>
+<p>По сырым данным — <code>stats.ttest_ind(group_b, group_a, equal_var=False)</code>; у его результата есть <code>confidence_interval(confidence_level=0.95)</code> для разницы средних.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Отказываться от t-теста только из-за ненормальности данных.</strong> На больших выборках он обычно устойчив к умеренной ненормальности. При сильной асимметрии и малой выборке проверьте, подходит ли такой анализ.</li>
+<li><strong>Применять к зависимым данным.</strong> Несколько заказов одного пользователя — это не независимые наблюдения. Агрегируйте до пользователя или используйте <a class="ref" href="/experiments/analysis/delta-method/">дельта-метод</a>.</li>
+<li><strong>Применять к ratio-метрикам</strong> (CTR = клики / показы) как к обычным средним — стандартная ошибка будет неверной. См. <a class="ref" href="/experiments/analysis/ratio-metrics/">Ratio-метрики</a>.</li>
+<li><strong>Забывать про выбросы.</strong> Один покупатель на 2 млн ₽ раздувает дисперсию и съедает мощность. Ограничьте метрику сверху (винзоризация) — заранее, до анализа.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<div class="table"><table>
+<thead><tr><th>Ситуация</th><th>Что взять</th></tr></thead>
+<tbody>
+<tr><td>Дисперсии разные (почти всегда)</td><td><span class="ref ref--planned" title="Страница в планах">t-тест Уэлча</span></td></tr>
+<tr><td>Метрика — доля (конверсия)</td><td><a class="ref" href="/stats/tests/z-test-proportions/">z-тест для долей</a></td></tr>
+<tr><td>Малая выборка, тяжёлые хвосты</td><td><a class="ref" href="/stats/tests/mann-whitney/">Критерий Манна–Уитни</a> или <a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a></td></tr>
+<tr><td>Одни и те же объекты до и после</td><td><span class="ref ref--planned" title="Страница в планах">Парный t-тест</span></td></tr>
+<tr><td>Больше двух групп</td><td><a class="ref" href="/stats/anova/one-way/">ANOVA</a></td></tr>
+</tbody>
+</table></div>
+<p>Полная схема выбора — в шпаргалке <a class="ref" href="/cheatsheets/which-stat-test/">Какой статтест выбрать</a>.</p>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Student. <a href="https://doi.org/10.2307/2331554" target="_blank" rel="noopener noreferrer">The Probable Error of a Mean</a>. Biometrika, 1908.</li>
+<li>Delacre M., Lakens D., Leys C. <a href="https://doi.org/10.5334/irsp.82" target="_blank" rel="noopener noreferrer">Why Psychologists Should by Default Use Welch's t-test</a>. International Review of Social Psychology, 2017.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/experiments/analysis/ratio-metrics/">Ratio-метрики</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/anova/one-way/">Однофакторный ANOVA</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/experiments/variance-reduction/cuped/">CUPED</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Python</span><span class="chip">SciPy</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#parametric-tests</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-04">4 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/stats/tests/t-test.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%ABt-%D0%BA%D1%80%D0%B8%D1%82%D0%B5%D1%80%D0%B8%D0%B9%20%D0%A1%D1%82%D1%8C%D1%8E%D0%B4%D0%B5%D0%BD%D1%82%D0%B0%C2%BB&amp;page=https%3A//anltx.xyz/stats/tests/t-test/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="stats/tests/t-test"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

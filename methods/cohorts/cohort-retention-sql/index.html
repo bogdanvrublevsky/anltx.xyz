@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Когортная таблица retention в SQL — ANLTX</title>
+    <meta name="description" content="Запрос, который строит треугольник удержания по неделям регистрации — готовый к выгрузке в BI">
+<link rel="canonical" href="https://anltx.xyz/methods/cohorts/cohort-retention-sql/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Когортная таблица retention в SQL — ANLTX">
+<meta property="og:description" content="Запрос, который строит треугольник удержания по неделям регистрации — готовый к выгрузке в BI">
+<meta property="og:url" content="https://anltx.xyz/methods/cohorts/cohort-retention-sql/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--recipe">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/methods/">Методы анализа</a><span class="breadcrumbs__sep">/</span><a href="/methods/cohorts/">Когорты</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--recipe">Рецепт</span><span class="badge badge--level">Средний</span></div>
+        <h1 class="article__title">Когортная таблица retention в SQL</h1>
+        <p class="article__lead">Запрос, который строит треугольник удержания по неделям регистрации — готовый к выгрузке в BI</p>
+        <p class="article__aliases">Также: cohort table, когортный анализ в SQL, треугольник retention</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/metrics/product/retention/">Retention</a><span class="badge badge--metric">Карточка метрики</span></li><li><a class="ref" href="/data/sql/window-functions/">Оконные функции</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/data/sql/cte/">CTE — общие табличные выражения</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#задача">Задача</a></li><li><a href="#данные-на-входе">Данные на входе</a></li><li><a href="#решение">Решение</a></li><li><a href="#как-проверить-результат">Как проверить результат</a></li><li><a href="#варианты">Варианты</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="задача"><a class="anchor" href="#задача">Задача</a></h2>
+<p>Построить классическую когортную таблицу: строки — недели первого визита, столбцы — номер недели жизни (0, 1, 2…), в ячейках — доля пользователей когорты, активных в эту неделю. Такая таблица показывает, улучшается ли удержание у новых когорт по сравнению со старыми.</p>
+<h2 id="данные-на-входе"><a class="anchor" href="#данные-на-входе">Данные на входе</a></h2>
+<p>Таблица событий <code>events</code> с одной строкой на действие:</p>
+<div class="table"><table>
+<thead><tr><th>user_id</th><th>event_time</th><th>event_name</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>2026-10-05 14:02:11</td><td>app_open</td></tr>
+<tr><td>101</td><td>2026-10-13 09:40:55</td><td>purchase</td></tr>
+<tr><td>102</td><td>2026-10-06 21:15:03</td><td>app_open</td></tr>
+</tbody>
+</table></div>
+<h2 id="решение"><a class="anchor" href="#решение">Решение</a></h2>
+<p>PostgreSQL:</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> user_weeks <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> <span class="hljs-keyword">DISTINCT</span>
+        user_id,
+        <span class="hljs-built_in">DATE_TRUNC</span>(<span class="hljs-string">'week'</span>, event_time)<span class="hljs-operator">::</span>date <span class="hljs-keyword">AS</span> activity_week
+    <span class="hljs-keyword">FROM</span> events
+    <span class="hljs-keyword">WHERE</span> event_time <span class="hljs-operator">&gt;=</span> DATE <span class="hljs-string">'2026-08-01'</span>
+),
+cohorts <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span>
+        user_id,
+        activity_week,
+        <span class="hljs-built_in">MIN</span>(activity_week) <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">PARTITION</span> <span class="hljs-keyword">BY</span> user_id) <span class="hljs-keyword">AS</span> cohort_week
+    <span class="hljs-keyword">FROM</span> user_weeks
+),
+counts <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span>
+        cohort_week,
+        (activity_week <span class="hljs-operator">-</span> cohort_week) <span class="hljs-operator">/</span> <span class="hljs-number">7</span> <span class="hljs-keyword">AS</span> week_number,
+        <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> active_users
+    <span class="hljs-keyword">FROM</span> cohorts
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> cohort_week, week_number
+)
+<span class="hljs-keyword">SELECT</span>
+    cohort_week,
+    week_number,
+    active_users,
+    <span class="hljs-built_in">FIRST_VALUE</span>(active_users) <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">PARTITION</span> <span class="hljs-keyword">BY</span> cohort_week <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> week_number) <span class="hljs-keyword">AS</span> cohort_size,
+    <span class="hljs-built_in">ROUND</span>(<span class="hljs-number">100.0</span> <span class="hljs-operator">*</span> active_users <span class="hljs-operator">/</span> <span class="hljs-built_in">FIRST_VALUE</span>(active_users) <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">PARTITION</span> <span class="hljs-keyword">BY</span> cohort_week <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> week_number), <span class="hljs-number">1</span>) <span class="hljs-keyword">AS</span> retention_pct
+<span class="hljs-keyword">FROM</span> counts
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> cohort_week, week_number;</code></pre>
+<p>Как это работает:</p>
+<ol>
+<li><code>user_weeks</code> — по одной строке на пользователя и неделю, в которую он был активен; <code>DISTINCT</code> убирает повторные события внутри недели.</li>
+<li><code>cohorts</code> — <a class="ref" href="/data/sql/window-functions/">оконная функция</a> <code>MIN() OVER (PARTITION BY user_id)</code> находит первую неделю пользователя, не схлопывая строки.</li>
+<li><code>counts</code> — сколько пользователей каждой когорты активны в каждую неделю жизни. Разница дат в PostgreSQL — целое число дней, делим на 7.</li>
+<li>Финальный <code>SELECT</code> делит на размер когорты — число активных в неделю 0, которое берём через <code>FIRST_VALUE</code>.</li>
+</ol>
+<p>Результат в «длинном» формате удобно отдать в BI-систему и развернуть в сводную таблицу: <code>cohort_week</code> в строки, <code>week_number</code> в столбцы, <code>retention_pct</code> в значения.</p>
+<h2 id="как-проверить-результат"><a class="anchor" href="#как-проверить-результат">Как проверить результат</a></h2>
+<ul>
+<li>В неделе 0 retention каждой когорты равен 100%.</li>
+<li>Сумма <code>cohort_size</code> по всем когортам равна числу уникальных пользователей за период: <code>SELECT COUNT(DISTINCT user_id) FROM events WHERE ...</code>.</li>
+<li>Внутри когорты retention при classic-подходе обычно монотонно падает. Небольшие подъёмы бывают из-за сезонности, но резкий скачок — повод проверить данные.</li>
+<li>Последние когорты содержат меньше столбцов: у них ещё не прошло столько недель.</li>
+</ul>
+<h2 id="варианты"><a class="anchor" href="#варианты">Варианты</a></h2>
+<p><strong>ClickHouse</strong> — то же без оконных функций, через <code>min</code> в подзапросе и <code>dateDiff</code>:</p>
+<pre class="code"><code class="language-clickhouse"><span class="hljs-keyword">WITH</span> cohorts <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> user_id, <span class="hljs-built_in">min</span>(<span class="hljs-built_in">toMonday</span>(event_time)) <span class="hljs-keyword">AS</span> cohort_week
+    <span class="hljs-keyword">FROM</span> events
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> user_id
+)
+<span class="hljs-keyword">SELECT</span>
+    c.cohort_week,
+    <span class="hljs-built_in">intDiv</span>(<span class="hljs-built_in">dateDiff</span>(<span class="hljs-string">'day'</span>, c.cohort_week, <span class="hljs-built_in">toMonday</span>(e.event_time)), <span class="hljs-number">7</span>) <span class="hljs-keyword">AS</span> week_number,
+    <span class="hljs-built_in">uniqExact</span>(e.user_id) <span class="hljs-keyword">AS</span> active_users
+<span class="hljs-keyword">FROM</span> events <span class="hljs-keyword">AS</span> e
+<span class="hljs-keyword">INNER</span> <span class="hljs-keyword">JOIN</span> cohorts <span class="hljs-keyword">AS</span> c <span class="hljs-keyword">USING</span> (user_id)
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> c.cohort_week, week_number
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> c.cohort_week, week_number;</code></pre>
+<p><strong>Другие определения:</strong></p>
+<ul>
+<li>Retention по выручке вместо пользователей — замените <code>COUNT(*)</code> на сумму оплат и делите на выручку недели 0.</li>
+<li>Rolling retention — активным в неделю N считать того, у кого последняя активность в неделе N или позже: <code>MAX(activity_week) OVER (PARTITION BY user_id) &gt;= ...</code>.</li>
+<li>Когорты по каналу привлечения — добавьте <code>source</code> в <code>cohorts</code> и в <code>GROUP BY</code>.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/methods/cohorts/cohort-analysis/">Когортный анализ</a><span class="badge badge--guide">Гайд</span></li><li><a class="ref" href="/metrics/product/churn/">Churn — отток</a><span class="badge badge--metric">Карточка метрики</span></li><li><a class="ref" href="/metrics/financial/ltv/">LTV</a><span class="badge badge--metric">Карточка метрики</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li><li><a class="ref" href="/data/sql/dataset/">Учебный датасет</a><span class="badge badge--cheatsheet">Шпаргалка</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">PostgreSQL</span><span class="chip">ClickHouse</span><span class="chip chip--tag">#sql</span><span class="chip chip--tag">#retention</span><span class="chip chip--tag">#cohorts</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-11-27">27 ноября 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/methods/cohorts/cohort-retention-sql.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%9A%D0%BE%D0%B3%D0%BE%D1%80%D1%82%D0%BD%D0%B0%D1%8F%20%D1%82%D0%B0%D0%B1%D0%BB%D0%B8%D1%86%D0%B0%20retention%20%D0%B2%20SQL%C2%BB&amp;page=https%3A//anltx.xyz/methods/cohorts/cohort-retention-sql/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="methods/cohorts/cohort-retention-sql"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

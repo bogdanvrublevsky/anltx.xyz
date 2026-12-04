@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Расчёт размера выборки — ANLTX</title>
+    <meta name="description" content="Сколько пользователей и дней нужно A/B-тесту, чтобы заметить важный для бизнеса эффект — с калькулятором">
+<link rel="canonical" href="https://anltx.xyz/experiments/design/sample-size/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Расчёт размера выборки — ANLTX">
+<meta property="og:description" content="Сколько пользователей и дней нужно A/B-тесту, чтобы заметить важный для бизнеса эффект — с калькулятором">
+<meta property="og:url" content="https://anltx.xyz/experiments/design/sample-size/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/stats.js" defer></script>
+    <script src="/js/sample-size.js" defer></script>
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--guide">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/experiments/">Эксперименты и причинность</a><span class="breadcrumbs__sep">/</span><a href="/experiments/design/">Дизайн эксперимента</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--guide">Гайд</span><span class="badge badge--level">Средний</span><span class="badge badge--interactive">Интерактив</span></div>
+        <h1 class="article__title">Расчёт размера выборки</h1>
+        <p class="article__lead">Сколько пользователей и дней нужно A/B-тесту, чтобы заметить важный для бизнеса эффект — с калькулятором</p>
+        <p class="article__aliases">Также: sample size, размер выборки, калькулятор A/B-теста, длительность теста</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/power/">Мощность теста</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/hypothesis-testing/errors/">Ошибки I и II рода</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#зачем-считать-заранее">Зачем считать заранее</a></li><li><a href="#калькулятор">Калькулятор</a></li><li><a href="#шаг-1-выберите-метрику-и-ее-базовое-значение">Шаг 1. Выберите метрику и её базовое значение</a></li><li><a href="#шаг-2-определите-mde">Шаг 2. Определите MDE</a></li><li><a href="#шаг-3-выберите-α-и-мощность">Шаг 3. Выберите α и мощность</a></li><li><a href="#шаг-4-переведите-пользователей-в-дни">Шаг 4. Переведите пользователей в дни</a></li><li><a href="#формулы">Формулы</a></li><li><a href="#что-делать-если-выходит-слишком-долго">Что делать, если выходит слишком долго</a></li><li><a href="#итог">Итог</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="зачем-считать-заранее"><a class="anchor" href="#зачем-считать-заранее">Зачем считать заранее</a></h2>
+<p>Размер выборки — это договор, заключённый <strong>до</strong> запуска: «тест идёт N дней, потом мы смотрим результат». Без него появляются две беды:</p>
+<ol>
+<li>Тест слишком короткий, и даже хорошая идея не даст значимого результата: не хватит <a class="ref" href="/stats/hypothesis-testing/power/">мощности</a>.</li>
+<li>Тест останавливают «когда стало значимо», и доля ложных побед вырастает в разы (<a class="ref" href="/experiments/pitfalls/peeking/">Подглядывание в A/B-тестах</a>).</li>
+</ol>
+<h2 id="калькулятор"><a class="anchor" href="#калькулятор">Калькулятор</a></h2>
+<div class="widget" data-widget="sample-size"></div>
+<p>Калькулятор считает размер для двустороннего теста с равными группами. Для конверсий — по формуле для двух долей, для средних — по нормальному приближению.</p>
+<h2 id="шаг-1-выберите-метрику-и-ее-базовое-значение"><a class="anchor" href="#шаг-1-выберите-метрику-и-ее-базовое-значение">Шаг 1. Выберите метрику и её базовое значение</a></h2>
+<p>Возьмите значение метрики за последние 2–4 недели <strong>на той же аудитории</strong>, которая попадёт в тест. Для среднего понадобится ещё стандартное отклонение — его считают по пользователям, а не по заказам.</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">SELECT</span>
+    <span class="hljs-built_in">AVG</span>(revenue) <span class="hljs-keyword">AS</span> mean_revenue,
+    <span class="hljs-built_in">STDDEV_SAMP</span>(revenue) <span class="hljs-keyword">AS</span> sd_revenue,
+    <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> users
+<span class="hljs-keyword">FROM</span> (
+    <span class="hljs-keyword">SELECT</span> user_id, <span class="hljs-built_in">SUM</span>(amount) <span class="hljs-keyword">AS</span> revenue
+    <span class="hljs-keyword">FROM</span> orders
+    <span class="hljs-keyword">WHERE</span> order_date <span class="hljs-operator">&gt;=</span> <span class="hljs-keyword">CURRENT_DATE</span> <span class="hljs-operator">-</span> <span class="hljs-keyword">INTERVAL</span> <span class="hljs-string">'28 days'</span>
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> user_id
+) per_user;</code></pre>
+<aside class="callout callout--warning"><p class="callout__title">Пользователи без покупок</p>
+<p>Если метрика «выручка на пользователя», в выборку должны попасть и те, кто ничего не купил, с нулевой выручкой. Запрос выше берёт только покупателей — для реального расчёта соедините его со списком всех пользователей.</p>
+</aside>
+<h2 id="шаг-2-определите-mde"><a class="anchor" href="#шаг-2-определите-mde">Шаг 2. Определите MDE</a></h2>
+<p><strong>MDE</strong> (minimum detectable effect) — самый маленький эффект, который вам важно не пропустить. Это бизнесовое решение: «ради роста меньше 2% эту фичу не стоит поддерживать».</p>
+<p>Помните о квадрате: вдвое меньший MDE требует <strong>вчетверо</strong> больше пользователей. Реальные эффекты зрелых продуктов редко превышают 1–3%.</p>
+<h2 id="шаг-3-выберите-α-и-мощность"><a class="anchor" href="#шаг-3-выберите-α-и-мощность">Шаг 3. Выберите α и мощность</a></h2>
+<p>Стандарт — <span class="math">\alpha = 0{,}05</span> и мощность 80%. Если тестов много и цена ложного внедрения высокая, ужесточайте <span class="math">\alpha</span>. Если важно не упустить эффект — поднимайте мощность до 90%.</p>
+<h2 id="шаг-4-переведите-пользователей-в-дни"><a class="anchor" href="#шаг-4-переведите-пользователей-в-дни">Шаг 4. Переведите пользователей в дни</a></h2>
+<div class="math math--block">\text{дней} = \frac{2n}{\text{пользователей в день в тесте}}</div>
+<p>Затем округлите <strong>вверх до целого числа недель</strong>: поведение в будни и выходные разное, и тест, начатый в понедельник и закрытый в пятницу, получает смещённую выборку.</p>
+<p>Учитывайте, что новые пользователи приходят не только в первый день: за 14 дней уникальных пользователей меньше, чем 14 × дневной трафик, потому что люди возвращаются.</p>
+<h2 id="формулы"><a class="anchor" href="#формулы">Формулы</a></h2>
+<p>Для конверсий <span class="math">p_1 \to p_2 = p_1(1 + \text{MDE})</span>:</p>
+<div class="math math--block">n = \frac{\left(z_{1-\alpha/2}\sqrt{2\bar p(1-\bar p)} + z_{1-\beta}\sqrt{p_1(1-p_1) + p_2(1-p_2)}\right)^2}{(p_2 - p_1)^2}, \qquad \bar p = \frac{p_1 + p_2}{2}</div>
+<p>Для средних с отклонением <span class="math">\sigma</span> и абсолютным эффектом <span class="math">\Delta</span>:</p>
+<div class="math math--block">n = \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,\sigma^2}{\Delta^2}</div>
+<h2 id="что-делать-если-выходит-слишком-долго"><a class="anchor" href="#что-делать-если-выходит-слишком-долго">Что делать, если выходит слишком долго</a></h2>
+<ul>
+<li><strong>Снизить дисперсию</strong>: <a class="ref" href="/experiments/variance-reduction/cuped/">CUPED</a> часто сокращает нужную выборку на 20–50%.</li>
+<li><strong>Взять более чувствительную метрику</strong>: конверсия в добавление в корзину вместо конверсии в оплату — но проверьте, что она связана с целевой.</li>
+<li><strong>Ограничить выбросы</strong>: винзоризация выручки на 99-м перцентиле.</li>
+<li><strong>Тестировать смелее</strong>: маленькие правки дают маленькие эффекты, которые дорого измерять.</li>
+</ul>
+<h2 id="итог"><a class="anchor" href="#итог">Итог</a></h2>
+<p>Посчитали <span class="math">n</span> → перевели в дни → округлили до недель → записали в план эксперимента вместе с метрикой, MDE и <span class="math">\alpha</span>. После этого не смотрим на p-value до конца срока. Полный список проверок — в <a class="ref" href="/cheatsheets/ab-launch-checklist/">чек-листе запуска</a>.</p>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><span class="ref ref--planned" title="Страница в планах">MDE — минимальный детектируемый эффект</span><span class="badge badge--planned">в планах</span></li><li><span class="ref ref--planned" title="Страница в планах">Как спланировать A/B-тест</span><span class="badge badge--planned">в планах</span></li><li><a class="ref" href="/stats/tests/z-test-proportions/">z-тест для долей</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/random-variables/variance/">Дисперсия</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/distributions/normal/">Нормальное распределение</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li><li><a class="ref" href="/stats/estimation/standard-error/">Стандартная ошибка</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Веб-аналитика</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#planning</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-11-27">27 ноября 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/experiments/design/sample-size.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%A0%D0%B0%D1%81%D1%87%D1%91%D1%82%20%D1%80%D0%B0%D0%B7%D0%BC%D0%B5%D1%80%D0%B0%20%D0%B2%D1%8B%D0%B1%D0%BE%D1%80%D0%BA%D0%B8%C2%BB&amp;page=https%3A//anltx.xyz/experiments/design/sample-size/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="experiments/design/sample-size"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

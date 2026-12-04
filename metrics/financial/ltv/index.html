@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>LTV — ANLTX</title>
+    <meta name="description" content="Сколько денег приносит клиент за всё время, пока остаётся клиентом, и как это посчитать по когортам">
+<link rel="canonical" href="https://anltx.xyz/metrics/financial/ltv/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="LTV — ANLTX">
+<meta property="og:description" content="Сколько денег приносит клиент за всё время, пока остаётся клиентом, и как это посчитать по когортам">
+<meta property="og:url" content="https://anltx.xyz/metrics/financial/ltv/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--metric">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/metrics/">Метрики</a><span class="breadcrumbs__sep">/</span><a href="/metrics/financial/">Финансовые метрики</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--metric">Карточка метрики</span><span class="badge badge--level">Средний</span><span class="badge badge--level">Уровень L1</span></div>
+        <h1 class="article__title">LTV</h1>
+        <p class="article__lead">Сколько денег приносит клиент за всё время, пока остаётся клиентом, и как это посчитать по когортам</p>
+        <p class="article__aliases">Также: lifetime value, CLV, CLTV, customer lifetime value, пожизненная ценность клиента, ценность клиента</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/metrics/product/retention/">Retention</a><span class="badge badge--metric">Карточка метрики</span></li><li><a class="ref" href="/metrics/product/churn/">Churn — отток</a><span class="badge badge--metric">Карточка метрики</span></li><li><span class="ref ref--planned" title="Страница в планах">ARPU и ARPPU</span><span class="badge badge--planned">в планах</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#определение">Определение</a></li><li><a href="#формула">Формула</a></li><li><a href="#sql">SQL</a></li><li><a href="#место-в-дереве">Место в дереве</a></li><li><a href="#контр-метрики">Контр-метрики</a></li><li><a href="#типичные-ошибки-расчета">Типичные ошибки расчёта</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="определение"><a class="anchor" href="#определение">Определение</a></h2>
+<p><strong>LTV</strong> (lifetime value) — валовая прибыль, которую клиент приносит за всё время жизни в продукте. Главное применение — понять, сколько можно потратить на привлечение: если <span class="ref ref--planned" title="Страница в планах">CAC</span> больше LTV, каждый новый клиент делает бизнес беднее.</p>
+<p>Считают LTV двумя способами:</p>
+<ul>
+<li><strong>Прогнозом по формуле</strong> — из среднего дохода и оттока. Быстро, но предполагает, что отток постоянен.</li>
+<li><strong>По когортам</strong> — накопленный доход на клиента когорты за 1, 3, 6, 12 месяцев. Честно, но для свежих когорт известна только начальная часть кривой.</li>
+</ul>
+<p>В расчёт берут <strong>маржу</strong>, а не выручку: себестоимость, комиссии платёжных систем и возвраты уже вычтены.</p>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p>Простая формула для подписки, где клиент каждый месяц приносит маржу <span class="math">m</span> и уходит с вероятностью <span class="math">c</span> (<a class="ref" href="/metrics/product/churn/">churn</a>):</p>
+<div class="math math--block">\text{LTV} = \sum_{t=0}^{\infty} m\,(1 - c)^t = \frac{m}{c}</div>
+<p><span class="math">m</span> обычно считают как <span class="ref ref--planned" title="Страница в планах">ARPU</span> × маржинальность. Пример: ARPU 500 ₽ в месяц, маржинальность 60%, месячный отток 5%:</p>
+<div class="math math--block">\text{LTV} = \frac{500 \cdot 0{,}6}{0{,}05} = 6000 \text{ ₽}</div>
+<p>Деньги через два года стоят меньше сегодняшних. С дисконтом <span class="math">d</span> в месяц:</p>
+<div class="math math--block">\text{LTV} = \sum_{t=0}^{\infty} m\,\frac{(1 - c)^t}{(1 + d)^t} = m\,\frac{1 + d}{c + d}</div>
+<p>При <span class="math">d = 1\%</span> в месяц тот же клиент стоит <span class="math">300 \cdot 1{,}01 / 0{,}06 = 5050</span> ₽ — на 16% меньше.</p>
+<p>Отношение <strong>LTV / CAC</strong> показывает окупаемость привлечения. Распространённый ориентир для подписочного бизнеса — не меньше 3, но ориентир зависит от рынка и того, как быстро окупается CAC.</p>
+<h2 id="sql"><a class="anchor" href="#sql">SQL</a></h2>
+<p>Накопленная маржа на клиента по месячным когортам — кривая LTV:</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> first_paid <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> user_id, <span class="hljs-built_in">DATE_TRUNC</span>(<span class="hljs-string">'month'</span>, <span class="hljs-built_in">MIN</span>(paid_at))<span class="hljs-operator">::</span>date <span class="hljs-keyword">AS</span> cohort
+    <span class="hljs-keyword">FROM</span> payments
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> user_id
+),
+cohort_size <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> cohort, <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> clients
+    <span class="hljs-keyword">FROM</span> first_paid
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> cohort
+),
+monthly <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span>
+        f.cohort,
+        (<span class="hljs-built_in">EXTRACT</span>(YEAR <span class="hljs-keyword">FROM</span> <span class="hljs-built_in">AGE</span>(<span class="hljs-built_in">DATE_TRUNC</span>(<span class="hljs-string">'month'</span>, p.paid_at), f.cohort)) <span class="hljs-operator">*</span> <span class="hljs-number">12</span>
+            <span class="hljs-operator">+</span> <span class="hljs-built_in">EXTRACT</span>(MONTH <span class="hljs-keyword">FROM</span> <span class="hljs-built_in">AGE</span>(<span class="hljs-built_in">DATE_TRUNC</span>(<span class="hljs-string">'month'</span>, p.paid_at), f.cohort)))<span class="hljs-operator">::</span>int <span class="hljs-keyword">AS</span> month_number,
+        <span class="hljs-built_in">SUM</span>(p.amount <span class="hljs-operator">-</span> p.cost) <span class="hljs-keyword">AS</span> margin
+    <span class="hljs-keyword">FROM</span> payments p
+    <span class="hljs-keyword">JOIN</span> first_paid f <span class="hljs-keyword">USING</span> (user_id)
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> <span class="hljs-number">1</span>, <span class="hljs-number">2</span>
+)
+<span class="hljs-keyword">SELECT</span>
+    m.cohort,
+    m.month_number,
+    s.clients,
+    <span class="hljs-built_in">ROUND</span>(<span class="hljs-built_in">SUM</span>(m.margin) <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">PARTITION</span> <span class="hljs-keyword">BY</span> m.cohort <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> m.month_number) <span class="hljs-operator">/</span> s.clients, <span class="hljs-number">2</span>) <span class="hljs-keyword">AS</span> ltv_to_date
+<span class="hljs-keyword">FROM</span> monthly m
+<span class="hljs-keyword">JOIN</span> cohort_size s <span class="hljs-keyword">USING</span> (cohort)
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> m.cohort, m.month_number;</code></pre>
+<p>Если в каком-то месяце когорта ничего не заплатила, строки для него не будет — для графика дополните месяцы через <code>generate_series</code>. Подробнее о когортных таблицах — в <a class="ref" href="/methods/cohorts/cohort-retention-sql/">Когортная таблица retention в SQL</a>.</p>
+<h2 id="место-в-дереве"><a class="anchor" href="#место-в-дереве">Место в дереве</a></h2>
+<p>LTV раскладывается на доход на клиента и время его жизни, поэтому в <a class="ref" href="/metrics/frameworks/metric-tree/">дереве метрик</a> под ним стоят <span class="ref ref--planned" title="Страница в планах">ARPU</span>, <a class="ref" href="/metrics/product/retention/">retention</a> и маржинальность. Над ним — <span class="ref ref--planned" title="Страница в планах">юнит-экономика</span>: LTV − CAC и есть прибыль с одного привлечённого клиента.</p>
+<h2 id="контр-метрики"><a class="anchor" href="#контр-метрики">Контр-метрики</a></h2>
+<ul>
+<li><strong>CAC и срок окупаемости.</strong> Рост LTV, купленный дорогим привлечением, ничего не меняет в юнит-экономике.</li>
+<li><strong>Выручка, а не только маржа.</strong> Повышение цены поднимает LTV в формуле, но может уронить конверсию в оплату.</li>
+<li><strong>Ранний retention.</strong> Прогноз LTV новых когорт опирается на первые месяцы; если они просели, формула на старом оттоке завышает LTV.</li>
+</ul>
+<h2 id="типичные-ошибки-расчета"><a class="anchor" href="#типичные-ошибки-расчета">Типичные ошибки расчёта</a></h2>
+<ul>
+<li><strong>Выручка вместо маржи.</strong> Маркетплейс с GMV-LTV в 10 000 ₽ и комиссией 15% зарабатывает на клиенте 1500 ₽, и именно с этим числом надо сравнивать CAC.</li>
+<li><strong>Средний отток по всей базе.</strong> Старые клиенты уходят реже новых. Формула <span class="math">m / c</span> с оттоком всей базы завышает LTV только что пришедших.</li>
+<li><strong>Обрезанные когорты.</strong> Свежая когорта ещё не прожила год, её «LTV за 12 месяцев» неизвестен, а не мал. Сравнивайте когорты на одинаковом горизонте.</li>
+<li><strong>LTV по всем клиентам вместо каналов.</strong> Средний LTV скрывает, что клиенты из одного канала окупаются, а из другого нет. Считайте LTV и CAC по каналу привлечения.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/methods/cohorts/cohort-analysis/">Когортный анализ</a><span class="badge badge--guide">Гайд</span></li><li><span class="ref ref--planned" title="Страница в планах">NRR</span><span class="badge badge--planned">в планах</span></li><li><a class="ref" href="/methods/segmentation/rfm/">RFM-сегментация на SQL</a><span class="badge badge--recipe">Рецепт</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><span class="chip">Финансовая</span><span class="chip">Маркетинговая</span><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">B2B SaaS</span><span class="chip">Стриминг и подписки</span><span class="chip">Интернет-магазины</span><span class="chip">Банкинг и финтех</span><span class="chip">EdTech</span><span class="chip">Маркетплейсы</span><span class="chip">PostgreSQL</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-02">2 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/metrics/financial/ltv.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%ABLTV%C2%BB&amp;page=https%3A//anltx.xyz/metrics/financial/ltv/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="metrics/financial/ltv"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Лог-нормальное распределение — ANLTX</title>
+    <meta name="description" content="Модель для чеков, доходов и длительностей — положительных величин с длинным правым хвостом, которые становятся нормальными после логарифма">
+<link rel="canonical" href="https://anltx.xyz/math/distributions/lognormal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Лог-нормальное распределение — ANLTX">
+<meta property="og:description" content="Модель для чеков, доходов и длительностей — положительных величин с длинным правым хвостом, которые становятся нормальными после логарифма">
+<meta property="og:url" content="https://anltx.xyz/math/distributions/lognormal/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/math/">Основы математики</a><span class="breadcrumbs__sep">/</span><a href="/math/distributions/">Распределения</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Средний</span></div>
+        <h1 class="article__title">Лог-нормальное распределение</h1>
+        <p class="article__lead">Модель для чеков, доходов и длительностей — положительных величин с длинным правым хвостом, которые становятся нормальными после логарифма</p>
+        <p class="article__aliases">Также: лог-нормальное распределение, логнормальное, lognormal, log-normal, среднее геометрическое, geometric mean, логарифмирование метрики</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/math/distributions/normal/">Нормальное распределение</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/descriptive/skewness/">Асимметрия и тяжёлые хвосты</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p>Величина <span class="math">X</span> <strong>лог-нормальна</strong>, если её логарифм <span class="math">\ln X</span> распределён <a class="ref" href="/math/distributions/normal/">нормально</a>. Сама <span class="math">X</span> всегда положительна и скошена вправо: основная масса значений скромные, а хвост тянется далеко.</p>
+<p>Так выглядят чеки, доходы, цены квартир, длительность сессий, время загрузки страниц. Причина — <strong>мультипликативность</strong>. Чек — это цена, умноженная на количество, умноженное на скидку; доход растёт процентами, а не прибавками. Произведение многих независимых множителей после логарифма превращается в сумму, а сумма по <a class="ref" href="/math/limit-theorems/clt/">ЦПТ</a> стремится к нормальной. Поэтому произведения стремятся к лог-нормальному.</p>
+<p>Главное следствие для аналитика: <strong>логарифм превращает скошенную метрику в почти симметричную</strong>. На логарифмах работают привычные инструменты — среднее, стандартное отклонение, t-тест, «три сигмы».</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<p>Лог-нормальная модель уместна, если:</p>
+<ul>
+<li><strong>Все значения строго положительны.</strong> Нули (пользователи без покупок) в неё не входят. Выручку на пользователя описывают смесью: доля платящих плюс лог-нормальный чек.</li>
+<li><strong>Эффекты мультипликативны.</strong> Изменение «на 10%» естественнее, чем «на 200 ₽».</li>
+<li><strong>Гистограмма логарифмов похожа на колокол.</strong> Это стоит проверить: у некоторых метрик хвост ещё тяжелее, чем лог-нормальный (например, степенной у выручки маркетплейса с оптовиками).</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p>Пусть <span class="math">\ln X \sim \mathcal{N}(\mu, \sigma^2)</span>. Параметры <span class="math">\mu</span> и <span class="math">\sigma</span> — это среднее и стандартное отклонение <strong>логарифмов</strong>, а не самих значений. Через них:</p>
+<div class="table"><table>
+<thead><tr><th>Характеристика</th><th>Формула</th></tr></thead>
+<tbody>
+<tr><td>Медиана</td><td><span class="math">e^{\mu}</span></td></tr>
+<tr><td>Мода (самое частое значение)</td><td><span class="math">e^{\mu - \sigma^2}</span></td></tr>
+<tr><td>Среднее</td><td><span class="math">e^{\mu + \sigma^2/2}</span></td></tr>
+<tr><td>Дисперсия</td><td><span class="math">(e^{\sigma^2} - 1)\, e^{2\mu + \sigma^2}</span></td></tr>
+<tr><td>Коэффициент вариации <span class="math">\mathrm{sd}/\text{среднее}</span></td><td><span class="math">\sqrt{e^{\sigma^2} - 1}</span></td></tr>
+<tr><td>Асимметрия</td><td><span class="math">(e^{\sigma^2} + 2)\sqrt{e^{\sigma^2} - 1}</span></td></tr>
+<tr><td>Перцентиль <span class="math">q</span></td><td><span class="math">e^{\mu + z_q \sigma}</span></td></tr>
+</tbody>
+</table></div>
+<p>Всегда <span class="math">\text{мода} &lt; \text{медиана} &lt; \text{среднее}</span>, и разрыв растёт с <span class="math">\sigma</span>. Перцентили переносятся через экспоненту напрямую, потому что экспонента монотонна: медиана логарифмов — это логарифм медианы.</p>
+<p><strong>Обратная задача.</strong> Если известны среднее <span class="math">m</span> и стандартное отклонение <span class="math">s</span> самих значений:</p>
+<div class="math math--block">\sigma^2 = \ln\!\left(1 + \frac{s^2}{m^2}\right), \qquad \mu = \ln m - \frac{\sigma^2}{2}</div>
+<p><strong>Среднее геометрическое</strong> <span class="math">e^{\overline{\ln x}}</span> — естественная «середина» лог-нормальных данных; оно оценивает медиану <span class="math">e^{\mu}</span>.</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Чек в интернет-магазине: среднее 2000 ₽, стандартное отклонение тоже 2000 ₽. Коэффициент вариации равен 1:</p>
+<div class="math math--block">\sigma^2 = \ln(1 + 1) = \ln 2 \approx 0{,}693, \quad \sigma \approx 0{,}833, \qquad \mu = \ln 2000 - 0{,}347 \approx 7{,}254</div>
+<p>Отсюда:</p>
+<div class="table"><table>
+<thead><tr><th>Что</th><th>Значение</th></tr></thead>
+<tbody>
+<tr><td>Самый частый чек (мода)</td><td><span class="math">e^{\mu - \sigma^2} \approx 707</span> ₽</td></tr>
+<tr><td>Медиана</td><td><span class="math">e^{\mu} = 2000 / \sqrt{2} \approx 1414</span> ₽</td></tr>
+<tr><td>Среднее</td><td>2000 ₽</td></tr>
+<tr><td>p10</td><td>487 ₽</td></tr>
+<tr><td>p90</td><td>4110 ₽</td></tr>
+<tr><td>p99</td><td>9810 ₽</td></tr>
+<tr><td>Доля чеков меньше среднего</td><td>66%</td></tr>
+</tbody>
+</table></div>
+<p>Две трети покупателей тратят меньше «среднего чека». Типичный чек — около 1400 ₽, а самые частые — около 700 ₽. Асимметрия по формуле: <span class="math">(2 + 2)\sqrt{1} = 4</span>.</p>
+<p><strong>A/B-тест на логарифмах.</strong> Новая подборка товаров увеличивает каждый чек на 10%. По 4000 покупателей в группе. Один и тот же набор данных можно проверить двумя способами:</p>
+<div class="table"><table>
+<thead><tr><th>Что сравниваем</th><th>Оценка эффекта</th><th>p-value</th></tr></thead>
+<tbody>
+<tr><td>Средние чеки, t-тест Уэлча</td><td>+5,4%</td><td>0,021</td></tr>
+<tr><td>Средние логарифмов, t-тест Уэлча</td><td>+8,3%</td><td>0,00002</td></tr>
+</tbody>
+</table></div>
+<p>На логарифмах тест заметно чувствительнее: хвост больше не раздувает дисперсию. Но отвечает он на другой вопрос. Разница средних логарифмов <span class="math">\Delta</span> — это логарифм отношения средних геометрических, и <span class="math">e^{\Delta} - 1</span> читается как «типичный чек вырос на 8,3%». Это совпадает с ростом среднего чека, только если эффект действительно мультипликативный и <span class="math">\sigma</span> в группах одинаковая. Если вариант B, например, поднял крупные чеки и опустил мелкие, средние логарифмов и средние чеки могут сдвинуться даже в разные стороны.</p>
+<h3 id="python"><a class="anchor" href="#python">Python</a></h3>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+mean, sd <span class="hljs-operator">=</span> <span class="hljs-number">2000</span>, <span class="hljs-number">2000</span>
+sigma <span class="hljs-operator">=</span> np.<span class="hljs-built_in">sqrt</span>(np.<span class="hljs-built_in">log</span>(<span class="hljs-number">1</span> <span class="hljs-operator">+</span> (sd <span class="hljs-operator">/</span> mean) <span class="hljs-operator">**</span> <span class="hljs-number">2</span>))
+mu <span class="hljs-operator">=</span> np.<span class="hljs-built_in">log</span>(mean) <span class="hljs-operator">-</span> sigma <span class="hljs-operator">**</span> <span class="hljs-number">2</span> <span class="hljs-operator">/</span> <span class="hljs-number">2</span>
+
+checks <span class="hljs-operator">=</span> stats.<span class="hljs-built_in">lognorm</span>(s<span class="hljs-operator">=</span>sigma, scale<span class="hljs-operator">=</span>np.<span class="hljs-built_in">exp</span>(mu))
+<span class="hljs-built_in">print</span>(checks.<span class="hljs-built_in">median</span>(), checks.<span class="hljs-built_in">mean</span>(), checks.<span class="hljs-built_in">std</span>())
+<span class="hljs-built_in">print</span>(checks.<span class="hljs-built_in">ppf</span>([<span class="hljs-number">0.1</span>, <span class="hljs-number">0.9</span>, <span class="hljs-number">0.99</span>]))
+<span class="hljs-built_in">print</span>(checks.<span class="hljs-built_in">cdf</span>(mean))
+
+rng <span class="hljs-operator">=</span> np.random.<span class="hljs-built_in">default_rng</span>(<span class="hljs-number">8</span>)
+a <span class="hljs-operator">=</span> checks.<span class="hljs-built_in">rvs</span>(size<span class="hljs-operator">=</span><span class="hljs-number">4000</span>, random_state<span class="hljs-operator">=</span>rng)
+b <span class="hljs-operator">=</span> checks.<span class="hljs-built_in">rvs</span>(size<span class="hljs-operator">=</span><span class="hljs-number">4000</span>, random_state<span class="hljs-operator">=</span>rng) <span class="hljs-operator">*</span> <span class="hljs-number">1.10</span>
+
+<span class="hljs-built_in">print</span>(b.<span class="hljs-built_in">mean</span>() <span class="hljs-operator">/</span> a.<span class="hljs-built_in">mean</span>() <span class="hljs-operator">-</span> <span class="hljs-number">1</span>, stats.<span class="hljs-built_in">ttest_ind</span>(b, a, equal_var<span class="hljs-operator">=</span><span class="hljs-keyword">False</span>).pvalue)
+
+log_diff <span class="hljs-operator">=</span> np.<span class="hljs-built_in">log</span>(b).<span class="hljs-built_in">mean</span>() <span class="hljs-operator">-</span> np.<span class="hljs-built_in">log</span>(a).<span class="hljs-built_in">mean</span>()
+<span class="hljs-built_in">print</span>(np.<span class="hljs-built_in">exp</span>(log_diff) <span class="hljs-operator">-</span> <span class="hljs-number">1</span>, stats.<span class="hljs-built_in">ttest_ind</span>(np.<span class="hljs-built_in">log</span>(b), np.<span class="hljs-built_in">log</span>(a), equal_var<span class="hljs-operator">=</span><span class="hljs-keyword">False</span>).pvalue)
+
+shape, _, scale <span class="hljs-operator">=</span> stats.lognorm.<span class="hljs-built_in">fit</span>(a, floc<span class="hljs-operator">=</span><span class="hljs-number">0</span>)
+<span class="hljs-built_in">print</span>(shape, np.<span class="hljs-built_in">log</span>(scale))</code></pre>
+<p>В <code>scipy</code> параметризация непривычная: <code>s</code> — это <span class="math">\sigma</span>, <code>scale</code> — это <span class="math">e^{\mu}</span>, а <code>loc</code> нужно зафиксировать нулём (<code>floc=0</code>) при подгонке.</p>
+<h3 id="sql"><a class="anchor" href="#sql">SQL</a></h3>
+<p>Параметры по реальным чекам и сравнение среднего с медианой. Логарифм определён только для положительных значений, поэтому нули и возвраты отфильтрованы.</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> orders,
+       <span class="hljs-built_in">AVG</span>(revenue) <span class="hljs-keyword">AS</span> mean_check,
+       <span class="hljs-built_in">PERCENTILE_CONT</span>(<span class="hljs-number">0.5</span>) WITHIN <span class="hljs-keyword">GROUP</span> (<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> revenue) <span class="hljs-keyword">AS</span> median_check,
+       <span class="hljs-built_in">EXP</span>(<span class="hljs-built_in">AVG</span>(<span class="hljs-built_in">LN</span>(revenue))) <span class="hljs-keyword">AS</span> geometric_mean,
+       <span class="hljs-built_in">AVG</span>(<span class="hljs-built_in">LN</span>(revenue)) <span class="hljs-keyword">AS</span> mu,
+       <span class="hljs-built_in">STDDEV_SAMP</span>(<span class="hljs-built_in">LN</span>(revenue)) <span class="hljs-keyword">AS</span> sigma,
+       <span class="hljs-built_in">EXP</span>(<span class="hljs-built_in">AVG</span>(<span class="hljs-built_in">LN</span>(revenue)) <span class="hljs-operator">+</span> <span class="hljs-built_in">VAR_SAMP</span>(<span class="hljs-built_in">LN</span>(revenue)) <span class="hljs-operator">/</span> <span class="hljs-number">2</span>) <span class="hljs-keyword">AS</span> mean_by_model
+<span class="hljs-keyword">FROM</span> orders
+<span class="hljs-keyword">WHERE</span> revenue <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>
+  <span class="hljs-keyword">AND</span> created_at <span class="hljs-operator">&gt;=</span> DATE <span class="hljs-string">'2026-11-01'</span>
+  <span class="hljs-keyword">AND</span> created_at <span class="hljs-operator">&lt;</span>  DATE <span class="hljs-string">'2026-12-01'</span>;</code></pre>
+<p>Если данные близки к лог-нормальным, среднее геометрическое близко к медиане, а <code>mean_by_model</code> — к обычному среднему. Сильное расхождение — признак того, что хвост тяжелее лог-нормального.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Применять «среднее ± 2σ» к самим значениям.</strong> При среднем 2000 и <span class="math">\sigma = 2000</span> нижняя граница отрицательна. Интервалы строят на логарифмах и возвращают экспонентой: для p2,5–p97,5 это <span class="math">e^{\mu \pm 1{,}96\sigma}</span>.</li>
+<li><strong>Возвращать среднее логарифмов экспонентой и называть это средним.</strong> <span class="math">e^{\overline{\ln x}}</span> — это среднее геометрическое ≈ медиана, а не среднее. Для нашего чека разница — 1414 ₽ против 2000 ₽.</li>
+<li><strong>Логарифмировать нули.</strong> <span class="math">\ln 0</span> не существует. Замена на <span class="math">\ln(1 + x)</span> работает технически, но смешивает два вопроса — «платит ли» и «сколько». Лучше разделить метрику на конверсию и чек.</li>
+<li><strong>Объявлять рост выручки по тесту на логарифмах.</strong> Тест на <span class="math">\ln x</span> показал рост типичного чека. Для выручки нужен тест на исходных значениях, часто с <a class="ref" href="/stats/descriptive/outliers/">винзоризацией</a>.</li>
+<li><strong>Считать, что всё скошенное — лог-нормальное.</strong> Проверьте гистограмму логарифмов. Если и она скошена вправо, хвост тяжелее, и оценки по формулам модели будут занижены.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<div class="table"><table>
+<thead><tr><th>Ситуация</th><th>Что взять</th></tr></thead>
+<tbody>
+<tr><td>Значения симметричны вокруг среднего</td><td><a class="ref" href="/math/distributions/normal/">Нормальное распределение</a></td></tr>
+<tr><td>Время до одного события с постоянной интенсивностью</td><td><span class="ref ref--planned" title="Страница в планах">Экспоненциальное распределение</span></td></tr>
+<tr><td>Целые счётчики событий</td><td><span class="ref ref--planned" title="Страница в планах">Распределение Пуассона</span></td></tr>
+<tr><td>Есть нули (выручка на пользователя)</td><td>Разделить на конверсию и чек; для вывода о среднем — <a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a></td></tr>
+<tr><td>Нужен тест о среднем без допущений о форме</td><td><span class="ref ref--planned" title="Страница в планах">t-тест Уэлча</span> на исходных значениях или <a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Limpert E., Stahel W. A., Abbt M. <a href="https://doi.org/10.1641/0006-3568%282001%29051%5B0341%3ALNDATS%5D2.0.CO%3B2" target="_blank" rel="noopener noreferrer">Log-normal Distributions across the Sciences: Keys and Clues</a>. BioScience, 2001.</li>
+<li>Casella G., Berger R. L. Statistical Inference. 2nd ed. Duxbury, 2002.</li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.lognorm.html" target="_blank" rel="noopener noreferrer">scipy.stats.lognorm</a> — документация SciPy.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/stats/descriptive/mean-median/">Среднее и медиана</a><span class="badge badge--lesson">Урок</span></li><li><a class="ref" href="/stats/descriptive/percentiles/">Квантили и перцентили</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/data/sql/dataset/">Учебный датасет</a><span class="badge badge--cheatsheet">Шпаргалка</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Финансовая</span><span class="chip">Операционная и логистика</span><span class="chip">Python</span><span class="chip">SciPy</span><span class="chip">PostgreSQL</span><span class="chip chip--tag">#probability</span><span class="chip chip--tag">#distributions</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-04">4 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/math/distributions/lognormal.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%9B%D0%BE%D0%B3-%D0%BD%D0%BE%D1%80%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D1%80%D0%B0%D1%81%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%C2%BB&amp;page=https%3A//anltx.xyz/math/distributions/lognormal/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="math/distributions/lognormal"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

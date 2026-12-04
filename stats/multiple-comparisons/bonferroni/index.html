@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Поправка Бонферрони — ANLTX</title>
+    <meta name="description" content="Самый простой способ не утонуть в ложных открытиях, когда проверяете сразу много гипотез">
+<link rel="canonical" href="https://anltx.xyz/stats/multiple-comparisons/bonferroni/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Поправка Бонферрони — ANLTX">
+<meta property="og:description" content="Самый простой способ не утонуть в ложных открытиях, когда проверяете сразу много гипотез">
+<meta property="og:url" content="https://anltx.xyz/stats/multiple-comparisons/bonferroni/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/multiple-comparisons/">Множественные сравнения</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Поправка Бонферрони</h1>
+        <p class="article__lead">Самый простой способ не утонуть в ложных открытиях, когда проверяете сразу много гипотез</p>
+        <p class="article__aliases">Также: Bonferroni correction, множественные сравнения, multiple comparisons, FWER</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/errors/">Ошибки I и II рода</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/hypothesis-testing/p-value/">p-value</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p>Каждая проверка гипотезы с <span class="math">\alpha = 0{,}05</span> — это 5% шанс ложной тревоги. Если проверить 20 метрик, хотя бы одна «прокрасится» случайно с вероятностью около 64%.</p>
+<p><strong>Поправка Бонферрони</strong> решает это просто: при <span class="math">m</span> гипотезах каждую проверяют на уровне <span class="math">\alpha / m</span>. Тогда вероятность <strong>хотя бы одной</strong> ложной тревоги среди всех проверок (FWER, family-wise error rate) не превышает <span class="math">\alpha</span>.</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li>Поправка работает при <strong>любой</strong> зависимости между гипотезами — в этом её сила.</li>
+<li>Число гипотез <span class="math">m</span> определено заранее. Метрики, сегменты и попарные сравнения групп, на которые вы смотрите, — всё это гипотезы.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<div class="math math--block">\text{отвергаем } H_i, \text{ если } p_i &lt; \frac{\alpha}{m} \quad\Longleftrightarrow\quad \min(m\,p_i,\, 1) &lt; \alpha</div>
+<p>Без поправки вероятность хотя бы одной ложной тревоги для <span class="math">m</span> независимых проверок:</p>
+<div class="math math--block">\text{FWER} = 1 - (1 - \alpha)^m</div>
+<div class="table"><table>
+<thead><tr><th>Число гипотез</th><th>FWER без поправки</th><th>Порог с поправкой</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>5%</td><td>0,05</td></tr>
+<tr><td>3</td><td>14%</td><td>0,0167</td></tr>
+<tr><td>5</td><td>23%</td><td>0,01</td></tr>
+<tr><td>10</td><td>40%</td><td>0,005</td></tr>
+<tr><td>20</td><td>64%</td><td>0,0025</td></tr>
+</tbody>
+</table></div>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>В тесте четыре варианта нового онбординга против контроля, сравниваем каждый с контролем: <span class="math">m = 4</span>, порог <span class="math">0{,}05 / 4 = 0{,}0125</span>.</p>
+<div class="table"><table>
+<thead><tr><th>Вариант</th><th>p-value</th><th>Без поправки</th><th>С поправкой</th></tr></thead>
+<tbody>
+<tr><td>B</td><td>0,031</td><td>значимо</td><td>нет</td></tr>
+<tr><td>C</td><td>0,004</td><td>значимо</td><td>значимо</td></tr>
+<tr><td>D</td><td>0,260</td><td>нет</td><td>нет</td></tr>
+<tr><td>E</td><td>0,011</td><td>значимо</td><td>значимо</td></tr>
+</tbody>
+</table></div>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">from</span> statsmodels.stats.multitest <span class="hljs-keyword">import</span> multipletests
+
+reject, p_adjusted, _, _ <span class="hljs-operator">=</span> <span class="hljs-built_in">multipletests</span>([<span class="hljs-number">0.031</span>, <span class="hljs-number">0.004</span>, <span class="hljs-number">0.260</span>, <span class="hljs-number">0.011</span>], alpha<span class="hljs-operator">=</span><span class="hljs-number">0.05</span>, method<span class="hljs-operator">=</span><span class="hljs-string">"bonferroni"</span>)</code></pre>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Применять поправку к guardrail-метрикам наравне с целевой.</strong> Для guardrails важнее не пропустить ухудшение, и строгая поправка снижает их чувствительность. Разделите метрики на целевую и контрольные заранее.</li>
+<li><strong>Не считать скрытые гипотезы.</strong> «Посмотрели 15 сегментов и нашли значимый эффект у пользователей Android из Казани» — это 15 гипотез, даже если в отчёт попала одна.</li>
+<li><strong>Использовать Бонферрони при сотнях гипотез.</strong> Поправка слишком консервативна: мощность падает почти до нуля.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<ul>
+<li>Нужен тот же контроль FWER, но с большей мощностью — <span class="ref ref--planned" title="Страница в планах">метод Холма</span>: он всегда не хуже Бонферрони.</li>
+<li>Гипотез десятки или сотни, и допустима небольшая доля ложных открытий — <span class="ref ref--planned" title="Страница в планах">FDR, метод Бенджамини–Хохберга</span>.</li>
+<li>Сравниваете много групп между собой — сначала общий тест (<a class="ref" href="/stats/anova/one-way/">ANOVA</a>, <a class="ref" href="/stats/tests/chi-square/">хи-квадрат</a>), потом <span class="ref ref--planned" title="Страница в планах">post-hoc сравнения</span>.</li>
+</ul>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Dunn O. <a href="https://doi.org/10.1080/01621459.1961.10482090" target="_blank" rel="noopener noreferrer">Multiple Comparisons Among Means</a>. JASA, 1961.</li>
+<li><a href="https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.multipletests.html" target="_blank" rel="noopener noreferrer">Документация statsmodels: multipletests</a></li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/cheatsheets/which-stat-test/">Какой статтест выбрать</a><span class="badge badge--cheatsheet">Шпаргалка</span></li><li><a class="ref" href="/stats/hypothesis-testing/null-hypothesis/">Нулевая и альтернативная гипотезы</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/cheatsheets/ab-launch-checklist/">Чек-лист запуска A/B-теста</a><span class="badge badge--cheatsheet">Шпаргалка</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Python</span><span class="chip">statsmodels</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#multiple-testing</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-11-27">27 ноября 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/stats/multiple-comparisons/bonferroni.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%9F%D0%BE%D0%BF%D1%80%D0%B0%D0%B2%D0%BA%D0%B0%20%D0%91%D0%BE%D0%BD%D1%84%D0%B5%D1%80%D1%80%D0%BE%D0%BD%D0%B8%C2%BB&amp;page=https%3A//anltx.xyz/stats/multiple-comparisons/bonferroni/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="stats/multiple-comparisons/bonferroni"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

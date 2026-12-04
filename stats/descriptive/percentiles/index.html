@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Квантили и перцентили — ANLTX</title>
+    <meta name="description" content="Что значит p50, p90 и p99, почему для скошенных метрик они честнее среднего и почему перцентили нельзя усреднять">
+<link rel="canonical" href="https://anltx.xyz/stats/descriptive/percentiles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Квантили и перцентили — ANLTX">
+<meta property="og:description" content="Что значит p50, p90 и p99, почему для скошенных метрик они честнее среднего и почему перцентили нельзя усреднять">
+<meta property="og:url" content="https://anltx.xyz/stats/descriptive/percentiles/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/descriptive/">Описательная статистика</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Квантили и перцентили</h1>
+        <p class="article__lead">Что значит p50, p90 и p99, почему для скошенных метрик они честнее среднего и почему перцентили нельзя усреднять</p>
+        <p class="article__aliases">Также: перцентиль, квантиль, квартиль, percentile, quantile, p50, p90, p95, p99, межквартильный размах, IQR, PERCENTILE_CONT, PERCENTILE_DISC</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/descriptive/mean-median/">Среднее и медиана</a><span class="badge badge--lesson">Урок</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>Перцентиль</strong> <span class="math">p</span> — значение, ниже которого лежит <span class="math">p\%</span> наблюдений. Если время загрузки страницы p90 = 620 мс, значит у 90% пользователей страница грузится быстрее 620 мс, а у 10% — медленнее.</p>
+<p>Несколько перцентилей встречаются так часто, что у них есть свои имена:</p>
+<ul>
+<li><strong>p50 — медиана</strong>: «типичный» пользователь, половина ниже, половина выше. См. <a class="ref" href="/stats/descriptive/mean-median/">Среднее и медиана</a>.</li>
+<li><strong>p25 и p75 — квартили</strong> <span class="math">Q_1</span> и <span class="math">Q_3</span>. Между ними лежит средняя половина данных, а расстояние <span class="math">Q_3 - Q_1</span> называют <strong>межквартильным размахом (IQR)</strong>.</li>
+<li><strong>p90, p95, p99 — хвост</strong>: как живут самые медленные, самые дорогие, самые активные.</li>
+</ul>
+<p><strong>Квантиль</strong> — то же самое в долях, а не процентах: квантиль 0,9 = p90.</p>
+<p>Перцентили незаменимы для скошенных метрик — времени ответа, чеков, длительности сессий. Среднее на них тянется хвостом и описывает пользователя, которого не существует, а набор p50 / p90 / p99 рассказывает, как устроено распределение целиком.</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li>Перцентили <strong>не требуют</strong> никаких предположений о форме распределения. Это их главное преимущество перед описанием «среднее ± <span class="math">k\sigma</span>», которое работает только для <a class="ref" href="/math/distributions/normal/">нормальных</a> данных.</li>
+<li>Высокие перцентили <strong>нужно много данных</strong>. p99 по 50 наблюдениям — это фактически максимум, и он очень шумный. Ориентир: в хвосте за перцентилем должно оказаться хотя бы несколько десятков точек — для p99 это несколько тысяч наблюдений.</li>
+<li>Перцентили описывают <strong>распределение наблюдений</strong>, а не точность оценки. У самого p90 тоже есть погрешность; её оценивают <a class="ref" href="/stats/estimation/bootstrap/">бутстрапом</a>.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p>Отсортируем выборку: <span class="math">x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}</span>. Единой формулы перцентиля нет — есть несколько соглашений, и инструменты используют разные. Два основных:</p>
+<p><strong>Линейная интерполяция</strong> (<code>PERCENTILE_CONT</code> в SQL, <code>numpy.percentile</code> и <code>pandas.quantile</code> по умолчанию). Позиция квантиля <span class="math">q</span> в отсортированном ряду:</p>
+<div class="math math--block">h = (n - 1)\, q + 1, \qquad Q(q) = x_{(\lfloor h \rfloor)} + (h - \lfloor h \rfloor)\big(x_{(\lfloor h \rfloor + 1)} - x_{(\lfloor h \rfloor)}\big)</div>
+<p>Если позиция попала между двумя значениями, берётся точка на отрезке между ними. Результата может не быть среди данных.</p>
+<p><strong>Ближайшее значение</strong> (<code>PERCENTILE_DISC</code> в SQL, <code>method="inverted_cdf"</code> в numpy) — наименьшее наблюдение, у которого доля значений «не больше него» достигает <span class="math">q</span>. Результат всегда — одно из реальных значений.</p>
+<p>На больших выборках разница между способами исчезает, на маленьких — бывает огромной.</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Время загрузки страницы у 10 пользователей, мс:</p>
+<p>120, 135, 140, 150, 160, 175, 190, 220, 480, 1900</p>
+<p>Среднее — 367 мс, больше чем у 80% пользователей. Перцентили:</p>
+<div class="table"><table>
+<thead><tr><th>Перцентиль</th><th>Интерполяция (<code>CONT</code>)</th><th>Ближайшее значение (<code>DISC</code>)</th></tr></thead>
+<tbody>
+<tr><td>p25</td><td>142,5</td><td>140</td></tr>
+<tr><td>p50</td><td>167,5</td><td>160</td></tr>
+<tr><td>p75</td><td>212,5</td><td>220</td></tr>
+<tr><td>p90</td><td>622</td><td>480</td></tr>
+</tbody>
+</table></div>
+<p>Для p90 позиция <span class="math">h = 9 \cdot 0{,}9 + 1 = 9{,}1</span>: между девятым значением (480) и десятым (1900). Интерполяция даёт <span class="math">480 + 0{,}1 \cdot 1420 = 622</span> мс, а <code>DISC</code> берёт 480. Два «правильных» p90 различаются на 30% — на десяти точках высокий перцентиль просто плохо определён.</p>
+<p><strong>Перцентили нельзя усреднять.</strong> Сервис работает в двух регионах. В первом за час 9000 запросов, p95 = 455 мс. Во втором — 1000 запросов, но медленных, p95 = 1306 мс. Среднее двух p95 — 880 мс. А настоящий p95 по всем 10 000 запросам — 672 мс.</p>
+<p>Усреднение не учитывает ни объём трафика, ни форму распределений. То же с днями: p95 за месяц — это не среднее тридцати дневных p95. Перцентиль за период считают по сырым данным за весь период.</p>
+<h3 id="python"><a class="anchor" href="#python">Python</a></h3>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+load_ms <span class="hljs-operator">=</span> np.<span class="hljs-built_in">array</span>([<span class="hljs-number">120</span>, <span class="hljs-number">135</span>, <span class="hljs-number">140</span>, <span class="hljs-number">150</span>, <span class="hljs-number">160</span>, <span class="hljs-number">175</span>, <span class="hljs-number">190</span>, <span class="hljs-number">220</span>, <span class="hljs-number">480</span>, <span class="hljs-number">1900</span>])
+<span class="hljs-built_in">print</span>(np.<span class="hljs-built_in">percentile</span>(load_ms, [<span class="hljs-number">25</span>, <span class="hljs-number">50</span>, <span class="hljs-number">75</span>, <span class="hljs-number">90</span>]))
+<span class="hljs-built_in">print</span>(np.<span class="hljs-built_in">percentile</span>(load_ms, [<span class="hljs-number">25</span>, <span class="hljs-number">50</span>, <span class="hljs-number">75</span>, <span class="hljs-number">90</span>], method<span class="hljs-operator">=</span><span class="hljs-string">"inverted_cdf"</span>))
+<span class="hljs-built_in">print</span>(pd.<span class="hljs-built_in">Series</span>(load_ms).<span class="hljs-built_in">quantile</span>([<span class="hljs-number">0.5</span>, <span class="hljs-number">0.9</span>]))
+
+rng <span class="hljs-operator">=</span> np.random.<span class="hljs-built_in">default_rng</span>(<span class="hljs-number">11</span>)
+region_a <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">lognormal</span>(np.<span class="hljs-built_in">log</span>(<span class="hljs-number">200</span>), <span class="hljs-number">0.5</span>, <span class="hljs-number">9000</span>)
+region_b <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">lognormal</span>(np.<span class="hljs-built_in">log</span>(<span class="hljs-number">200</span>), <span class="hljs-number">0.5</span>, <span class="hljs-number">1000</span>) <span class="hljs-operator">*</span> <span class="hljs-number">3</span>
+p95_a, p95_b <span class="hljs-operator">=</span> np.<span class="hljs-built_in">percentile</span>(region_a, <span class="hljs-number">95</span>), np.<span class="hljs-built_in">percentile</span>(region_b, <span class="hljs-number">95</span>)
+<span class="hljs-built_in">print</span>((p95_a <span class="hljs-operator">+</span> p95_b) <span class="hljs-operator">/</span> <span class="hljs-number">2</span>)
+<span class="hljs-built_in">print</span>(np.<span class="hljs-built_in">percentile</span>(np.<span class="hljs-built_in">concatenate</span>([region_a, region_b]), <span class="hljs-number">95</span>))</code></pre>
+<h3 id="sql"><a class="anchor" href="#sql">SQL</a></h3>
+<p>PostgreSQL: сразу несколько перцентилей по дням. Обе функции — агрегаты с <code>WITHIN GROUP</code>.</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">SELECT</span> created_at<span class="hljs-operator">::</span>date <span class="hljs-keyword">AS</span> day,
+       <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> requests,
+       <span class="hljs-built_in">PERCENTILE_CONT</span>(ARRAY[<span class="hljs-number">0.5</span>, <span class="hljs-number">0.9</span>, <span class="hljs-number">0.99</span>])
+           WITHIN <span class="hljs-keyword">GROUP</span> (<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> load_ms) <span class="hljs-keyword">AS</span> p50_p90_p99,
+       <span class="hljs-built_in">PERCENTILE_DISC</span>(<span class="hljs-number">0.9</span>) WITHIN <span class="hljs-keyword">GROUP</span> (<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> load_ms) <span class="hljs-keyword">AS</span> p90_disc
+<span class="hljs-keyword">FROM</span> page_loads
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> created_at<span class="hljs-operator">::</span>date
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> day;</code></pre>
+<p>ClickHouse: <code>quantile</code> по умолчанию <strong>приближённый</strong> — он считается по случайной подвыборке и на больших таблицах может немного меняться от запуска к запуску. Для точных значений есть <code>quantileExact</code>, для быстрых и точных в хвостах — <code>quantileTDigest</code>.</p>
+<pre class="code"><code class="language-clickhouse"><span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">toDate</span>(created_at) <span class="hljs-keyword">AS</span> day,
+       <span class="hljs-built_in">quantilesExact</span>(<span class="hljs-number">0.5</span>, <span class="hljs-number">0.9</span>, <span class="hljs-number">0.99</span>)(load_ms) <span class="hljs-keyword">AS</span> p50_p90_p99
+<span class="hljs-keyword">FROM</span> page_loads
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> day
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> day;</code></pre>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Усреднять перцентили</strong> по дням, регионам или сегментам. Считайте по объединённым сырым данным; если их нет, храните гистограммы, а не готовые перцентили.</li>
+<li><strong>Сравнивать перцентили из разных инструментов.</strong> PostgreSQL <code>PERCENTILE_CONT</code>, ClickHouse <code>quantile</code> и Excel могут давать разные значения на одних данных. На отчётах пишите, как считали.</li>
+<li><strong>Смотреть на p99 по маленькой выборке.</strong> На сотне наблюдений p99 — это одно-два значения, почти случайных. Проверяйте, сколько точек в хвосте.</li>
+<li><strong>Сравнивать перцентили в A/B-тесте t-тестом.</strong> t-тест — про средние. Для разницы медиан или p90 нужен <a class="ref" href="/stats/estimation/bootstrap/">бутстрап</a> или квантильная регрессия.</li>
+<li><strong>Забывать про нули.</strong> У выручки на пользователя при 5% платящих все перцентили до p95 равны нулю. Для таких метрик смотрят перцентили среди платящих плюс долю платящих отдельно.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<div class="table"><table>
+<thead><tr><th>Ситуация</th><th>Что взять</th></tr></thead>
+<tbody>
+<tr><td>Нужна одна «типичная» величина</td><td>Медиана, см. <a class="ref" href="/stats/descriptive/mean-median/">Среднее и медиана</a></td></tr>
+<tr><td>Нужна сумма денег, выручка</td><td>Среднее — перцентили не складываются в итог</td></tr>
+<tr><td>Нужно увидеть форму распределения целиком</td><td><span class="ref ref--planned" title="Страница в планах">Гистограмма</span></td></tr>
+<tr><td>Нужен доверительный интервал для перцентиля</td><td><a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a></td></tr>
+<tr><td>Нужно найти аномальные значения</td><td><a class="ref" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Hyndman R. J., Fan Y. <a href="https://doi.org/10.1080/00031305.1996.10473566" target="_blank" rel="noopener noreferrer">Sample Quantiles in Statistical Packages</a>. The American Statistician, 1996.</li>
+<li><a href="https://www.postgresql.org/docs/current/functions-aggregate.html" target="_blank" rel="noopener noreferrer">Aggregate Functions: Ordered-Set Aggregate Functions</a> — документация PostgreSQL.</li>
+<li><a href="https://clickhouse.com/docs/en/sql-reference/aggregate-functions/reference/quantile" target="_blank" rel="noopener noreferrer">quantile</a> — документация ClickHouse.</li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.percentile.html" target="_blank" rel="noopener noreferrer">numpy.percentile</a> — документация NumPy.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/stats/descriptive/skewness/">Асимметрия и тяжёлые хвосты</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/random-variables/variance/">Дисперсия</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/distributions/lognormal/">Лог-нормальное распределение</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Веб-аналитика</span><span class="chip">Операционная и логистика</span><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">PostgreSQL</span><span class="chip">ClickHouse</span><span class="chip chip--tag">#descriptive</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-04">4 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/stats/descriptive/percentiles.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%9A%D0%B2%D0%B0%D0%BD%D1%82%D0%B8%D0%BB%D0%B8%20%D0%B8%20%D0%BF%D0%B5%D1%80%D1%86%D0%B5%D0%BD%D1%82%D0%B8%D0%BB%D0%B8%C2%BB&amp;page=https%3A//anltx.xyz/stats/descriptive/percentiles/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="stats/descriptive/percentiles"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

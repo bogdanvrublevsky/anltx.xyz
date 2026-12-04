@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Churn — отток — ANLTX</title>
+    <meta name="description" content="Доля клиентов, которые перестали пользоваться продуктом или платить за него за период">
+<link rel="canonical" href="https://anltx.xyz/metrics/product/churn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Churn — отток — ANLTX">
+<meta property="og:description" content="Доля клиентов, которые перестали пользоваться продуктом или платить за него за период">
+<meta property="og:url" content="https://anltx.xyz/metrics/product/churn/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--metric">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/metrics/">Метрики</a><span class="breadcrumbs__sep">/</span><a href="/metrics/product/">Продуктовые метрики</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--metric">Карточка метрики</span><span class="badge badge--level">Базовый</span><span class="badge badge--level">Уровень L2</span></div>
+        <h1 class="article__title">Churn — отток</h1>
+        <p class="article__lead">Доля клиентов, которые перестали пользоваться продуктом или платить за него за период</p>
+        <p class="article__aliases">Также: отток, churn rate, коэффициент оттока, customer churn</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/metrics/product/retention/">Retention</a><span class="badge badge--metric">Карточка метрики</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#определение">Определение</a></li><li><a href="#формула">Формула</a></li><li><a href="#sql">SQL</a></li><li><a href="#место-в-дереве">Место в дереве</a></li><li><a href="#контр-метрики">Контр-метрики</a></li><li><a href="#типичные-ошибки-расчета">Типичные ошибки расчёта</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="определение"><a class="anchor" href="#определение">Определение</a></h2>
+<p><strong>Churn rate</strong> — доля клиентов, бывших активными в начале периода, которые ушли к его концу. Это обратная сторона <a class="ref" href="/metrics/product/retention/">удержания</a>: retention смотрит, кто вернулся, churn — кто перестал.</p>
+<p>Что значит «ушёл», зависит от модели бизнеса:</p>
+<div class="table"><table>
+<thead><tr><th>Модель</th><th>Клиент ушёл, если…</th></tr></thead>
+<tbody>
+<tr><td>Подписка (SaaS, стриминг)</td><td>Отменил подписку или не продлил её</td></tr>
+<tr><td>Транзакционная (магазин, доставка)</td><td>Не совершал покупок дольше порога, например 90 дней</td></tr>
+<tr><td>Бесплатный продукт</td><td>Не был активен дольше порога</td></tr>
+</tbody>
+</table></div>
+<p>В подписках отток <strong>явный</strong> — у него есть дата. В остальных моделях он <strong>неявный</strong>, и выбор порога меняет число в разы.</p>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<div class="math math--block">\text{Churn}_t = \frac{\text{клиенты, ушедшие за период } t}{\text{клиенты на начало периода } t}</div>
+<p>Новых клиентов, пришедших в течение периода, в знаменатель не включают. Месячный и годовой отток связаны не линейно:</p>
+<div class="math math--block">\text{Churn}_{\text{год}} = 1 - (1 - \text{Churn}_{\text{мес}})^{12}</div>
+<p>При месячном оттоке 5% за год уходит 46% базы, а не 60%.</p>
+<p>Для подписок с одинаковой ценой ожидаемое время жизни клиента — примерно <span class="math">1 / \text{Churn}</span>: при 5% в месяц это 20 месяцев. Это основа простой оценки <a class="ref" href="/metrics/financial/ltv/">LTV</a>.</p>
+<h2 id="sql"><a class="anchor" href="#sql">SQL</a></h2>
+<p>Месячный отток подписчиков:</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> months <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">generate_series</span>(DATE <span class="hljs-string">'2026-01-01'</span>, DATE <span class="hljs-string">'2026-10-01'</span>, <span class="hljs-keyword">INTERVAL</span> <span class="hljs-string">'1 month'</span>)<span class="hljs-operator">::</span>date <span class="hljs-keyword">AS</span> month_start
+)
+<span class="hljs-keyword">SELECT</span>
+    m.month_start,
+    <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">FILTER</span> (
+        <span class="hljs-keyword">WHERE</span> s.started_at <span class="hljs-operator">&lt;</span> m.month_start
+          <span class="hljs-keyword">AND</span> (s.cancelled_at <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NULL</span> <span class="hljs-keyword">OR</span> s.cancelled_at <span class="hljs-operator">&gt;=</span> m.month_start)
+    ) <span class="hljs-keyword">AS</span> active_at_start,
+    <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">FILTER</span> (
+        <span class="hljs-keyword">WHERE</span> s.started_at <span class="hljs-operator">&lt;</span> m.month_start
+          <span class="hljs-keyword">AND</span> s.cancelled_at <span class="hljs-operator">&gt;=</span> m.month_start
+          <span class="hljs-keyword">AND</span> s.cancelled_at <span class="hljs-operator">&lt;</span> m.month_start <span class="hljs-operator">+</span> <span class="hljs-keyword">INTERVAL</span> <span class="hljs-string">'1 month'</span>
+    ) <span class="hljs-keyword">AS</span> churned,
+    <span class="hljs-built_in">ROUND</span>(<span class="hljs-number">100.0</span> <span class="hljs-operator">*</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">FILTER</span> (
+        <span class="hljs-keyword">WHERE</span> s.started_at <span class="hljs-operator">&lt;</span> m.month_start
+          <span class="hljs-keyword">AND</span> s.cancelled_at <span class="hljs-operator">&gt;=</span> m.month_start
+          <span class="hljs-keyword">AND</span> s.cancelled_at <span class="hljs-operator">&lt;</span> m.month_start <span class="hljs-operator">+</span> <span class="hljs-keyword">INTERVAL</span> <span class="hljs-string">'1 month'</span>
+    ) <span class="hljs-operator">/</span> <span class="hljs-built_in">NULLIF</span>(<span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">FILTER</span> (
+        <span class="hljs-keyword">WHERE</span> s.started_at <span class="hljs-operator">&lt;</span> m.month_start
+          <span class="hljs-keyword">AND</span> (s.cancelled_at <span class="hljs-keyword">IS</span> <span class="hljs-keyword">NULL</span> <span class="hljs-keyword">OR</span> s.cancelled_at <span class="hljs-operator">&gt;=</span> m.month_start)
+    ), <span class="hljs-number">0</span>), <span class="hljs-number">2</span>) <span class="hljs-keyword">AS</span> churn_pct
+<span class="hljs-keyword">FROM</span> months m
+<span class="hljs-keyword">CROSS</span> <span class="hljs-keyword">JOIN</span> subscriptions s
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> m.month_start
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> m.month_start;</code></pre>
+<h2 id="место-в-дереве"><a class="anchor" href="#место-в-дереве">Место в дереве</a></h2>
+<p>Отток — ограничитель роста: при постоянном притоке новых клиентов база перестаёт расти, когда число уходящих сравнивается с числом приходящих. Поэтому в <a class="ref" href="/metrics/frameworks/metric-tree/">дереве метрик</a> подписочного бизнеса churn стоит рядом с привлечением как второй главный рычаг выручки, а в B2B его дополняют денежной метрикой <span class="ref ref--planned" title="Страница в планах">NRR</span>.</p>
+<h2 id="контр-метрики"><a class="anchor" href="#контр-метрики">Контр-метрики</a></h2>
+<ul>
+<li><strong>Выручка удержанных.</strong> Скидки за отказ от отмены снижают отток, но и выручку. Смотрите на revenue churn, а не только на количество клиентов.</li>
+<li><strong>Удовлетворённость.</strong> Усложнённая отмена подписки снижает churn, но увеличивает жалобы и возвраты.</li>
+<li><strong>Качество привлечения.</strong> Отток новых когорт растёт, если маркетинг приводит нецелевую аудиторию, — это проблема привлечения, а не продукта.</li>
+</ul>
+<h2 id="типичные-ошибки-расчета"><a class="anchor" href="#типичные-ошибки-расчета">Типичные ошибки расчёта</a></h2>
+<ul>
+<li><strong>Новые клиенты в знаменателе.</strong> Пришедшие и ушедшие внутри месяца искажают долю. Знаменатель — только активные на начало периода.</li>
+<li><strong>Средний отток по месяцам с разной базой.</strong> Усредняйте взвешенно или считайте по когортам.</li>
+<li><strong>Неявный отток без учёта сезонности.</strong> Порог «нет покупок 30 дней» для товаров, которые покупают раз в квартал, запишет в отток почти всех.</li>
+<li><strong>Путать customer churn и revenue churn.</strong> Ушли 10% мелких клиентов — это 10% клиентского оттока, но, возможно, 2% выручки.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/metrics/financial/ltv/">LTV</a><span class="badge badge--metric">Карточка метрики</span></li></ul></section>
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/methods/segmentation/rfm/">RFM-сегментация на SQL</a><span class="badge badge--recipe">Рецепт</span></li><li><a class="ref" href="/methods/cohorts/cohort-analysis/">Когортный анализ</a><span class="badge badge--guide">Гайд</span></li><li><a class="ref" href="/methods/cohorts/cohort-retention-sql/">Когортная таблица retention в SQL</a><span class="badge badge--recipe">Рецепт</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Продажи и CRM</span><span class="chip">Финансовая</span><span class="chip">B2B SaaS</span><span class="chip">Стриминг и подписки</span><span class="chip">Банкинг и финтех</span><span class="chip">Мессенджеры</span><span class="chip">EdTech</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-11-27">27 ноября 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/metrics/product/churn.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%ABChurn%20%E2%80%94%20%D0%BE%D1%82%D1%82%D0%BE%D0%BA%C2%BB&amp;page=https%3A//anltx.xyz/metrics/product/churn/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="metrics/product/churn"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

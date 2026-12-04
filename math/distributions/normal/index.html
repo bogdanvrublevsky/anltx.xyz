@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Нормальное распределение — ANLTX</title>
+    <meta name="description" content="Колокол, на котором держатся z-тест, доверительные интервалы и правило трёх сигм, — и почему ему подчиняются средние, а не сами бизнес-метрики">
+<link rel="canonical" href="https://anltx.xyz/math/distributions/normal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Нормальное распределение — ANLTX">
+<meta property="og:description" content="Колокол, на котором держатся z-тест, доверительные интервалы и правило трёх сигм, — и почему ему подчиняются средние, а не сами бизнес-метрики">
+<meta property="og:url" content="https://anltx.xyz/math/distributions/normal/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/math/">Основы математики</a><span class="breadcrumbs__sep">/</span><a href="/math/distributions/">Распределения</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Нормальное распределение</h1>
+        <p class="article__lead">Колокол, на котором держатся z-тест, доверительные интервалы и правило трёх сигм, — и почему ему подчиняются средние, а не сами бизнес-метрики</p>
+        <p class="article__aliases">Также: нормальное распределение, распределение Гаусса, гауссиана, колокол, normal distribution, Gaussian, z-оценка, z-score, правило трёх сигм, 68-95-99.7</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><span class="ref ref--planned" title="Страница в планах">Математическое ожидание</span><span class="badge badge--planned">в планах</span></li><li><a class="ref" href="/math/random-variables/variance/">Дисперсия</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>Нормальное распределение</strong> — симметричный «колокол»: большинство значений около среднего, чем дальше от него, тем реже. Его задают два числа: среднее <span class="math">\mu</span> (где центр) и стандартное отклонение <span class="math">\sigma</span> (насколько широкий колокол). Запись: <span class="math">X \sim \mathcal{N}(\mu, \sigma^2)</span>.</p>
+<p>Аналитику оно нужно не потому, что метрики нормальны — чаще всего нет. Оно нужно потому, что <strong>нормальны средние и разницы средних</strong> по большим выборкам. Это обещает <a class="ref" href="/math/limit-theorems/clt/">центральная предельная теорема</a>, и на этом стоят z-тест, <a class="ref" href="/stats/tests/t-test/">t-тест</a>, <a class="ref" href="/stats/estimation/confidence-interval/">доверительные интервалы</a> и расчёт <a class="ref" href="/experiments/design/sample-size/">размера выборки</a>.</p>
+<p>Главное, что стоит помнить наизусть:</p>
+<div class="table"><table>
+<thead><tr><th>Интервал</th><th>Доля значений внутри</th><th>Доля снаружи</th></tr></thead>
+<tbody>
+<tr><td><span class="math">\mu \pm 1\sigma</span></td><td>68,3%</td><td>31,7%</td></tr>
+<tr><td><span class="math">\mu \pm 1{,}96\sigma</span></td><td>95%</td><td>5%</td></tr>
+<tr><td><span class="math">\mu \pm 2{,}576\sigma</span></td><td>99%</td><td>1%</td></tr>
+<tr><td><span class="math">\mu \pm 3\sigma</span></td><td>99,73%</td><td>0,27%</td></tr>
+</tbody>
+</table></div>
+<p>Отсюда «1,96» в каждом 95%-интервале и <strong>правило трёх сигм</strong>: за пределы <span class="math">\pm 3\sigma</span> выходит одно значение из 370.</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<p>Нормальная модель хорошо описывает величину, если:</p>
+<ul>
+<li><strong>Она складывается из многих небольших независимых влияний.</strong> Ошибки измерения, число заказов за день в стабильном бизнесе, выборочное среднее — классические примеры.</li>
+<li><strong>Она симметрична.</strong> Отклонения вверх и вниз одинаково вероятны.</li>
+<li><strong>У неё лёгкие хвосты.</strong> Значения дальше <span class="math">4\sigma</span> практически не встречаются.</li>
+</ul>
+<p>Плохо подходит для:</p>
+<ul>
+<li><strong>Денег</strong> — выручка, чек, LTV. Скошены вправо, ограничены нулём, с длинным хвостом. Ближе к <a class="ref" href="/math/distributions/lognormal/">лог-нормальному</a>.</li>
+<li><strong>Длительностей</strong> — время на сайте, время до покупки. Тоже скошены; для времени ожидания — <span class="ref ref--planned" title="Страница в планах">экспоненциальное</span>.</li>
+<li><strong>Малых счётчиков</strong> — число заказов у пользователя, обращения в поддержку. Это <span class="ref ref--planned" title="Страница в планах">Пуассон</span>.</li>
+<li><strong>Конверсий одного пользователя</strong> — да или нет. Это бернуллиевская величина, а число конверсий в группе — <span class="ref ref--planned" title="Страница в планах">биномиальное</span>. Но доля конверсий в большой группе снова почти нормальна.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p>Плотность нормального распределения:</p>
+<div class="math math--block">f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)</div>
+<p>На практике формулу плотности не используют. Используют <strong>стандартизацию</strong> — перевод в <span class="math">z</span>-оценку:</p>
+<div class="math math--block">z = \frac{x - \mu}{\sigma}</div>
+<p>Если <span class="math">X \sim \mathcal{N}(\mu, \sigma^2)</span>, то <span class="math">Z \sim \mathcal{N}(0, 1)</span> — <strong>стандартное нормальное</strong> распределение. <span class="math">z</span> показывает, на сколько стандартных отклонений значение отстоит от среднего, и все вероятности считаются через одну функцию распределения <span class="math">\Phi(z)</span>.</p>
+<p>Полезные квантили <span class="math">\Phi^{-1}</span>:</p>
+<div class="table"><table>
+<thead><tr><th>Квантиль</th><th><span class="math">z</span></th><th>Где встречается</th></tr></thead>
+<tbody>
+<tr><td>0,95</td><td>1,645</td><td>односторонний тест при <span class="math">\alpha = 0{,}05</span>; мощность 95%</td></tr>
+<tr><td>0,975</td><td>1,960</td><td>двусторонний тест и 95%-интервал</td></tr>
+<tr><td>0,995</td><td>2,576</td><td>двусторонний тест при <span class="math">\alpha = 0{,}01</span></td></tr>
+<tr><td>0,8</td><td>0,842</td><td>мощность 80% в расчёте размера выборки</td></tr>
+</tbody>
+</table></div>
+<p>Два свойства, на которых держится статистика тестов:</p>
+<ul>
+<li><strong>Сумма независимых нормальных — нормальна.</strong> Если <span class="math">\bar{X}_A</span> и <span class="math">\bar{X}_B</span> нормальны, то и их разница нормальна, с дисперсией <span class="math">SE_A^2 + SE_B^2</span>. Поэтому разница средних в A/B-тесте делится на <span class="math">\sqrt{SE_A^2 + SE_B^2}</span>.</li>
+<li><strong>Линейное преобразование сохраняет нормальность.</strong> <span class="math">aX + b \sim \mathcal{N}(a\mu + b,\ a^2\sigma^2)</span> — переход между рублями и тысячами рублей не меняет форму.</li>
+</ul>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p><strong>Алерт на падение заказов.</strong> Сервис доставки обычно получает в будни около 5000 заказов в день, стандартное отклонение по будням за последние два месяца — 300. Сегодня 4500. Это повод будить дежурного?</p>
+<div class="math math--block">z = \frac{4500 - 5000}{300} \approx -1{,}67, \qquad P(X \le 4500) = \Phi(-1{,}67) \approx 0{,}048</div>
+<p>Такой день или хуже случается с вероятностью около 4,8% — примерно раз в 20 будних дней, то есть раз в месяц. Неприятно, но не авария. Если ставить алерт на <span class="math">|z| &gt; 3</span>, ложных срабатываний будет 0,27% дней — около одного в год. Норма колебаний — от 4412 до 5588 заказов: это <span class="math">5000 \pm 1{,}96 \cdot 300</span>, 95% обычных будних дней.</p>
+<p><strong>p-value в A/B-тесте.</strong> Тест конверсии дал <span class="math">z = 2{,}1</span>. Двусторонний p-value — вероятность получить <span class="math">|Z| \ge 2{,}1</span> при верной нулевой гипотезе:</p>
+<div class="math math--block">p = 2 \cdot \left(1 - \Phi(2{,}1)\right) \approx 0{,}036</div>
+<p>Подробнее — в <a class="ref" href="/stats/hypothesis-testing/p-value/">p-value</a> и <a class="ref" href="/stats/tests/z-test-proportions/">z-тест для долей</a>.</p>
+<h3 id="python"><a class="anchor" href="#python">Python</a></h3>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+orders <span class="hljs-operator">=</span> stats.<span class="hljs-built_in">norm</span>(loc<span class="hljs-operator">=</span><span class="hljs-number">5000</span>, scale<span class="hljs-operator">=</span><span class="hljs-number">300</span>)
+<span class="hljs-built_in">print</span>(orders.<span class="hljs-built_in">cdf</span>(<span class="hljs-number">4500</span>))
+<span class="hljs-built_in">print</span>(orders.<span class="hljs-built_in">ppf</span>([<span class="hljs-number">0.025</span>, <span class="hljs-number">0.975</span>]))
+
+<span class="hljs-built_in">print</span>(<span class="hljs-number">2</span> <span class="hljs-operator">*</span> stats.norm.<span class="hljs-built_in">sf</span>(<span class="hljs-number">2.1</span>))
+<span class="hljs-built_in">print</span>(stats.norm.<span class="hljs-built_in">ppf</span>(<span class="hljs-number">0.975</span>))
+
+rng <span class="hljs-operator">=</span> np.random.<span class="hljs-built_in">default_rng</span>(<span class="hljs-number">0</span>)
+daily_orders <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">normal</span>(<span class="hljs-number">5000</span>, <span class="hljs-number">300</span>, <span class="hljs-number">2000</span>)
+checks <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">lognormal</span>(<span class="hljs-number">7.25</span>, <span class="hljs-number">0.83</span>, <span class="hljs-number">2000</span>)
+<span class="hljs-keyword">for</span> name, x <span class="hljs-keyword">in</span> [(<span class="hljs-string">"daily_orders"</span>, daily_orders), (<span class="hljs-string">"checks"</span>, checks)]:
+    (_, _), (_, _, r) <span class="hljs-operator">=</span> stats.<span class="hljs-built_in">probplot</span>(x, dist<span class="hljs-operator">=</span><span class="hljs-string">"norm"</span>)
+    <span class="hljs-built_in">print</span>(name, <span class="hljs-built_in">round</span>(r, <span class="hljs-number">3</span>), <span class="hljs-built_in">round</span>(stats.<span class="hljs-built_in">skew</span>(x), <span class="hljs-number">2</span>))</code></pre>
+<p><code>norm.cdf</code> даёт вероятность «не больше», <code>norm.sf</code> — «больше» (точнее, чем <code>1 - cdf</code>, на дальних хвостах), <code>norm.ppf</code> — квантиль. <code>probplot</code> строит QQ-график: если точки ложатся на прямую, данные близки к нормальным. Коэффициент <code>r</code> у заказов практически равен 1, у чеков — около 0,85 при асимметрии почти 3: чеки явно не нормальны.</p>
+<h3 id="sql"><a class="anchor" href="#sql">SQL</a></h3>
+<p>Алерт по z-оценке на скользящем окне. Сравниваем день с теми же днями недели за прошлые восемь недель — иначе выходные будут постоянно «аномальными».</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> daily <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> created_at<span class="hljs-operator">::</span>date <span class="hljs-keyword">AS</span> day,
+           <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> orders
+    <span class="hljs-keyword">FROM</span> orders
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> created_at<span class="hljs-operator">::</span>date
+),
+scored <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> day,
+           orders,
+           <span class="hljs-built_in">AVG</span>(orders) <span class="hljs-keyword">OVER</span> w <span class="hljs-keyword">AS</span> mean_8w,
+           <span class="hljs-built_in">STDDEV_SAMP</span>(orders) <span class="hljs-keyword">OVER</span> w <span class="hljs-keyword">AS</span> sd_8w
+    <span class="hljs-keyword">FROM</span> daily
+    <span class="hljs-keyword">WINDOW</span> w <span class="hljs-keyword">AS</span> (
+        <span class="hljs-keyword">PARTITION</span> <span class="hljs-keyword">BY</span> <span class="hljs-built_in">EXTRACT</span>(ISODOW <span class="hljs-keyword">FROM</span> day)
+        <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> day
+        <span class="hljs-keyword">ROWS</span> <span class="hljs-keyword">BETWEEN</span> <span class="hljs-number">8</span> <span class="hljs-keyword">PRECEDING</span> <span class="hljs-keyword">AND</span> <span class="hljs-number">1</span> <span class="hljs-keyword">PRECEDING</span>
+    )
+)
+<span class="hljs-keyword">SELECT</span> day,
+       orders,
+       <span class="hljs-built_in">ROUND</span>(mean_8w, <span class="hljs-number">1</span>) <span class="hljs-keyword">AS</span> mean_8w,
+       <span class="hljs-built_in">ROUND</span>((orders <span class="hljs-operator">-</span> mean_8w) <span class="hljs-operator">/</span> <span class="hljs-built_in">NULLIF</span>(sd_8w, <span class="hljs-number">0</span>), <span class="hljs-number">2</span>) <span class="hljs-keyword">AS</span> z
+<span class="hljs-keyword">FROM</span> scored
+<span class="hljs-keyword">WHERE</span> <span class="hljs-built_in">ABS</span>((orders <span class="hljs-operator">-</span> mean_8w) <span class="hljs-operator">/</span> <span class="hljs-built_in">NULLIF</span>(sd_8w, <span class="hljs-number">0</span>)) <span class="hljs-operator">&gt;</span> <span class="hljs-number">3</span>
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> day;</code></pre>
+<p>Окно <code>ROWS BETWEEN 8 PRECEDING AND 1 PRECEDING</code> не включает текущий день, чтобы аномалия не влияла на собственный порог. Про окна — в <a class="ref" href="/data/sql/window-functions/">Оконные функции</a>.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Считать бизнес-метрики нормальными.</strong> «Средний чек 1800 ± 2 сигмы» для чеков бессмысленно: при <span class="math">\sigma = 950</span> нижняя граница отрицательная. Правило 68–95–99,7 работает только для нормальных величин; для скошенных смотрите на <a class="ref" href="/stats/descriptive/percentiles/">перцентили</a>.</li>
+<li><strong>Искать выбросы правилом трёх сигм на скошенных данных.</strong> На выручке оно отметит сотни настоящих покупателей. См. <a class="ref" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a>.</li>
+<li><strong>Проверять нормальность тестом Шапиро–Уилка на больших выборках.</strong> На 50 000 наблюдений он отвергнет нормальность из-за любой мелочи. Смотрите на QQ-график и асимметрию, а главное — помните, что t-тесту нужна нормальность среднего, а не данных.</li>
+<li><strong>Путать <span class="math">\sigma</span> и стандартную ошибку.</strong> <span class="math">\sigma</span> — разброс отдельных значений, <a class="ref" href="/stats/estimation/standard-error/">стандартная ошибка</a> <span class="math">\sigma/\sqrt{n}</span> — разброс среднего. Интервал <span class="math">\mu \pm 1{,}96\sigma</span> описывает, где лежат 95% пользователей; интервал <span class="math">\bar{x} \pm 1{,}96 \cdot SE</span> — где, скорее всего, настоящее среднее.</li>
+<li><strong>Брать нормальное распределение на малых выборках.</strong> Когда <span class="math">\sigma</span> оценивается по 10–20 наблюдениям, нужен t-квантиль, а не 1,96: при 10 наблюдениях это 2,26.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<div class="table"><table>
+<thead><tr><th>Ситуация</th><th>Что взять</th></tr></thead>
+<tbody>
+<tr><td>Деньги, чеки, LTV — положительные и скошенные</td><td><a class="ref" href="/math/distributions/lognormal/">Лог-нормальное распределение</a></td></tr>
+<tr><td>Время до события</td><td><span class="ref ref--planned" title="Страница в планах">Экспоненциальное распределение</span></td></tr>
+<tr><td>Число событий за период</td><td><span class="ref ref--planned" title="Страница в планах">Распределение Пуассона</span></td></tr>
+<tr><td>Число успехов из <span class="math">n</span> попыток</td><td><span class="ref ref--planned" title="Страница в планах">Биномиальное распределение</span></td></tr>
+<tr><td>Малая выборка, <span class="math">\sigma</span> неизвестна</td><td>t-распределение, см. <a class="ref" href="/stats/tests/t-test/">t-критерий Стьюдента</a></td></tr>
+<tr><td>Неизвестно, какое распределение</td><td><a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Wasserman L. All of Statistics: A Concise Course in Statistical Inference. Springer, 2004. Глава 2.</li>
+<li>Casella G., Berger R. L. Statistical Inference. 2nd ed. Duxbury, 2002.</li>
+<li><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.norm.html" target="_blank" rel="noopener noreferrer">scipy.stats.norm</a> — документация SciPy.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/p-value/">p-value</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/tests/t-test/">t-критерий Стьюдента</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/distributions/lognormal/">Лог-нормальное распределение</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/limit-theorems/clt/">Центральная предельная теорема</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><span class="ref ref--planned" title="Страница в планах">Стандартное отклонение</span><span class="badge badge--planned">в планах</span></li><li><a class="ref" href="/stats/descriptive/skewness/">Асимметрия и тяжёлые хвосты</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Операционная и логистика</span><span class="chip">Python</span><span class="chip">SciPy</span><span class="chip">PostgreSQL</span><span class="chip chip--tag">#probability</span><span class="chip chip--tag">#distributions</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-04">4 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/math/distributions/normal.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%9D%D0%BE%D1%80%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D1%80%D0%B0%D1%81%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%C2%BB&amp;page=https%3A//anltx.xyz/math/distributions/normal/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="math/distributions/normal"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

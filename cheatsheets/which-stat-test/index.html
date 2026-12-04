@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Какой статтест выбрать — ANLTX</title>
+    <meta name="description" content="Схема выбора теста по типу метрики, числу групп и размеру выборки">
+<link rel="canonical" href="https://anltx.xyz/cheatsheets/which-stat-test/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Какой статтест выбрать — ANLTX">
+<meta property="og:description" content="Схема выбора теста по типу метрики, числу групп и размеру выборки">
+<meta property="og:url" content="https://anltx.xyz/cheatsheets/which-stat-test/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/diagram.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--cheatsheet">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/cheatsheets/">Шпаргалки</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--cheatsheet">Шпаргалка</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Какой статтест выбрать</h1>
+        <p class="article__lead">Схема выбора теста по типу метрики, числу групп и размеру выборки</p>
+        <p class="article__aliases">Также: выбор статистического теста, which test</p>
+    </header>
+    
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#схема">Схема</a></li><li><a href="#таблица">Таблица</a></li><li><a href="#правила-которые-важнее-выбора-теста">Правила, которые важнее выбора теста</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="схема"><a class="anchor" href="#схема">Схема</a></h2>
+<p>Задайте себе три вопроса по порядку.</p>
+<ol>
+<li><strong>Какая у меня метрика?</strong>
+<ul>
+<li>Да/нет на пользователя (конверсия, retention) → <strong>доли</strong>.</li>
+<li>Число на пользователя (чек, выручка, время) → <strong>средние</strong>.</li>
+<li>Отношение двух сумм (CTR = клики / показы, чек = выручка / заказы) → <strong>ratio</strong>.</li>
+</ul></li>
+<li><strong>Сколько групп?</strong> Две или больше.</li>
+<li><strong>Какая выборка?</strong> Большая (тысячи на группу) или маленькая.</li>
+</ol>
+<pre class="mermaid">flowchart TD
+    M{Тип метрики} --&gt;|Доля| P{Наблюдений мало?}
+    P --&gt;|Нет| Z[z-тест для долей]
+    P --&gt;|Да, мало успехов или неудач| F[Точный тест Фишера]
+    M --&gt;|Среднее| N{Выборка большая?}
+    N --&gt;|Да| W[t-тест Уэлча]
+    N --&gt;|Нет, тяжёлые хвосты| B[Бутстреп]
+    M --&gt;|Ratio| D[Дельта-метод или бутстреп]</pre>
+<h2 id="таблица"><a class="anchor" href="#таблица">Таблица</a></h2>
+<div class="table"><table>
+<thead><tr><th>Метрика</th><th>Две группы</th><th>Больше двух групп</th><th>Если допущения нарушены</th></tr></thead>
+<tbody>
+<tr><td>Доля</td><td><a class="ref" href="/stats/tests/z-test-proportions/">z-тест для долей</a></td><td><a class="ref" href="/stats/tests/chi-square/">Критерий хи-квадрат</a></td><td><a class="ref" href="/stats/tests/fisher-exact/">Точный тест Фишера</a> при малых числах</td></tr>
+<tr><td>Среднее</td><td><span class="ref ref--planned" title="Страница в планах">t-тест Уэлча</span></td><td><a class="ref" href="/stats/anova/one-way/">ANOVA</a></td><td><a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a></td></tr>
+<tr><td>Медиана, перцентиль</td><td><a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a></td><td>Бутстреп с поправкой</td><td>—</td></tr>
+<tr><td>Сдвиг распределения</td><td><a class="ref" href="/stats/tests/mann-whitney/">Критерий Манна–Уитни</a></td><td>Краскел–Уоллис</td><td>—</td></tr>
+<tr><td>Ratio-метрика</td><td><a class="ref" href="/experiments/analysis/delta-method/">Дельта-метод</a></td><td>Дельта-метод + поправка</td><td><a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a> по пользователям</td></tr>
+<tr><td>До/после на тех же объектах</td><td><span class="ref ref--planned" title="Страница в планах">Парный t-тест</span></td><td>Повторные измерения</td><td>Знаковый тест Уилкоксона</td></tr>
+</tbody>
+</table></div>
+<h2 id="правила-которые-важнее-выбора-теста"><a class="anchor" href="#правила-которые-важнее-выбора-теста">Правила, которые важнее выбора теста</a></h2>
+<ul>
+<li>Наблюдение = <strong>единица рандомизации</strong>. Рандомизировали пользователей — агрегируйте до пользователя.</li>
+<li>Больше двух групп или много метрик — делайте <a class="ref" href="/stats/multiple-comparisons/bonferroni/">поправку на множественные сравнения</a>.</li>
+<li>На больших выборках t-тест обычно устойчив к умеренной ненормальности данных; важны независимость наблюдений и достаточный размер выборки.</li>
+<li>Выбросы ограничивайте заранее, до того как смотрите на результат.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/stats/tests/t-test/">t-критерий Стьюдента</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#hypothesis-testing</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-11-27">27 ноября 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/cheatsheets/which-stat-test.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%9A%D0%B0%D0%BA%D0%BE%D0%B9%20%D1%81%D1%82%D0%B0%D1%82%D1%82%D0%B5%D1%81%D1%82%20%D0%B2%D1%8B%D0%B1%D1%80%D0%B0%D1%82%D1%8C%C2%BB&amp;page=https%3A//anltx.xyz/cheatsheets/which-stat-test/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="cheatsheets/which-stat-test"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

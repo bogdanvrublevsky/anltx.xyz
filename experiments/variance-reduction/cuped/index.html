@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>CUPED — ANLTX</title>
+    <meta name="description" content="Снижение дисперсии метрики в A/B-тесте с помощью данных о пользователях до эксперимента">
+<link rel="canonical" href="https://anltx.xyz/experiments/variance-reduction/cuped/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="CUPED — ANLTX">
+<meta property="og:description" content="Снижение дисперсии метрики в A/B-тесте с помощью данных о пользователях до эксперимента">
+<meta property="og:url" content="https://anltx.xyz/experiments/variance-reduction/cuped/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/experiments/">Эксперименты и причинность</a><span class="breadcrumbs__sep">/</span><a href="/experiments/variance-reduction/">Снижение дисперсии</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Продвинутый</span></div>
+        <h1 class="article__title">CUPED</h1>
+        <p class="article__lead">Снижение дисперсии метрики в A/B-тесте с помощью данных о пользователях до эксперимента</p>
+        <p class="article__aliases">Также: Controlled-experiment Using Pre-Experiment Data, CUPAC, ковариата, снижение дисперсии</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/hypothesis-testing/power/">Мощность теста</a><span class="badge badge--reference">Справочник</span></li><li><span class="ref ref--planned" title="Страница в планах">Линейная регрессия</span><span class="badge badge--planned">в планах</span></li><li><span class="ref ref--planned" title="Страница в планах">Ковариация и корреляция</span><span class="badge badge--planned">в планах</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>CUPED</strong> убирает из метрики ту часть разброса, которую можно предсказать по поведению пользователя <strong>до</strong> теста. Тот, кто много тратил в прошлом месяце, скорее всего, много потратит и в этом — эта разница между пользователями не связана с тестом, но раздувает дисперсию и съедает <a class="ref" href="/stats/hypothesis-testing/power/">мощность</a>.</p>
+<p>Сократив дисперсию на 30–50%, CUPED позволяет на столько же сократить выборку или длительность теста при тех же <span class="math">\alpha</span> и мощности.</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li>Ковариата <span class="math">X</span> измерена <strong>до начала теста</strong> и поэтому не зависит от группы. Если взять метрику за время теста, эффект частично «вычтется» и оценка сместится.</li>
+<li><span class="math">X</span> коррелирует с метрикой <span class="math">Y</span>. Выигрыш равен <span class="math">\rho^2</span>: при корреляции 0,7 дисперсия падает на 49%, при 0,3 — всего на 9%.</li>
+<li>Для новых пользователей без истории <span class="math">X</span> подставляют константу (например, 0 или среднее) — они просто не получают выигрыша.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<div class="math math--block">Y_{\text{cuped}} = Y - \theta\,(X - \bar{X}), \qquad \theta = \frac{\operatorname{cov}(X, Y)}{\operatorname{var}(X)}</div>
+<p><span class="math">\theta</span> считают по объединённым данным обеих групп. Среднее скорректированной метрики остаётся тем же, а дисперсия уменьшается:</p>
+<div class="math math--block">\operatorname{var}(Y_{\text{cuped}}) = \operatorname{var}(Y)\,(1 - \rho^2)</div>
+<p>Дальше сравнивают <span class="math">Y_{\text{cuped}}</span> между группами обычным <a class="ref" href="/stats/tests/t-test/">t-тестом</a>. Это эквивалентно линейной регрессии <span class="math">Y \sim \text{group} + X</span>.</p>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Метрика — выручка на пользователя за 14 дней теста. Ковариата — выручка того же пользователя за 14 дней до теста. В тесте 20 000 пользователей, платят около 30%, вариант B поднимает выручку на 6%.</p>
+<div class="table"><table>
+<thead><tr><th>Что</th><th>Без CUPED</th><th>С CUPED</th></tr></thead>
+<tbody>
+<tr><td>Средняя выручка A / B</td><td>375 / 387 ₽</td><td>те же</td></tr>
+<tr><td>p-value</td><td>0,38</td><td>0,021</td></tr>
+<tr><td>Дисперсия метрики</td><td>100%</td><td>45%</td></tr>
+</tbody>
+</table></div>
+<p>Корреляция выручки до и во время теста — около 0,74, поэтому дисперсия падает примерно на <span class="math">0{,}74^2 \approx 55\%</span>. Тот же эффект, который обычный t-тест не различает, после CUPED становится значимым: тест с тем же трафиком стал чувствительнее, как будто пользователей вдвое больше.</p>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+rng <span class="hljs-operator">=</span> np.random.<span class="hljs-built_in">default_rng</span>(<span class="hljs-number">1</span>)
+n <span class="hljs-operator">=</span> 20_000
+paid <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">random</span>(n) <span class="hljs-operator">&lt;</span> <span class="hljs-number">0.3</span>
+level <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">lognormal</span>(np.<span class="hljs-built_in">log</span>(<span class="hljs-number">800</span>), <span class="hljs-number">0.8</span>, n)
+x <span class="hljs-operator">=</span> np.<span class="hljs-built_in">where</span>(paid, level <span class="hljs-operator">*</span> rng.<span class="hljs-built_in">lognormal</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0.5</span>, n), <span class="hljs-number">0.0</span>)
+y <span class="hljs-operator">=</span> np.<span class="hljs-built_in">where</span>(paid, level <span class="hljs-operator">*</span> rng.<span class="hljs-built_in">lognormal</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0.5</span>, n), <span class="hljs-number">0.0</span>)
+in_b <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">random</span>(n) <span class="hljs-operator">&lt;</span> <span class="hljs-number">0.5</span>
+y <span class="hljs-operator">=</span> np.<span class="hljs-built_in">where</span>(in_b, y <span class="hljs-operator">*</span> <span class="hljs-number">1.06</span>, y)
+
+<span class="hljs-keyword">def</span> <span class="hljs-built_in">cuped</span>(y, x):
+    theta <span class="hljs-operator">=</span> np.<span class="hljs-built_in">cov</span>(x, y)[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>] <span class="hljs-operator">/</span> np.<span class="hljs-built_in">var</span>(x, ddof<span class="hljs-operator">=</span><span class="hljs-number">1</span>)
+    <span class="hljs-keyword">return</span> y <span class="hljs-operator">-</span> theta <span class="hljs-operator">*</span> (x <span class="hljs-operator">-</span> x.<span class="hljs-built_in">mean</span>())
+
+adjusted <span class="hljs-operator">=</span> <span class="hljs-built_in">cuped</span>(y, x)
+<span class="hljs-built_in">print</span>(y[~in_b].<span class="hljs-built_in">mean</span>(), y[in_b].<span class="hljs-built_in">mean</span>())
+<span class="hljs-built_in">print</span>(stats.<span class="hljs-built_in">ttest_ind</span>(y[in_b], y[~in_b], equal_var<span class="hljs-operator">=</span><span class="hljs-keyword">False</span>).pvalue)
+<span class="hljs-built_in">print</span>(stats.<span class="hljs-built_in">ttest_ind</span>(adjusted[in_b], adjusted[~in_b], equal_var<span class="hljs-operator">=</span><span class="hljs-keyword">False</span>).pvalue)
+<span class="hljs-built_in">print</span>(np.<span class="hljs-built_in">corrcoef</span>(x, y)[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], <span class="hljs-number">1</span> <span class="hljs-operator">-</span> adjusted.<span class="hljs-built_in">var</span>() <span class="hljs-operator">/</span> y.<span class="hljs-built_in">var</span>())</code></pre>
+<p><span class="math">\theta</span> считается один раз по всем пользователям, а не отдельно по группам.</p>
+<p>То же в SQL — посчитать <span class="math">\theta</span> и скорректированную метрику:</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> stats <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span>
+        <span class="hljs-built_in">COVAR_SAMP</span>(pre_revenue, revenue) <span class="hljs-operator">/</span> <span class="hljs-built_in">VAR_SAMP</span>(pre_revenue) <span class="hljs-keyword">AS</span> theta,
+        <span class="hljs-built_in">AVG</span>(pre_revenue) <span class="hljs-keyword">AS</span> pre_mean
+    <span class="hljs-keyword">FROM</span> experiment_users
+)
+<span class="hljs-keyword">SELECT</span>
+    variant,
+    <span class="hljs-built_in">AVG</span>(revenue) <span class="hljs-keyword">AS</span> revenue,
+    <span class="hljs-built_in">AVG</span>(revenue <span class="hljs-operator">-</span> s.theta <span class="hljs-operator">*</span> (pre_revenue <span class="hljs-operator">-</span> s.pre_mean)) <span class="hljs-keyword">AS</span> revenue_cuped,
+    <span class="hljs-built_in">VAR_SAMP</span>(revenue <span class="hljs-operator">-</span> s.theta <span class="hljs-operator">*</span> (pre_revenue <span class="hljs-operator">-</span> s.pre_mean)) <span class="hljs-keyword">AS</span> variance_cuped
+<span class="hljs-keyword">FROM</span> experiment_users
+<span class="hljs-keyword">CROSS</span> <span class="hljs-keyword">JOIN</span> stats s
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> variant;</code></pre>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Ковариата из периода теста.</strong> Самая опасная ошибка — она смещает оценку эффекта.</li>
+<li><strong>Разные <span class="math">\theta</span> для групп.</strong> Считайте один коэффициент по всем данным, иначе разница средних перестанет быть несмещённой.</li>
+<li><strong>Ждать чуда при слабой корреляции.</strong> Для новых продуктов и метрик с редкими событиями выигрыш может быть почти нулевым. Проверьте <span class="math">\rho</span> на исторических данных до того, как закладывать CUPED в расчёт длительности.</li>
+<li><strong>Ratio-метрики</strong> (средний чек на заказ) требуют линеаризации или <a class="ref" href="/experiments/analysis/delta-method/">дельта-метода</a> до применения CUPED.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<ul>
+<li>Истории у пользователей нет, но есть сильные категориальные признаки (страна, платформа) — <span class="ref ref--planned" title="Страница в планах">стратификация</span>.</li>
+<li>Можно предсказать метрику ML-моделью по многим признакам — CUPAC: тот же CUPED, но с прогнозом модели в роли <span class="math">X</span>.</li>
+</ul>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Deng A., Xu Y., Kohavi R., Walker T. <a href="https://doi.org/10.1145/2433396.2433413" target="_blank" rel="noopener noreferrer">Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data</a>. WSDM, 2013.</li>
+<li>Li J., Tang Y., Bauman J. <a href="https://careersatdoordash.com/blog/improving-experimental-power-through-control-using-predictions-as-covariate-cupac/" target="_blank" rel="noopener noreferrer">Improving Experimental Power through Control Using Predictions as Covariate (CUPAC)</a>. DoorDash Engineering, 2020.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/experiments/design/sample-size/">Расчёт размера выборки</a><span class="badge badge--guide">Гайд</span></li><li><a class="ref" href="/experiments/analysis/ratio-metrics/">Ratio-метрики</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a><span class="badge badge--guide">Гайд</span></li><li><a class="ref" href="/math/random-variables/variance/">Дисперсия</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/hypothesis-testing/errors/">Ошибки I и II рода</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/experiments/pitfalls/peeking/">Подглядывание в A/B-тестах</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li><li><a class="ref" href="/stats/estimation/standard-error/">Стандартная ошибка</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Python</span><span class="chip">PostgreSQL</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#variance-reduction</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-04">4 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/experiments/variance-reduction/cuped.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%ABCUPED%C2%BB&amp;page=https%3A//anltx.xyz/experiments/variance-reduction/cuped/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="experiments/variance-reduction/cuped"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

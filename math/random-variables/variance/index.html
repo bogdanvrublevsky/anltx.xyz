@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Дисперсия — ANLTX</title>
+    <meta name="description" content="Мера разброса, от которой зависят длительность A/B-теста, ширина интервалов и мощность, — что она значит и как с ней работать">
+<link rel="canonical" href="https://anltx.xyz/math/random-variables/variance/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Дисперсия — ANLTX">
+<meta property="og:description" content="Мера разброса, от которой зависят длительность A/B-теста, ширина интервалов и мощность, — что она значит и как с ней работать">
+<meta property="og:url" content="https://anltx.xyz/math/random-variables/variance/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/sql-runner.js" defer></script>
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/math/">Основы математики</a><span class="breadcrumbs__sep">/</span><a href="/math/random-variables/">Случайные величины</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Дисперсия</h1>
+        <p class="article__lead">Мера разброса, от которой зависят длительность A/B-теста, ширина интервалов и мощность, — что она значит и как с ней работать</p>
+        <p class="article__aliases">Также: дисперсия, variance, var, разброс, σ², sigma squared, выборочная дисперсия, поправка Бесселя</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><span class="ref ref--planned" title="Страница в планах">Математическое ожидание</span><span class="badge badge--planned">в планах</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>Дисперсия</strong> — это средний квадрат отклонения от среднего. Она отвечает на вопрос «насколько сильно значения разбросаны вокруг центра»: если все пользователи тратят примерно одинаково, дисперсия мала; если одни ничего не тратят, а другие — десятки тысяч, она огромна.</p>
+<p>Сама по себе дисперсия неудобна для чтения: она в квадратных единицах (рубли²). Поэтому для описания данных берут корень из неё — <span class="ref ref--planned" title="Страница в планах">стандартное отклонение</span> <span class="math">\sigma</span>, в обычных рублях.</p>
+<p>Но в расчётах главная именно дисперсия, потому что у неё хорошая арифметика: дисперсии независимых величин складываются. На этом построены <a class="ref" href="/stats/estimation/standard-error/">стандартная ошибка</a>, z- и t-тесты и <a class="ref" href="/experiments/design/sample-size/">размер выборки</a>.</p>
+<aside class="callout callout--tip"><p class="callout__title">Почему аналитику это важно</p>
+<p>Число пользователей, нужное A/B-тесту, прямо пропорционально дисперсии метрики. Снизили дисперсию на 30% — тесту нужно на 30% меньше трафика. Поэтому методы вроде <a class="ref" href="/experiments/variance-reduction/cuped/">CUPED</a> и <a class="ref" href="/stats/descriptive/outliers/">винзоризации</a> — это способы сделать тесты быстрее.</p>
+</aside>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li>Дисперсия описывает разброс <strong>одним числом</strong> и ничего не говорит о форме. Скошенное распределение с длинным хвостом и симметричное могут иметь одинаковую дисперсию. Про форму — <a class="ref" href="/stats/descriptive/skewness/">Асимметрия и тяжёлые хвосты</a>.</li>
+<li>Дисперсия <strong>чувствительна к выбросам</strong>: отклонения возводятся в квадрат, поэтому один экстремальный пользователь может дать больше половины всей дисперсии.</li>
+<li>У некоторых распределений с очень тяжёлыми хвостами дисперсия <strong>бесконечна</strong>. Тогда выборочная дисперсия не стабилизируется с ростом выборки, а среднее сходится очень медленно.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p>Для случайной величины <span class="math">X</span> с <span class="ref ref--planned" title="Страница в планах">математическим ожиданием</span> <span class="math">\mu = E[X]</span>:</p>
+<div class="math math--block">\operatorname{Var}(X) = E\big[(X - \mu)^2\big] = E[X^2] - \mu^2</div>
+<p>Вторая форма — «среднее квадратов минус квадрат среднего» — удобна для расчётов в SQL за один проход.</p>
+<p><strong>Выборочная дисперсия.</strong> По выборке <span class="math">x_1, \dots, x_n</span> со средним <span class="math">\bar{x}</span>:</p>
+<div class="math math--block">s^2 = \frac{1}{n - 1} \sum_{i=1}^{n} (x_i - \bar{x})^2</div>
+<p>Деление на <span class="math">n - 1</span> вместо <span class="math">n</span> — <strong>поправка Бесселя</strong>. Отклонения считаются от выборочного среднего, а оно всегда ближе к точкам выборки, чем настоящее <span class="math">\mu</span>. Поэтому сумма квадратов получается чуть меньше, чем должна, и <span class="math">n - 1</span> это компенсирует. На тысячах наблюдений разницы нет, на десятке — заметная.</p>
+<p><strong>Свойства</strong>, которые встречаются постоянно:</p>
+<div class="table"><table>
+<thead><tr><th>Свойство</th><th>Формула</th><th>Где используется</th></tr></thead>
+<tbody>
+<tr><td>Сдвиг не меняет разброс</td><td><span class="math">\operatorname{Var}(X + b) = \operatorname{Var}(X)</span></td><td>Прибавили всем по 100 ₽ — разброс тот же</td></tr>
+<tr><td>Масштаб — в квадрате</td><td><span class="math">\operatorname{Var}(aX) = a^2 \operatorname{Var}(X)</span></td><td>Перевод рублей в тысячи делит дисперсию на миллион</td></tr>
+<tr><td>Сумма независимых</td><td><span class="math">\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)</span></td><td>Дисперсия разницы средних в A/B-тесте</td></tr>
+<tr><td>Разница независимых</td><td><span class="math">\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)</span></td><td>Тоже сумма, не разность</td></tr>
+<tr><td>Сумма зависимых</td><td><span class="math">\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)</span></td><td>CUPED, дельта-метод; см. <span class="ref ref--planned" title="Страница в планах">Ковариация и корреляция</span></td></tr>
+<tr><td>Среднее из <span class="math">n</span> независимых</td><td><span class="math">\operatorname{Var}(\bar{X}) = \sigma^2 / n</span></td><td><a class="ref" href="/stats/estimation/standard-error/">Стандартная ошибка</a></td></tr>
+<tr><td>Доля (0 или 1)</td><td><span class="math">\operatorname{Var}(X) = p(1 - p)</span></td><td>Конверсии; максимум 0,25 при <span class="math">p = 0{,}5</span></td></tr>
+</tbody>
+</table></div>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p><strong>Пять чеков</strong>: 1200, 1500, 1800, 2100, 2400 ₽. Среднее — 1800 ₽. Отклонения: −600, −300, 0, 300, 600. Их квадраты в сумме:</p>
+<div class="math math--block">360\,000 + 90\,000 + 0 + 90\,000 + 360\,000 = 900\,000</div>
+<p>Выборочная дисперсия <span class="math">s^2 = 900\,000 / 4 = 225\,000</span> ₽², стандартное отклонение <span class="math">s = \sqrt{225\,000} \approx 474</span> ₽. Если делить на <span class="math">n = 5</span>, получится 180 000 — так считает <code>numpy.var</code> по умолчанию.</p>
+<p><strong>Откуда берётся дисперсия выручки.</strong> Выручка на пользователя за месяц: платят 5%, средний чек у платящих <span class="math">m = 2000</span> ₽ со стандартным отклонением <span class="math">s = 2000</span> ₽, остальные — нули. Через формулу «среднее квадратов минус квадрат среднего»:</p>
+<div class="math math--block">E[X] = 0{,}05 \cdot 2000 = 100, \qquad E[X^2] = 0{,}05 \cdot (2000^2 + 2000^2) = 400\,000</div>
+<div class="math math--block">\operatorname{Var}(X) = 400\,000 - 100^2 = 390\,000, \qquad \sigma \approx 624{,}5 \text{ ₽}</div>
+<p>Стандартное отклонение в шесть раз больше среднего. Полезно разложить эту дисперсию на две части (закон полной дисперсии):</p>
+<div class="math math--block">\operatorname{Var}(X) = \underbrace{p \cdot s^2}_{\text{разброс чеков}} + \underbrace{p(1-p) \cdot m^2}_{\text{платит или нет}} = 200\,000 + 190\,000</div>
+<p>Примерно половина разброса — это то, <strong>платит</strong> ли пользователь, другая половина — <strong>сколько</strong> он платит. Отсюда практический вывод: метрику «выручка на пользователя» полезно разбивать на конверсию в оплату и средний чек: так видно, за счёт какой части изменилась выручка, и шум одной части не маскирует эффект в другой.</p>
+<h3 id="python"><a class="anchor" href="#python">Python</a></h3>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+checks <span class="hljs-operator">=</span> np.<span class="hljs-built_in">array</span>([<span class="hljs-number">1200</span>, <span class="hljs-number">1500</span>, <span class="hljs-number">1800</span>, <span class="hljs-number">2100</span>, <span class="hljs-number">2400</span>])
+<span class="hljs-built_in">print</span>(np.<span class="hljs-built_in">var</span>(checks))
+<span class="hljs-built_in">print</span>(np.<span class="hljs-built_in">var</span>(checks, ddof<span class="hljs-operator">=</span><span class="hljs-number">1</span>))
+<span class="hljs-built_in">print</span>(pd.<span class="hljs-built_in">Series</span>(checks).<span class="hljs-built_in">var</span>())
+
+rng <span class="hljs-operator">=</span> np.random.<span class="hljs-built_in">default_rng</span>(<span class="hljs-number">5</span>)
+n <span class="hljs-operator">=</span> 1_000_000
+sigma <span class="hljs-operator">=</span> np.<span class="hljs-built_in">sqrt</span>(np.<span class="hljs-built_in">log</span>(<span class="hljs-number">2</span>))
+paid <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">random</span>(n) <span class="hljs-operator">&lt;</span> <span class="hljs-number">0.05</span>
+revenue <span class="hljs-operator">=</span> np.<span class="hljs-built_in">where</span>(paid, rng.<span class="hljs-built_in">lognormal</span>(np.<span class="hljs-built_in">log</span>(<span class="hljs-number">2000</span>) <span class="hljs-operator">-</span> sigma <span class="hljs-operator">**</span> <span class="hljs-number">2</span> <span class="hljs-operator">/</span> <span class="hljs-number">2</span>, sigma, n), <span class="hljs-number">0.0</span>)
+<span class="hljs-built_in">print</span>(revenue.<span class="hljs-built_in">mean</span>(), revenue.<span class="hljs-built_in">var</span>(ddof<span class="hljs-operator">=</span><span class="hljs-number">1</span>))</code></pre>
+<aside class="callout callout--warning"><p class="callout__title">numpy и pandas считают по-разному</p>
+<p><code>np.var</code> по умолчанию делит на <span class="math">n</span> (<code>ddof=0</code>), а <code>pandas.Series.var</code> — на <span class="math">n - 1</span> (<code>ddof=1</code>). На маленьких выборках результаты разойдутся. Пишите <code>ddof</code> явно.</p>
+</aside>
+<h3 id="sql"><a class="anchor" href="#sql">SQL</a></h3>
+<p>В PostgreSQL есть обе версии: <code>VAR_SAMP</code> (делит на <span class="math">n - 1</span>, она же <code>VARIANCE</code>) и <code>VAR_POP</code> (делит на <span class="math">n</span>). Пользователей без покупок обязательно включайте — их нули дают половину дисперсии.</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> per_user <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> u.user_id,
+           <span class="hljs-built_in">COALESCE</span>(<span class="hljs-built_in">SUM</span>(o.revenue), <span class="hljs-number">0</span>) <span class="hljs-keyword">AS</span> revenue
+    <span class="hljs-keyword">FROM</span> users u
+    <span class="hljs-keyword">LEFT</span> <span class="hljs-keyword">JOIN</span> orders o
+           <span class="hljs-keyword">ON</span> o.user_id <span class="hljs-operator">=</span> u.user_id
+          <span class="hljs-keyword">AND</span> o.created_at <span class="hljs-operator">&gt;=</span> DATE <span class="hljs-string">'2026-11-01'</span>
+          <span class="hljs-keyword">AND</span> o.created_at <span class="hljs-operator">&lt;</span>  DATE <span class="hljs-string">'2026-12-01'</span>
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> u.user_id
+)
+<span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> users,
+       <span class="hljs-built_in">AVG</span>(revenue) <span class="hljs-keyword">AS</span> mean,
+       <span class="hljs-built_in">VAR_SAMP</span>(revenue) <span class="hljs-keyword">AS</span> variance,
+       <span class="hljs-built_in">STDDEV_SAMP</span>(revenue) <span class="hljs-keyword">AS</span> sd,
+       <span class="hljs-built_in">AVG</span>(revenue <span class="hljs-operator">*</span> revenue) <span class="hljs-operator">-</span> <span class="hljs-built_in">AVG</span>(revenue) <span class="hljs-operator">*</span> <span class="hljs-built_in">AVG</span>(revenue) <span class="hljs-keyword">AS</span> variance_pop_manual
+<span class="hljs-keyword">FROM</span> per_user;</code></pre>
+<p>Ручная формула <code>AVG(x²) − AVG(x)²</code> годится для понимания, но на больших числах с маленьким разбросом теряет точность из-за вычитания двух близких огромных чисел. В рабочих запросах берите встроенные функции.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Вычитать дисперсии разницы.</strong> <span class="math">\operatorname{Var}(\bar{X}_B - \bar{X}_A)</span> — это <strong>сумма</strong> дисперсий, а не разность. Шум двух групп складывается.</li>
+<li><strong>Складывать стандартные отклонения.</strong> Складываются дисперсии, а не <span class="math">\sigma</span>: <span class="math">\sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}</span>, а не <span class="math">\sigma_X + \sigma_Y</span>.</li>
+<li><strong>Забывать про зависимость.</strong> Если величины связаны (выручка и число заказов одного пользователя), появляется слагаемое с ковариацией. Игнорировать его — значит ошибиться в стандартной ошибке ratio-метрик; см. <a class="ref" href="/experiments/analysis/delta-method/">Дельта-метод</a>.</li>
+<li><strong>Считать дисперсию только по платящим.</strong> Для метрики «на пользователя» нули — часть данных. Без них дисперсия и среднее описывают другую метрику — средний чек.</li>
+<li><strong>Сравнивать дисперсии метрик в разных единицах.</strong> Дисперсия выручки в рублях² и конверсии в долях² несравнимы. Для сравнения разброса разных метрик берут коэффициент вариации <span class="math">\sigma / \mu</span>.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<div class="table"><table>
+<thead><tr><th>Ситуация</th><th>Что взять</th></tr></thead>
+<tbody>
+<tr><td>Нужно описать разброс человеку</td><td><span class="ref ref--planned" title="Страница в планах">Стандартное отклонение</span> — в тех же единицах, что и данные</td></tr>
+<tr><td>Данные скошены, есть выбросы</td><td><a class="ref" href="/stats/descriptive/percentiles/">Квантили и перцентили</a>: межквартильный размах, p90 – p10</td></tr>
+<tr><td>Нужна точность среднего, а не разброс данных</td><td><a class="ref" href="/stats/estimation/standard-error/">Стандартная ошибка</a></td></tr>
+<tr><td>Нужна связь двух величин</td><td><span class="ref ref--planned" title="Страница в планах">Ковариация и корреляция</span></td></tr>
+</tbody>
+</table></div>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Wasserman L. All of Statistics: A Concise Course in Statistical Inference. Springer, 2004. Глава 3.</li>
+<li>Casella G., Berger R. L. Statistical Inference. 2nd ed. Duxbury, 2002.</li>
+<li><a href="https://numpy.org/doc/stable/reference/generated/numpy.var.html" target="_blank" rel="noopener noreferrer">numpy.var</a> — документация NumPy.</li>
+<li><a href="https://www.postgresql.org/docs/current/functions-aggregate.html" target="_blank" rel="noopener noreferrer">Aggregate Functions for Statistics</a> — документация PostgreSQL.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/stats/descriptive/skewness/">Асимметрия и тяжёлые хвосты</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/distributions/normal/">Нормальное распределение</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/anova/one-way/">Однофакторный ANOVA</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/estimation/standard-error/">Стандартная ошибка</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/limit-theorems/clt/">Центральная предельная теорема</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+        
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Финансовая</span><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">PostgreSQL</span><span class="chip chip--tag">#probability</span><span class="chip chip--tag">#descriptive</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-04">4 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/math/random-variables/variance.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%94%D0%B8%D1%81%D0%BF%D0%B5%D1%80%D1%81%D0%B8%D1%8F%C2%BB&amp;page=https%3A//anltx.xyz/math/random-variables/variance/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="math/random-variables/variance"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

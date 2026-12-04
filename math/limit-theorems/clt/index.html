@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Центральная предельная теорема — ANLTX</title>
+    <meta name="description" content="Почему среднее по большой выборке распределено нормально, даже если сама метрика совсем не нормальная, и когда это перестаёт работать">
+<link rel="canonical" href="https://anltx.xyz/math/limit-theorems/clt/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Центральная предельная теорема — ANLTX">
+<meta property="og:description" content="Почему среднее по большой выборке распределено нормально, даже если сама метрика совсем не нормальная, и когда это перестаёт работать">
+<meta property="og:url" content="https://anltx.xyz/math/limit-theorems/clt/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/math/">Основы математики</a><span class="breadcrumbs__sep">/</span><a href="/math/limit-theorems/">Предельные теоремы</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Центральная предельная теорема</h1>
+        <p class="article__lead">Почему среднее по большой выборке распределено нормально, даже если сама метрика совсем не нормальная, и когда это перестаёт работать</p>
+        <p class="article__aliases">Также: ЦПТ, CLT, central limit theorem, теорема Ляпунова, нормальность среднего</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><span class="ref ref--planned" title="Страница в планах">Математическое ожидание</span><span class="badge badge--planned">в планах</span></li><li><a class="ref" href="/math/random-variables/variance/">Дисперсия</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/math/distributions/normal/">Нормальное распределение</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>Центральная предельная теорема (ЦПТ)</strong> говорит: если сложить или усреднить много независимых случайных величин, результат будет распределён почти <a class="ref" href="/math/distributions/normal/">нормально</a> — каким бы ни было распределение самих величин.</p>
+<p>Для аналитика это значит главное. Выручка на пользователя устроена ужасно: 95% нулей, длинный хвост крупных покупок. Но <strong>средняя</strong> выручка по десяти тысячам пользователей — величина почти нормальная. Поэтому на скошенных метриках работают <a class="ref" href="/stats/tests/t-test/">t-тест</a>, z-тест и интервал «оценка ± 1,96 стандартной ошибки».</p>
+<aside class="callout callout--warning"><p class="callout__title">Нормальным становится среднее, а не данные</p>
+<p>ЦПТ ничего не говорит о форме самой метрики. Гистограмма чеков останется скошенной при любом объёме выборки. Нормальным становится распределение <strong>выборочного среднего</strong> — то, что вы получили бы, повторяя эксперимент много раз.</p>
+</aside>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li><strong>Независимость наблюдений.</strong> Пользователи не влияют друг на друга, и одна строка — один пользователь. Сессии и заказы одного пользователя зависимы, и для них ЦПТ в простой форме не работает — см. <a class="ref" href="/experiments/analysis/delta-method/">Дельта-метод</a>.</li>
+<li><strong>Одинаковое распределение.</strong> Все наблюдения из одной генеральной совокупности. Есть версии теоремы, которые ослабляют это условие, но для анализа экспериментов достаточно базовой.</li>
+<li><strong>Конечная дисперсия.</strong> У метрики должен быть конечный разброс. У распределений с очень тяжёлым хвостом (например, Парето с малым параметром формы) дисперсия бесконечна, и среднее не стабилизируется никогда.</li>
+<li><strong>Достаточно большое <span class="math">n</span>.</strong> Теорема асимптотическая — она обещает нормальность «в пределе». Сколько наблюдений достаточно, зависит от асимметрии метрики: см. раздел «Пример».</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p>Пусть <span class="math">X_1, \dots, X_n</span> — независимые одинаково распределённые величины с <span class="ref ref--planned" title="Страница в планах">математическим ожиданием</span> <span class="math">\mu</span> и <a class="ref" href="/math/random-variables/variance/">дисперсией</a> <span class="math">\sigma^2 &lt; \infty</span>. Тогда при <span class="math">n \to \infty</span></p>
+<div class="math math--block">\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \longrightarrow \mathcal{N}(0, 1)</div>
+<p>На практике это читают так: при большом <span class="math">n</span></p>
+<div class="math math--block">\bar{X}_n \approx \mathcal{N}\!\left(\mu,\ \frac{\sigma^2}{n}\right)</div>
+<p>Отсюда два следствия, на которых стоит вся статистика A/B-тестов.</p>
+<ul>
+<li>Разброс среднего — это <a class="ref" href="/stats/estimation/standard-error/">стандартная ошибка</a> <span class="math">SE = \sigma / \sqrt{n}</span>. Чтобы сузить интервал вдвое, нужно вчетверо больше данных.</li>
+<li>Раз среднее нормально, 95% его значений лежат в пределах <span class="math">\mu \pm 1{,}96 \cdot SE</span>. Так строится <a class="ref" href="/stats/estimation/confidence-interval/">доверительный интервал</a>.</li>
+</ul>
+<p>Скорость сходимости зависит от <strong>асимметрии</strong> метрики <span class="math">\gamma</span> (см. <a class="ref" href="/stats/descriptive/skewness/">Асимметрия и тяжёлые хвосты</a>). Асимметрия среднего убывает как</p>
+<div class="math math--block">\gamma_{\bar{X}} = \frac{\gamma}{\sqrt{n}}</div>
+<p>Правило из практики онлайн-экспериментов (Кохави и соавторы): нормальное приближение достаточно точно, когда в каждой группе</p>
+<div class="math math--block">n &gt; 355 \cdot \gamma^2</div>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Метрика — выручка на пользователя за месяц (ARPU). Платят 5% пользователей, чек у платящих в среднем 2000 ₽ со стандартным отклонением 2000 ₽ (<a class="ref" href="/math/distributions/lognormal/">лог-нормальное распределение</a>). Остальные 95% — нули.</p>
+<p>Параметры метрики:</p>
+<ul>
+<li>среднее: <span class="math">\mu = 0{,}05 \cdot 2000 = 100</span> ₽;</li>
+<li>стандартное отклонение: <span class="math">\sigma \approx 624{,}5</span> ₽ — в шесть раз больше среднего;</li>
+<li>асимметрия: <span class="math">\gamma \approx 12{,}65</span> — очень сильно скошено.</li>
+</ul>
+<p>При <span class="math">n = 10\,000</span> стандартная ошибка <span class="math">SE = 624{,}5 / \sqrt{10\,000} \approx 6{,}25</span> ₽, и 95%-интервал для ARPU — примерно <span class="math">100 \pm 12{,}2</span> ₽.</p>
+<p>Насколько этому интервалу можно верить? Симуляция: берём много выборок размера <span class="math">n</span>, строим по каждой интервал <span class="math">\bar{x} \pm 1{,}96 \cdot SE</span> и смотрим, как часто он накрывает настоящие 100 ₽. Если бы ЦПТ уже работала, покрытие было бы 95%.</p>
+<div class="table"><table>
+<thead><tr><th><span class="math">n</span></th><th>Асимметрия среднего <span class="math">\gamma / \sqrt{n}</span></th><th>Покрытие 95%-интервала</th></tr></thead>
+<tbody>
+<tr><td>30</td><td>2,31</td><td>≈ 66%</td></tr>
+<tr><td>100</td><td>1,27</td><td>≈ 81%</td></tr>
+<tr><td>1 000</td><td>0,40</td><td>≈ 92,5%</td></tr>
+<tr><td>10 000</td><td>0,13</td><td>≈ 95%</td></tr>
+</tbody>
+</table></div>
+<p>На 30 и 100 пользователях интервал обманывает: каждый третий или пятый промахивается. К тысяче — почти нормально, к десяти тысячам — честные 95%.</p>
+<p>Есть тонкость. Даже при хорошем общем покрытии промахи несимметричны. При <span class="math">n = 1000</span> интервал оказывается целиком ниже истины в 6,5% случаев, а целиком выше — в 0,7%. Для одностороннего вывода («B лучше A») это существенно. Правило <span class="math">355 \cdot \gamma^2</span> как раз про это: для нашей метрики <span class="math">355 \cdot 12{,}65^2 \approx 57\,000</span> пользователей на группу. При <span class="math">n = 65\,000</span> промахи уже почти уравниваются: 2,3% снизу и 2,9% сверху.</p>
+<h3 id="python"><a class="anchor" href="#python">Python</a></h3>
+<p>Симуляция, которая воспроизводит покрытие из таблицы выше (числа будут слегка отличаться из-за случайности):</p>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+rng <span class="hljs-operator">=</span> np.random.<span class="hljs-built_in">default_rng</span>(<span class="hljs-number">42</span>)
+p, mean_check, sd_check <span class="hljs-operator">=</span> <span class="hljs-number">0.05</span>, <span class="hljs-number">2000</span>, <span class="hljs-number">2000</span>
+sigma <span class="hljs-operator">=</span> np.<span class="hljs-built_in">sqrt</span>(np.<span class="hljs-built_in">log</span>(<span class="hljs-number">1</span> <span class="hljs-operator">+</span> (sd_check <span class="hljs-operator">/</span> mean_check) <span class="hljs-operator">**</span> <span class="hljs-number">2</span>))
+mu <span class="hljs-operator">=</span> np.<span class="hljs-built_in">log</span>(mean_check) <span class="hljs-operator">-</span> sigma <span class="hljs-operator">**</span> <span class="hljs-number">2</span> <span class="hljs-operator">/</span> <span class="hljs-number">2</span>
+true_mean <span class="hljs-operator">=</span> p <span class="hljs-operator">*</span> mean_check
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-built_in">sample</span>(size):
+    paid <span class="hljs-operator">=</span> rng.<span class="hljs-built_in">random</span>(size) <span class="hljs-operator">&lt;</span> p
+    <span class="hljs-keyword">return</span> np.<span class="hljs-built_in">where</span>(paid, rng.<span class="hljs-built_in">lognormal</span>(mu, sigma, size), <span class="hljs-number">0.0</span>)
+
+
+<span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> [<span class="hljs-number">30</span>, <span class="hljs-number">100</span>, <span class="hljs-number">1000</span>, <span class="hljs-number">10000</span>]:
+    reps <span class="hljs-operator">=</span> <span class="hljs-number">4000</span>
+    x <span class="hljs-operator">=</span> <span class="hljs-built_in">sample</span>(n <span class="hljs-operator">*</span> reps).<span class="hljs-built_in">reshape</span>(reps, n)
+    means <span class="hljs-operator">=</span> x.<span class="hljs-built_in">mean</span>(axis<span class="hljs-operator">=</span><span class="hljs-number">1</span>)
+    se <span class="hljs-operator">=</span> x.<span class="hljs-built_in">std</span>(axis<span class="hljs-operator">=</span><span class="hljs-number">1</span>, ddof<span class="hljs-operator">=</span><span class="hljs-number">1</span>) <span class="hljs-operator">/</span> np.<span class="hljs-built_in">sqrt</span>(n)
+    coverage <span class="hljs-operator">=</span> np.<span class="hljs-built_in">mean</span>(np.<span class="hljs-built_in">abs</span>(means <span class="hljs-operator">-</span> true_mean) <span class="hljs-operator">&lt;=</span> <span class="hljs-number">1.96</span> <span class="hljs-operator">*</span> se)
+    <span class="hljs-built_in">print</span>(n, <span class="hljs-built_in">round</span>(coverage, <span class="hljs-number">3</span>))</code></pre>
+<h3 id="sql"><a class="anchor" href="#sql">SQL</a></h3>
+<p>Перед тестом полезно оценить асимметрию метрики на исторических данных и прикинуть, хватит ли трафика. Важно включить пользователей без покупок — их нули и создают асимметрию.</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> per_user <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> u.user_id,
+           <span class="hljs-built_in">COALESCE</span>(<span class="hljs-built_in">SUM</span>(o.revenue), <span class="hljs-number">0</span>) <span class="hljs-keyword">AS</span> revenue
+    <span class="hljs-keyword">FROM</span> users u
+    <span class="hljs-keyword">LEFT</span> <span class="hljs-keyword">JOIN</span> orders o
+           <span class="hljs-keyword">ON</span> o.user_id <span class="hljs-operator">=</span> u.user_id
+          <span class="hljs-keyword">AND</span> o.created_at <span class="hljs-operator">&gt;=</span> DATE <span class="hljs-string">'2026-11-01'</span>
+          <span class="hljs-keyword">AND</span> o.created_at <span class="hljs-operator">&lt;</span>  DATE <span class="hljs-string">'2026-12-01'</span>
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> u.user_id
+),
+moments <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">AVG</span>(revenue) <span class="hljs-keyword">AS</span> mean,
+           <span class="hljs-built_in">STDDEV_POP</span>(revenue) <span class="hljs-keyword">AS</span> sd
+    <span class="hljs-keyword">FROM</span> per_user
+)
+<span class="hljs-keyword">SELECT</span> m.mean,
+       m.sd,
+       <span class="hljs-built_in">AVG</span>(((p.revenue <span class="hljs-operator">-</span> m.mean) <span class="hljs-operator">/</span> m.sd) ^ <span class="hljs-number">3</span>) <span class="hljs-keyword">AS</span> skewness,
+       <span class="hljs-number">355</span> <span class="hljs-operator">*</span> <span class="hljs-built_in">AVG</span>(((p.revenue <span class="hljs-operator">-</span> m.mean) <span class="hljs-operator">/</span> m.sd) ^ <span class="hljs-number">3</span>) ^ <span class="hljs-number">2</span> <span class="hljs-keyword">AS</span> min_users_per_group
+<span class="hljs-keyword">FROM</span> per_user p
+<span class="hljs-keyword">CROSS</span> <span class="hljs-keyword">JOIN</span> moments m
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> m.mean, m.sd;</code></pre>
+<p>Выборочная асимметрия на тяжёлых хвостах сама шумная: один крупный заказ заметно меняет её. Считайте по нескольким месяцам и берите оценку с запасом.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Проверять нормальность самих данных перед t-тестом.</strong> Тест Шапиро–Уилка на 50 000 чеков всегда скажет «не нормально» — и это не важно. Важна нормальность среднего, а её обеспечивает ЦПТ при достаточном <span class="math">n</span>.</li>
+<li><strong>Считать, что 30 наблюдений хватит всегда.</strong> «Правило 30» из учебников годится для почти симметричных величин. Для выручки с 95% нулей и тридцати тысяч может оказаться мало — смотрите на асимметрию.</li>
+<li><strong>Применять к зависимым наблюдениям.</strong> Если единица анализа — сессия или заказ, а рандомизация по пользователям, наблюдения зависимы и стандартная ошибка будет занижена. Агрегируйте до пользователя или используйте <a class="ref" href="/experiments/analysis/delta-method/">Дельта-метод</a>.</li>
+<li><strong>Распространять ЦПТ на медиану и перцентили.</strong> Теорема про суммы и средние. Для квантилей нужны свои формулы или <a class="ref" href="/stats/estimation/bootstrap/">бутстрап</a>.</li>
+<li><strong>Игнорировать выбросы.</strong> Один покупатель на 2 млн ₽ раздувает и дисперсию, и асимметрию, отодвигая нормальность на сотни тысяч наблюдений. Ограничение метрики сверху заранее (см. <a class="ref" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a>) резко ускоряет сходимость.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<div class="table"><table>
+<thead><tr><th>Ситуация</th><th>Что взять</th></tr></thead>
+<tbody>
+<tr><td>Выборка мала для асимметрии метрики</td><td><a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a> или <a class="ref" href="/stats/tests/mann-whitney/">Критерий Манна–Уитни</a></td></tr>
+<tr><td>Сильные выбросы</td><td>Винзоризация, см. <a class="ref" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a></td></tr>
+<tr><td>Ratio-метрика (CTR, средний чек по заказам)</td><td><a class="ref" href="/experiments/analysis/delta-method/">Дельта-метод</a></td></tr>
+<tr><td>Нужен вывод о медиане или перцентиле</td><td><a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a></td></tr>
+<tr><td>Нужна только сходимость среднего к истине, без формы распределения</td><td><span class="ref ref--planned" title="Страница в планах">Закон больших чисел</span></td></tr>
+</tbody>
+</table></div>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Wasserman L. All of Statistics: A Concise Course in Statistical Inference. Springer, 2004. Глава 5.</li>
+<li>Kohavi R., Deng A., Longbotham R., Xu Y. <a href="https://doi.org/10.1145/2623330.2623341" target="_blank" rel="noopener noreferrer">Seven Rules of Thumb for Web Site Experimenters</a>. KDD, 2014.</li>
+<li>Kohavi R., Tang D., Xu Y. Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing. Cambridge University Press, 2020.</li>
+<li>Boos D. D., Hughes-Oliver J. M. How Large Does n Have to Be for Z and t Intervals? The American Statistician, 2000.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/stats/tests/t-test/">t-критерий Стьюдента</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/estimation/confidence-interval/">Доверительный интервал</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/stats/anova/one-way/">Однофакторный ANOVA</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Python</span><span class="chip">PostgreSQL</span><span class="chip chip--tag">#probability</span><span class="chip chip--tag">#ab-testing</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-02">2 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/math/limit-theorems/clt.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D1%82%D0%B5%D0%BE%D1%80%D0%B5%D0%BC%D0%B0%C2%BB&amp;page=https%3A//anltx.xyz/math/limit-theorems/clt/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="math/limit-theorems/clt"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

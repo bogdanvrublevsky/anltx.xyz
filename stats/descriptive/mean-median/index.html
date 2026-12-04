@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Среднее и медиана — ANLTX</title>
+    <meta name="description" content="Почему средняя зарплата почти всегда выше типичной и какую меру центра выбирать">
+<link rel="canonical" href="https://anltx.xyz/stats/descriptive/mean-median/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Среднее и медиана — ANLTX">
+<meta property="og:description" content="Почему средняя зарплата почти всегда выше типичной и какую меру центра выбирать">
+<meta property="og:url" content="https://anltx.xyz/stats/descriptive/mean-median/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/stats.js" defer></script>
+    <script src="/js/mean-median.js" defer></script>
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--lesson">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/stats/">Статистика</a><span class="breadcrumbs__sep">/</span><a href="/stats/descriptive/">Описательная статистика</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--lesson">Урок</span><span class="badge badge--level">Базовый</span><span class="badge badge--interactive">Интерактив</span></div>
+        <h1 class="article__title">Среднее и медиана</h1>
+        <p class="article__lead">Почему средняя зарплата почти всегда выше типичной и какую меру центра выбирать</p>
+        <p class="article__aliases">Также: mean, median, среднее арифметическое, мера центральной тенденции</p>
+    </header>
+    
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#история">История</a></li><li><a href="#интерактив">Интерактив</a></li><li><a href="#что-это-значит">Что это значит</a></li><li><a href="#где-это-встречается">Где это встречается</a></li><li><a href="#определения">Определения</a></li><li><a href="#см-также">См. также</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="история"><a class="anchor" href="#история">История</a></h2>
+<p>В небольшой студии работают девять человек с зарплатами от 62 до 96 тысяч рублей и директор, который получает 800 тысяч. Отдел кадров пишет в вакансии: «средняя зарплата в компании — 150 тысяч». Формально правда. Но кандидат, который поверит этой цифре, будет разочарован: <strong>никто</strong>, кроме директора, столько не получает.</p>
+<p>Как одно число может быть правдой и при этом вводить в заблуждение?</p>
+<h2 id="интерактив"><a class="anchor" href="#интерактив">Интерактив</a></h2>
+<p>Двигайте ползунок — меняйте зарплату директора — и следите за двумя линиями. Наведите курсор на точку, чтобы увидеть зарплату.</p>
+<div class="widget" data-widget="mean-median"></div>
+<h2 id="что-это-значит"><a class="anchor" href="#что-это-значит">Что это значит</a></h2>
+<p><strong>Среднее</strong> складывает все значения и делит на их число. Каждое значение «тянет» среднее к себе с силой, пропорциональной своему размеру. Один директор с зарплатой в 3 миллиона перетягивает среднее выше, чем все девять сотрудников вместе.</p>
+<p><strong>Медиана</strong> — значение посередине упорядоченного списка. Ей важен только порядок, а не величина: сколько бы ни получал директор, он остаётся «самым правым», и медиана не сдвигается.</p>
+<p>Поэтому:</p>
+<ul>
+<li>когда распределение симметрично, среднее и медиана почти совпадают;</li>
+<li>когда у распределения длинный правый хвост (зарплаты, чеки, время на сайте), среднее уходит вправо от медианы, и большинство значений оказываются <strong>ниже среднего</strong>.</li>
+</ul>
+<h2 id="где-это-встречается"><a class="anchor" href="#где-это-встречается">Где это встречается</a></h2>
+<ul>
+<li><strong>Чек и выручка.</strong> Средний чек интернет-магазина почти всегда выше медианного: несколько крупных заказов тянут среднее вверх.</li>
+<li><strong>Время на странице.</strong> Пара вкладок, забытых на ночь, превращает «среднее время» в бессмыслицу.</li>
+<li><strong>A/B-тесты.</strong> Бизнесу обычно важна <em>сумма</em> денег, а значит среднее. Но среднее чувствительно к выбросам, и один кит может «выиграть» тест в одиночку. Поэтому выбросы ограничивают заранее (<a class="ref" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a>).</li>
+<li><strong>Новости.</strong> «Средняя зарплата в регионе» почти всегда выше той, что получает типичный житель. Росстат публикует и медианную зарплату — она заметно ниже.</li>
+</ul>
+<h2 id="определения"><a class="anchor" href="#определения">Определения</a></h2>
+<aside class="callout callout--definition"><p class="callout__title">Среднее арифметическое</p>
+<div class="math math--block">\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i</div>
+<p>По-простому: «если бы все получали поровну, сколько получил бы каждый».</p>
+</aside>
+<aside class="callout callout--definition"><p class="callout__title">Медиана</p>
+<p>Значение, которое делит упорядоченную выборку пополам: половина значений не больше него, половина — не меньше. При чётном <span class="math">n</span> — среднее двух центральных значений.</p>
+<p>По-простому: «сколько получает человек ровно посередине очереди».</p>
+</aside>
+<p>Какую меру выбрать:</p>
+<div class="table"><table>
+<thead><tr><th>Вопрос</th><th>Мера</th></tr></thead>
+<tbody>
+<tr><td>Сколько денег всего, в пересчёте на одного?</td><td>Среднее</td></tr>
+<tr><td>Каков типичный случай?</td><td>Медиана</td></tr>
+<tr><td>Как устроен хвост?</td><td><a class="ref" href="/stats/descriptive/percentiles/">Перцентили</a>: 90-й, 99-й</td></tr>
+</tbody>
+</table></div>
+<h2 id="см-также"><a class="anchor" href="#см-также">См. также</a></h2>
+<p>Медиана — частный случай перцентиля (50-й). Следующий шаг — <a class="ref" href="/stats/descriptive/percentiles/">Квантили и перцентили</a> и <a class="ref" href="/stats/descriptive/skewness/">асимметрия распределения</a>. А если нужно сравнить медианы в A/B-тесте, понадобится <a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a>.</p>
+        </div>
+    </div>
+    
+    <nav class="pager"><span class="pager__count">Урок 1 из 1</span><span></span><span></span></nav>
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/stats/descriptive/skewness/">Асимметрия и тяжёлые хвосты</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/descriptive/outliers/">Выбросы и что с ними делать</a><span class="badge badge--guide">Гайд</span></li><li><a class="ref" href="/stats/descriptive/percentiles/">Квантили и перцентили</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/tests/mann-whitney/">Критерий Манна–Уитни</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/math/distributions/lognormal/">Лог-нормальное распределение</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/domains/product/">Продуктовая аналитика</a><span class="badge badge--guide">Гайд</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><span class="chip chip--tag">#descriptive</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-11-27">27 ноября 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/stats/descriptive/mean-median.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%A1%D1%80%D0%B5%D0%B4%D0%BD%D0%B5%D0%B5%20%D0%B8%20%D0%BC%D0%B5%D0%B4%D0%B8%D0%B0%D0%BD%D0%B0%C2%BB&amp;page=https%3A//anltx.xyz/stats/descriptive/mean-median/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="stats/descriptive/mean-median"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

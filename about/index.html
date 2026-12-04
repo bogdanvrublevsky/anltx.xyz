@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Как устроен справочник — ANLTX</title>
+    <meta name="description" content="Типы страниц, связи между ними и как найти нужное за минуту">
+<link rel="canonical" href="https://anltx.xyz/about/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Как устроен справочник — ANLTX">
+<meta property="og:description" content="Типы страниц, связи между ними и как найти нужное за минуту">
+<meta property="og:url" content="https://anltx.xyz/about/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--guide">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--guide">Гайд</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Как устроен справочник</h1>
+        <p class="article__lead">Типы страниц, связи между ними и как найти нужное за минуту</p>
+        <p class="article__aliases">Также: о проекте, навигация, как читать</p>
+    </header>
+    
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#зачем-этот-сайт">Зачем этот сайт</a></li><li><a href="#типы-страниц">Типы страниц</a></li><li><a href="#связи-между-страницами">Связи между страницами</a></li><li><a href="#как-найти-нужное">Как найти нужное</a></li><li><a href="#уровни-сложности">Уровни сложности</a></li><li><a href="#нашли-ошибку-или-хотите-помочь">Нашли ошибку или хотите помочь?</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="зачем-этот-сайт"><a class="anchor" href="#зачем-этот-сайт">Зачем этот сайт</a></h2>
+<p>ANLTX — справочник для аналитиков: здесь собраны материалы по статистике, экспериментам, метрикам, SQL и инструментам с примерами из практики. Его можно читать последовательно или открывать отдельные страницы под конкретную задачу.</p>
+<h2 id="типы-страниц"><a class="anchor" href="#типы-страниц">Типы страниц</a></h2>
+<p>У каждой страницы есть тип — он виден в цветной метке под заголовком и определяет, как страница устроена.</p>
+<div class="table"><table>
+<thead><tr><th>Тип</th><th>Что это</th><th>Когда открывать</th></tr></thead>
+<tbody>
+<tr><td>Урок</td><td>Объясняет интуицию через историю и интерактив</td><td>Хотите понять, <strong>почему</strong> это работает</td></tr>
+<tr><td>Справочник</td><td>Одно понятие, метод или тест по единому шаблону: кратко, допущения, формула, пример, ошибки</td><td>Нужно быстро вспомнить и применить</td></tr>
+<tr><td>Гайд</td><td>Тема целиком, шаг за шагом</td><td>Делаете что-то впервые</td></tr>
+<tr><td>Рецепт</td><td>Решение конкретной задачи с готовым кодом</td><td>Нужно «просто посчитать»</td></tr>
+<tr><td>Шпаргалка</td><td>Схема выбора или таблица на одном экране</td><td>Нужно быстро принять решение</td></tr>
+<tr><td>Карточка метрики</td><td>Определение, формула, SQL и контрметрики</td><td>Считаете или обсуждаете метрику</td></tr>
+</tbody>
+</table></div>
+<h2 id="связи-между-страницами"><a class="anchor" href="#связи-между-страницами">Связи между страницами</a></h2>
+<p>Справочник связан ссылками между темами. На страницах могут быть блоки:</p>
+<ul>
+<li><strong>«Что нужно знать заранее»</strong> — страницы, без которых эта будет непонятна. Если что-то в них незнакомо, начните с них.</li>
+<li><strong>«Куда двигаться дальше»</strong> — темы, для изучения которых пригодится текущая страница.</li>
+<li><strong>«Смотрите также»</strong> — связанные материалы.</li>
+</ul>
+<p>Серые подчёркнутые ссылки ведут на темы, которые <strong>ещё в планах</strong>. Число рядом с запланированной темой на странице раздела показывает, сколько страниц уже на неё ссылаются: так видно, что писать в первую очередь.</p>
+<h2 id="как-найти-нужное"><a class="anchor" href="#как-найти-нужное">Как найти нужное</a></h2>
+<ul>
+<li><strong>Поиск</strong> вверху страницы (клавиша <code>/</code>) понимает русские и английские названия: «p-value», «удержание», «retention».</li>
+<li><strong><a class="ref" href="/glossary/">Глоссарий</a></strong> — короткие определения терминов с фильтром по категориям.</li>
+<li><strong>Разделы</strong> на главной — если хочется пройти тему целиком.</li>
+<li><strong><a class="ref" href="/domains/">Области аналитики</a></strong> — маршруты по справочнику для конкретной работы: продуктовой, маркетинговой, финансовой.</li>
+</ul>
+<h2 id="уровни-сложности"><a class="anchor" href="#уровни-сложности">Уровни сложности</a></h2>
+<ul>
+<li><strong>Базовый</strong> — достаточно школьной математики.</li>
+<li><strong>Средний</strong> — пригодится базовая статистика из соседних страниц.</li>
+<li><strong>Продвинутый</strong> — для тех, кто уже проводит эксперименты и хочет делать это лучше.</li>
+</ul>
+<h2 id="нашли-ошибку-или-хотите-помочь"><a class="anchor" href="#нашли-ошибку-или-хотите-помочь">Нашли ошибку или хотите помочь?</a></h2>
+<ul>
+<li><strong>Выделите фрагмент</strong> текста и нажмите «Предложить правку»: откроется issue на GitHub, где уже есть страница и цитата.</li>
+<li><strong>Внизу каждой страницы</strong> есть ссылки «Сообщить об ошибке» и «Редактировать», а под ними обсуждение, где можно задать вопрос или поспорить.</li>
+<li><strong>Не хватает темы</strong> — предложите её через <a href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=topic.yml" target="_blank" rel="noopener noreferrer">issue на GitHub</a>.</li>
+</ul>
+<p>Как написать страницу целиком, описано в <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">руководстве для участников</a>.</p>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        
+    </div>
+    <footer class="article__footer">
+        <div class="article__meta"><span>Обновлено <time datetime="2026-12-04">4 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/about.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%9A%D0%B0%D0%BA%20%D1%83%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BD%20%D1%81%D0%BF%D1%80%D0%B0%D0%B2%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%C2%BB&amp;page=https%3A//anltx.xyz/about/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="about"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

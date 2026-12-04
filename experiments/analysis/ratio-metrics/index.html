@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Ratio-метрики — ANLTX</title>
+    <meta name="description" content="Почему CTR, средний чек и другие отношения нельзя сравнивать обычным t-тестом и какие есть правильные способы">
+<link rel="canonical" href="https://anltx.xyz/experiments/analysis/ratio-metrics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Ratio-метрики — ANLTX">
+<meta property="og:description" content="Почему CTR, средний чек и другие отношения нельзя сравнивать обычным t-тестом и какие есть правильные способы">
+<meta property="og:url" content="https://anltx.xyz/experiments/analysis/ratio-metrics/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/math.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--reference">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/experiments/">Эксперименты и причинность</a><span class="breadcrumbs__sep">/</span><a href="/experiments/analysis/">Анализ результатов</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--reference">Справочник</span><span class="badge badge--level">Средний</span></div>
+        <h1 class="article__title">Ratio-метрики</h1>
+        <p class="article__lead">Почему CTR, средний чек и другие отношения нельзя сравнивать обычным t-тестом и какие есть правильные способы</p>
+        <p class="article__aliases">Также: ratio metrics, метрики-отношения, отношение сумм, CTR, средний чек, единица анализа, unit of analysis</p>
+    </header>
+    <section class="refs refs--before"><h2 class="refs__title">Что нужно знать заранее</h2><ul><li><a class="ref" href="/stats/tests/t-test/">t-критерий Стьюдента</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/stats/estimation/confidence-interval/">Доверительный интервал</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#кратко">Кратко</a></li><li><a href="#допущения">Допущения</a></li><li><a href="#формула">Формула</a></li><li><a href="#пример">Пример</a></li><li><a href="#типичные-ошибки">Типичные ошибки</a></li><li><a href="#когда-выбрать-другое">Когда выбрать другое</a></li><li><a href="#источники">Источники</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="кратко"><a class="anchor" href="#кратко">Кратко</a></h2>
+<p><strong>Ratio-метрика</strong> — отношение двух сумм, у которых знаменатель сам случаен:</p>
+<div class="table"><table>
+<thead><tr><th>Метрика</th><th>Числитель</th><th>Знаменатель</th></tr></thead>
+<tbody>
+<tr><td>CTR</td><td>клики</td><td>показы</td></tr>
+<tr><td>Средний чек</td><td>выручка</td><td>заказы</td></tr>
+<tr><td>Глубина просмотра</td><td>просмотры страниц</td><td>сессии</td></tr>
+<tr><td>Доля отмен</td><td>отменённые заказы</td><td>все заказы</td></tr>
+</tbody>
+</table></div>
+<p>В A/B-тесте рандомизируют <strong>пользователей</strong>, а знаменатель считают в <strong>событиях</strong>. У одного пользователя десятки показов и несколько заказов, и они похожи друг на друга. Если считать каждый показ независимым наблюдением, стандартная ошибка получается заниженной, и тест «находит» эффекты, которых нет.</p>
+<h2 id="допущения"><a class="anchor" href="#допущения">Допущения</a></h2>
+<ul>
+<li>Единица рандомизации — пользователь (или устройство, или магазин), а знаменатель метрики — более мелкие события.</li>
+<li>Пользователи независимы между собой; события одного пользователя — нет.</li>
+<li>Знаменатель у большинства пользователей ненулевой, и в среднем далёк от нуля.</li>
+</ul>
+<h2 id="формула"><a class="anchor" href="#формула">Формула</a></h2>
+<p>Метрика считается как отношение сумм по всем пользователям группы:</p>
+<div class="math math--block">R = \frac{\sum_i Y_i}{\sum_i X_i} = \frac{\bar{Y}}{\bar{X}}</div>
+<p>где <span class="math">Y_i</span> и <span class="math">X_i</span> — числитель и знаменатель <strong>пользователя</strong> <span class="math">i</span> (его клики и показы). Это не то же самое, что среднее из пользовательских отношений <span class="math">\frac{1}{n}\sum_i Y_i / X_i</span>.</p>
+<p>Четыре пользователя:</p>
+<div class="table"><table>
+<thead><tr><th>Пользователь</th><th>Клики</th><th>Показы</th><th>CTR пользователя</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>2</td><td>50%</td></tr>
+<tr><td>2</td><td>0</td><td>10</td><td>0%</td></tr>
+<tr><td>3</td><td>3</td><td>100</td><td>3%</td></tr>
+<tr><td>4</td><td>1</td><td>8</td><td>12,5%</td></tr>
+</tbody>
+</table></div>
+<p>Отношение сумм: <span class="math">5 / 120 \approx 4{,}2\%</span> — доля кликнутых показов. Среднее из CTR пользователей: <span class="math">(50 + 0 + 3 + 12{,}5) / 4 \approx 16{,}4\%</span> — типичный CTR пользователя, где первый с двумя показами весит столько же, сколько третий со ста. Обе метрики законны, но отвечают на разные вопросы. Выберите одну до теста.</p>
+<p>Для отношения сумм есть три корректных способа посчитать дисперсию:</p>
+<ol>
+<li><a class="ref" href="/experiments/analysis/delta-method/">Дельта-метод</a> — формула через средние, дисперсии и ковариацию <span class="math">Y_i</span> и <span class="math">X_i</span>.</li>
+<li><strong>Линеаризация</strong> — перейти к пользовательской метрике <span class="math">L_i = Y_i - R_A X_i</span>, где <span class="math">R_A</span> — отношение в контроле, и сравнить средние <span class="math">L</span> обычным <a class="ref" href="/stats/tests/t-test/">t-тестом</a>. Результат совпадает с дельта-методом, а к <span class="math">L</span> можно применить <a class="ref" href="/experiments/variance-reduction/cuped/">CUPED</a>.</li>
+<li><a class="ref" href="/stats/estimation/bootstrap/">Бутстреп</a> <strong>по пользователям</strong> — пересэмплировать пользователей целиком, вместе со всеми их событиями.</li>
+</ol>
+<h2 id="пример"><a class="anchor" href="#пример">Пример</a></h2>
+<p>Симуляция A/A-теста: по 2000 пользователей в группе, у каждого свой «настоящий» CTR и случайное число показов (в среднем 20). Разницы между группами нет, значит, доля «значимых» результатов должна быть 5%.</p>
+<div class="table"><table>
+<thead><tr><th>Способ</th><th>Доля ложных побед на 2000 A/A-тестах</th></tr></thead>
+<tbody>
+<tr><td>z-тест для долей по показам</td><td>28%</td></tr>
+<tr><td>Дельта-метод</td><td>5%</td></tr>
+</tbody>
+</table></div>
+<p>Наивный тест ошибается в пять с лишним раз чаще, чем обещает. Чем сильнее отличаются пользователи и чем больше у них событий, тем хуже.</p>
+<p>Линеаризация в SQL: после неё подойдёт любой тест для средних.</p>
+<pre class="code"><code class="language-sql"><span class="hljs-keyword">WITH</span> per_user <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> variant, user_id, <span class="hljs-built_in">SUM</span>(clicks) <span class="hljs-keyword">AS</span> y, <span class="hljs-built_in">SUM</span>(views) <span class="hljs-keyword">AS</span> x
+    <span class="hljs-keyword">FROM</span> recommendation_events
+    <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> variant, user_id
+),
+control <span class="hljs-keyword">AS</span> (
+    <span class="hljs-keyword">SELECT</span> <span class="hljs-built_in">SUM</span>(y) <span class="hljs-operator">*</span> <span class="hljs-number">1.0</span> <span class="hljs-operator">/</span> <span class="hljs-built_in">SUM</span>(x) <span class="hljs-keyword">AS</span> ratio
+    <span class="hljs-keyword">FROM</span> per_user
+    <span class="hljs-keyword">WHERE</span> variant <span class="hljs-operator">=</span> <span class="hljs-string">'A'</span>
+)
+<span class="hljs-keyword">SELECT</span>
+    p.variant,
+    <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> users,
+    <span class="hljs-built_in">AVG</span>(p.y <span class="hljs-operator">-</span> c.ratio <span class="hljs-operator">*</span> p.x) <span class="hljs-keyword">AS</span> linearized_mean,
+    <span class="hljs-built_in">VAR_SAMP</span>(p.y <span class="hljs-operator">-</span> c.ratio <span class="hljs-operator">*</span> p.x) <span class="hljs-keyword">AS</span> linearized_variance
+<span class="hljs-keyword">FROM</span> per_user p
+<span class="hljs-keyword">CROSS</span> <span class="hljs-keyword">JOIN</span> control c
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> p.variant;</code></pre>
+<pre class="code"><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> scipy <span class="hljs-keyword">import</span> stats
+
+<span class="hljs-keyword">def</span> <span class="hljs-built_in">linearized_test</span>(clicks_a, views_a, clicks_b, views_b):
+    ratio_a <span class="hljs-operator">=</span> clicks_a.<span class="hljs-built_in">sum</span>() <span class="hljs-operator">/</span> views_a.<span class="hljs-built_in">sum</span>()
+    linear_a <span class="hljs-operator">=</span> clicks_a <span class="hljs-operator">-</span> ratio_a <span class="hljs-operator">*</span> views_a
+    linear_b <span class="hljs-operator">=</span> clicks_b <span class="hljs-operator">-</span> ratio_a <span class="hljs-operator">*</span> views_b
+    <span class="hljs-keyword">return</span> stats.<span class="hljs-built_in">ttest_ind</span>(linear_b, linear_a, equal_var<span class="hljs-operator">=</span><span class="hljs-keyword">False</span>)</code></pre>
+<p>Разница средних <span class="math">L</span>, делённая на среднее число показов в тесте, приблизительно равна разнице CTR.</p>
+<h2 id="типичные-ошибки"><a class="anchor" href="#типичные-ошибки">Типичные ошибки</a></h2>
+<ul>
+<li><strong>Тест по событиям.</strong> t-тест или z-тест по показам, заказам, сессиям — самая частая причина «прокрасившихся» A/A-тестов.</li>
+<li><strong>Подмена метрики.</strong> Посчитали дисперсию для среднего из пользовательских CTR, а в отчёт написали отношение сумм.</li>
+<li><strong>Пользователи с нулевым знаменателем.</strong> Для отношения сумм они просто не добавляют ничего; для среднего из отношений их надо исключить, и тогда группы могут оказаться несравнимыми, если вариант влияет на то, кто вообще увидел показ.</li>
+<li><strong>Эффект в знаменателе.</strong> Если новая версия меняет число показов, CTR может вырасти, даже когда кликов не прибавилось. Смотрите на числитель и знаменатель по отдельности, как на <span class="ref ref--planned" title="Страница в планах">контрольные метрики</span>.</li>
+</ul>
+<h2 id="когда-выбрать-другое"><a class="anchor" href="#когда-выбрать-другое">Когда выбрать другое</a></h2>
+<ul>
+<li>Метрика — среднее по пользователю (выручка на пользователя, конверсия пользователя) — это не ratio, хватит <a class="ref" href="/stats/tests/t-test/">t-критерий Стьюдента</a> или <a class="ref" href="/stats/tests/z-test-proportions/">z-тест для долей</a>.</li>
+<li>Медиана чека, перцентили, сложные формулы — <a class="ref" href="/stats/estimation/bootstrap/">бутстреп</a>.</li>
+<li>Пользователей миллионы, а считать надо быстро — <span class="ref ref--planned" title="Страница в планах">бакетизация</span>.</li>
+</ul>
+<h2 id="источники"><a class="anchor" href="#источники">Источники</a></h2>
+<ul>
+<li>Deng A., Knoblich U., Lu J. <a href="https://doi.org/10.1145/3219819.3219919" target="_blank" rel="noopener noreferrer">Applying the Delta Method in Metric Analytics: A Practical Guide with Novel Ideas</a>. KDD, 2018.</li>
+<li>Budylin R., Drutsa A., Katsev I., Tsoy V. <a href="https://doi.org/10.1145/3159652.3159699" target="_blank" rel="noopener noreferrer">Consistent Transformation of Ratio Metrics for Efficient Online Controlled Experiments</a>. WSDM, 2018.</li>
+<li>Kohavi R., Tang D., Xu Y. <em>Trustworthy Online Controlled Experiments</em>. Cambridge University Press, 2020.</li>
+</ul>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        <section class="refs refs--after"><h2 class="refs__title">Куда двигаться дальше</h2><ul><li><a class="ref" href="/experiments/analysis/delta-method/">Дельта-метод</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><span class="ref ref--planned" title="Страница в планах">Средний чек (AOV)</span><span class="badge badge--planned">в планах</span></li><li><a class="ref" href="/stats/anova/one-way/">Однофакторный ANOVA</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><a class="chip" href="/domains/product/">Продуктовая</a><span class="chip">Маркетинговая</span><span class="chip">Веб-аналитика</span><span class="chip">Python</span><span class="chip">PostgreSQL</span><span class="chip chip--tag">#ab-testing</span><span class="chip chip--tag">#ratio-metrics</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-02">2 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/experiments/analysis/ratio-metrics.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%ABRatio-%D0%BC%D0%B5%D1%82%D1%80%D0%B8%D0%BA%D0%B8%C2%BB&amp;page=https%3A//anltx.xyz/experiments/analysis/ratio-metrics/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="experiments/analysis/ratio-metrics"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>

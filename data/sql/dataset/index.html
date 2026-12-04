@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/fav-white.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="alternate" type="application/atom+xml" title="ANLTX" href="/feed.xml">
+    <title>Учебный датасет — ANLTX</title>
+    <meta name="description" content="Данные вымышленного интернет-магазина «Корзинка», на которых построены SQL-примеры справочника, — схема, таблицы и что в них спрятано">
+<link rel="canonical" href="https://anltx.xyz/data/sql/dataset/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANLTX">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Учебный датасет — ANLTX">
+<meta property="og:description" content="Данные вымышленного интернет-магазина «Корзинка», на которых построены SQL-примеры справочника, — схема, таблицы и что в них спрятано">
+<meta property="og:url" content="https://anltx.xyz/data/sql/dataset/">
+<meta name="twitter:card" content="summary">
+
+    <script src="/js/search.js" defer></script>
+    <script>(function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' }); var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', 'GTM-K9R6XK6R');</script>
+
+    <script src="/js/diagram.js" defer></script>
+</head>
+
+<body class="wrapper">
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="site-header__home" href="/" aria-label="На главную"><span class="header-logo">ANLTX</span>
+</a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="/#map" class="site-nav__link">Разделы</a>
+                <a href="/cheatsheets/" class="site-nav__link">Шпаргалки</a>
+                <a href="/glossary/" class="site-nav__link">Глоссарий</a>
+            </nav>
+            <div class="site-header__dock" data-search-dock>
+                <div class="search" data-search>
+                    <input class="search__input" type="search" placeholder="Поиск: p-value, retention…" aria-label="Поиск по справочнику" autocomplete="off" data-search-input>
+                    <kbd class="search__key" aria-hidden="true">/</kbd>
+                    <ul class="search__results" data-search-results hidden></ul>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+
+<article class="article article--cheatsheet">
+    <nav class="breadcrumbs" aria-label="Навигация"><a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/data/">Работа с данными</a><span class="breadcrumbs__sep">/</span><a href="/data/sql/">SQL</a></nav>
+    <header class="article__header">
+        <div class="badges"><span class="badge badge--cheatsheet">Шпаргалка</span><span class="badge badge--level">Базовый</span></div>
+        <h1 class="article__title">Учебный датасет</h1>
+        <p class="article__lead">Данные вымышленного интернет-магазина «Корзинка», на которых построены SQL-примеры справочника, — схема, таблицы и что в них спрятано</p>
+        <p class="article__aliases">Также: датасет, учебные данные, dataset, sample data, Корзинка, схема данных, таблицы примеров</p>
+    </header>
+    
+    
+    <div class="article__layout">
+        <nav class="toc" aria-label="Содержание"><p class="toc__title">Содержание</p><ol><li><a href="#схема">Схема</a></li><li><a href="#таблица">Таблица</a></li><li><a href="#что-есть-в-данных">Что есть в данных</a></li><li><a href="#как-развернуть-у-себя">Как развернуть у себя</a></li></ol></nav>
+        <div class="article__body prose">
+            <h2 id="схема"><a class="anchor" href="#схема">Схема</a></h2>
+<p><strong>«Корзинка»</strong> — вымышленный интернет-магазин товаров для дома и электроники. У него есть сайт, приложения на iOS и Android, подписка «Корзинка Плюс» с бесплатной доставкой, платная реклама и постоянные A/B-тесты. Данные охватывают ровно год: с 1 декабря 2025 по 30 ноября 2026. «Сегодня» во всех примерах — <code>DATE '2026-12-01'</code>.</p>
+<p>SQL-примеры справочника написаны для PostgreSQL и выполняются на этих данных. Все значения в таблицах — на английском, как в настоящих хранилищах: статусы, платформы, названия событий и товаров.</p>
+<pre class="mermaid">erDiagram
+    campaigns ||--o{ users : "привела"
+    campaigns ||--o{ marketing_spend : "расход по дням"
+    users ||--o{ orders : "оформил"
+    orders ||--|{ order_items : "состоит из"
+    products ||--o{ order_items : "в заказе"
+    categories ||--o{ products : "содержит"
+    categories ||--o{ categories : "вложена в"
+    users ||--o{ subscriptions : "оформил"
+    subscriptions ||--o{ payments : "списания"
+    users ||--o{ events : "совершил"
+    users ||--o{ page_loads : "загрузил"
+    experiments ||--o{ experiment_assignments : "распределил"
+    users ||--o{ experiment_assignments : "попал в"</pre>
+<h2 id="таблица"><a class="anchor" href="#таблица">Таблица</a></h2>
+<div class="table"><table>
+<thead><tr><th>Таблица</th><th>Строк</th><th>Что в ней</th></tr></thead>
+<tbody>
+<tr><td><code>users</code></td><td>15 000</td><td>регистрации</td></tr>
+<tr><td><code>campaigns</code></td><td>26</td><td>рекламные кампании</td></tr>
+<tr><td><code>marketing_spend</code></td><td>≈ 1 100</td><td>расход на кампании по дням</td></tr>
+<tr><td><code>categories</code></td><td>36</td><td>дерево категорий в три уровня</td></tr>
+<tr><td><code>products</code></td><td>1 500</td><td>каталог</td></tr>
+<tr><td><code>orders</code></td><td>≈ 8 300</td><td>заказы</td></tr>
+<tr><td><code>order_items</code></td><td>≈ 20 000</td><td>позиции заказов</td></tr>
+<tr><td><code>subscriptions</code></td><td>≈ 750</td><td>подписки «Корзинка Плюс»</td></tr>
+<tr><td><code>payments</code></td><td>≈ 2 600</td><td>списания за подписку</td></tr>
+<tr><td><code>events</code></td><td>≈ 600 000</td><td>продуктовые события</td></tr>
+<tr><td><code>page_loads</code></td><td>≈ 95 000</td><td>время загрузки страниц</td></tr>
+<tr><td><code>experiments</code></td><td>6</td><td>A/B-тесты</td></tr>
+<tr><td><code>experiment_assignments</code></td><td>≈ 37 000</td><td>кто в какой вариант попал</td></tr>
+<tr><td><code>events_raw</code></td><td>≈ 18 000</td><td>неделя «сырых» событий до очистки</td></tr>
+</tbody>
+</table></div>
+<h3 id="users"><a class="anchor" href="#users">users</a></h3>
+<div class="table"><table>
+<thead><tr><th>Колонка</th><th>Тип</th><th>Что это</th></tr></thead>
+<tbody>
+<tr><td><code>user_id</code></td><td>int</td><td>ключ</td></tr>
+<tr><td><code>registered_at</code></td><td>timestamp</td><td>момент регистрации</td></tr>
+<tr><td><code>platform</code></td><td>text</td><td>где зарегистрировался: <code>web</code>, <code>ios</code>, <code>android</code></td></tr>
+<tr><td><code>city</code></td><td>text</td><td><code>Moscow</code>, <code>Saint Petersburg</code>, ещё шесть городов или <code>other</code></td></tr>
+<tr><td><code>channel</code></td><td>text</td><td>канал привлечения: <code>organic</code>, <code>paid_search</code>, <code>social</code>, <code>referral</code>, <code>email</code></td></tr>
+<tr><td><code>campaign_id</code></td><td>int</td><td>кампания, если пришёл из платного канала, иначе <code>NULL</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="orders-и-order-items"><a class="anchor" href="#orders-и-order-items">orders и order_items</a></h3>
+<div class="table"><table>
+<thead><tr><th>Колонка</th><th>Тип</th><th>Что это</th></tr></thead>
+<tbody>
+<tr><td><code>order_id</code></td><td>int</td><td>ключ</td></tr>
+<tr><td><code>user_id</code></td><td>int</td><td>покупатель</td></tr>
+<tr><td><code>created_at</code></td><td>timestamp</td><td>момент оформления</td></tr>
+<tr><td><code>platform</code></td><td>text</td><td>откуда оформлен заказ</td></tr>
+<tr><td><code>status</code></td><td>text</td><td><code>completed</code>, <code>cancelled</code> или <code>returned</code></td></tr>
+<tr><td><code>revenue</code></td><td>numeric</td><td>стоимость товаров после скидки, ₽</td></tr>
+<tr><td><code>cost</code></td><td>numeric</td><td>себестоимость товаров, ₽</td></tr>
+<tr><td><code>delivery_fee</code></td><td>numeric</td><td>плата за доставку; 0 для подписчиков и заказов выше порога</td></tr>
+<tr><td><code>promo_code</code></td><td>text</td><td>промокод или <code>NULL</code></td></tr>
+</tbody>
+</table></div>
+<p><code>order_items</code>: <code>order_id</code>, <code>product_id</code>, <code>quantity</code>, <code>price</code> — цена товара по каталогу.</p>
+<p>Почти все денежные метрики считают только по <code>status = 'completed'</code>.</p>
+<h3 id="categories-и-products"><a class="anchor" href="#categories-и-products">categories и products</a></h3>
+<p><code>categories</code>: <code>category_id</code>, <code>parent_id</code> (<code>NULL</code> у корневых), <code>name</code>. Корни — <code>Electronics</code>, <code>Home</code>, <code>Garden</code>, <code>Kids</code>.</p>
+<p><code>products</code>: <code>product_id</code>, <code>category_id</code> (всегда лист дерева), <code>name</code>, <code>price</code>, <code>cost</code>.</p>
+<h3 id="subscriptions-и-payments"><a class="anchor" href="#subscriptions-и-payments">subscriptions и payments</a></h3>
+<p><code>subscriptions</code>: <code>subscription_id</code>, <code>user_id</code>, <code>plan</code> (<code>monthly</code> за 299 ₽ или <code>yearly</code> за 2 990 ₽), <code>started_at</code>, <code>cancelled_at</code> (<code>NULL</code>, если подписка активна).</p>
+<p><code>payments</code>: <code>payment_id</code>, <code>subscription_id</code>, <code>user_id</code>, <code>paid_at</code>, <code>amount</code>.</p>
+<h3 id="events"><a class="anchor" href="#events">events</a></h3>
+<div class="table"><table>
+<thead><tr><th>Колонка</th><th>Тип</th><th>Что это</th></tr></thead>
+<tbody>
+<tr><td><code>event_id</code></td><td>bigint</td><td>ключ</td></tr>
+<tr><td><code>user_id</code></td><td>int</td><td>пользователь</td></tr>
+<tr><td><code>session_id</code></td><td>bigint</td><td>сессия</td></tr>
+<tr><td><code>event_at</code></td><td>timestamp</td><td>момент события</td></tr>
+<tr><td><code>event_name</code></td><td>text</td><td><code>session_start</code>, <code>product_view</code>, <code>recommendation_view</code>, <code>recommendation_click</code>, <code>add_to_cart</code>, <code>checkout_start</code>, <code>purchase</code></td></tr>
+<tr><td><code>platform</code></td><td>text</td><td>платформа</td></tr>
+<tr><td><code>product_id</code></td><td>int</td><td>товар, если событие о товаре</td></tr>
+</tbody>
+</table></div>
+<p>Каждой покупке соответствует событие <code>purchase</code> в момент оформления заказа.</p>
+<h3 id="page-loads"><a class="anchor" href="#page-loads">page_loads</a></h3>
+<p><code>load_id</code>, <code>user_id</code>, <code>loaded_at</code>, <code>page</code> (<code>home</code>, <code>catalog</code>, <code>product</code>, <code>cart</code>, <code>checkout</code>), <code>platform</code>, <code>load_ms</code>. Это выборка: замеры собираются примерно с каждой седьмой сессии.</p>
+<h3 id="campaigns-и-marketing-spend"><a class="anchor" href="#campaigns-и-marketing-spend">campaigns и marketing_spend</a></h3>
+<p><code>campaigns</code>: <code>campaign_id</code>, <code>channel</code>, <code>name</code>, <code>started_at</code>, <code>ended_at</code>.</p>
+<p><code>marketing_spend</code>: <code>spend_date</code>, <code>campaign_id</code>, <code>impressions</code>, <code>clicks</code>, <code>spend</code>.</p>
+<h3 id="experiments-и-experiment-assignments"><a class="anchor" href="#experiments-и-experiment-assignments">experiments и experiment_assignments</a></h3>
+<p><code>experiments</code>: <code>experiment_id</code>, <code>name</code>, <code>hypothesis</code>, <code>started_at</code>, <code>ended_at</code>, <code>variants</code> (массив, например <code>{A,B}</code>).</p>
+<p><code>experiment_assignments</code>: <code>experiment_id</code>, <code>user_id</code>, <code>variant</code>, <code>assigned_at</code>. Метрик экспериментов здесь нет: их считают из <code>orders</code> и <code>events</code> после <code>assigned_at</code>, как в жизни.</p>
+<div class="table"><table>
+<thead><tr><th><code>experiment_id</code></th><th>Что проверяли</th></tr></thead>
+<tbody>
+<tr><td><code>delivery_threshold</code></td><td>три порога бесплатной доставки</td></tr>
+<tr><td><code>personal_discounts</code></td><td>персональная скидка 10%</td></tr>
+<tr><td><code>onboarding_tips</code></td><td>подсказки в онбординге для новых пользователей</td></tr>
+<tr><td><code>push_reminders</code></td><td>пуш-напоминания о брошенной корзине</td></tr>
+<tr><td><code>recommendations_v2</code></td><td>новая модель рекомендаций</td></tr>
+<tr><td><code>checkout_redesign</code></td><td>новый экран оформления заказа</td></tr>
+</tbody>
+</table></div>
+<h3 id="events-raw"><a class="anchor" href="#events-raw">events_raw</a></h3>
+<p>Те же события за неделю с 12 по 18 октября 2026, но в том виде, в каком они приходят от клиентов, до очистки. Дополнительная колонка <code>received_at</code> — когда событие дошло до сервера. Таблица нужна для упражнений по качеству данных: найдите, что с ней не так.</p>
+<h2 id="что-есть-в-данных"><a class="anchor" href="#что-есть-в-данных">Что есть в данных</a></h2>
+<p>Данные сгенерированы, но не случайным шумом: в них заложены закономерности, которые встречаются в настоящих продуктах.</p>
+<ul>
+<li>Скошенные деньги: чек похож на <a class="ref" href="/math/distributions/lognormal/">лог-нормальный</a>, среди покупателей есть оптовики с заказами на десятки тысяч.</li>
+<li>Недельная сезонность и праздничные пики, включая «чёрную пятницу».</li>
+<li>Изменение условий доставки в середине года, которое по-разному сдвинуло разные метрики.</li>
+<li>Каналы привлечения с разной стоимостью и разным качеством пользователей.</li>
+<li>Неделя, когда у части пользователей заметно выросло время загрузки.</li>
+<li>Шесть экспериментов с разными исходами — включая сломанный.</li>
+</ul>
+<p>Статьи справочника разбирают эти истории по одной. Попробуйте найти их сами.</p>
+<h2 id="как-развернуть-у-себя"><a class="anchor" href="#как-развернуть-у-себя">Как развернуть у себя</a></h2>
+<p>Данные создаёт скрипт <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/dataset.py" target="_blank" rel="noopener noreferrer">dataset.py</a> из репозитория справочника. Генерация детерминирована: у всех получаются одни и те же строки, поэтому числа совпадают с примерами в статьях.</p>
+<pre class="code"><code class="language-bash">git clone https://github.com/bogdanvrublevsky/anltx.xyz.git
+cd anltx.xyz
+pip install numpy pandas "psycopg[binary]"
+docker compose up -d
+python dataset.py
+docker compose exec postgres psql -U anltx</code></pre>
+<p><code>docker compose</code> поднимает PostgreSQL 17 на <code>127.0.0.1:5433</code>: база, пользователь и пароль — <code>anltx</code>. Подключиться можно и из DBeaver или DataGrip. Без Docker сгодится любой PostgreSQL: задайте адрес в переменной <code>ANLTX_DATABASE_URL</code>. Ключ <code>--csv &lt;папка&gt;</code> вместо загрузки в базу сохраняет таблицы в сжатые CSV.</p>
+        </div>
+    </div>
+    
+    
+    <div class="article__links">
+        
+        <section class="refs refs--also"><h2 class="refs__title">Смотрите также</h2><ul><li><a class="ref" href="/data/sql/cte/">CTE — общие табличные выражения</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/data/sql/window-functions/">Оконные функции</a><span class="badge badge--reference">Справочник</span></li><li><a class="ref" href="/methods/cohorts/cohort-retention-sql/">Когортная таблица retention в SQL</a><span class="badge badge--recipe">Рецепт</span></li><li><a class="ref" href="/metrics/product/retention/">Retention</a><span class="badge badge--metric">Карточка метрики</span></li><li><a class="ref" href="/experiments/pitfalls/srm/">SRM — нарушение пропорции групп</a><span class="badge badge--reference">Справочник</span></li></ul></section>
+    </div>
+    <footer class="article__footer">
+        <div class="chips"><span class="chip">PostgreSQL</span><span class="chip">Python</span><span class="chip chip--tag">#sql</span></div><div class="article__meta"><span>Обновлено <time datetime="2026-12-04">4 декабря 2026</time></span> · <a href="https://github.com/bogdanvrublevsky/anltx.xyz/edit/main/src/content/data/sql/dataset.md" target="_blank" rel="noopener noreferrer">Редактировать</a> · <a class="js-report" href="https://github.com/bogdanvrublevsky/anltx.xyz/issues/new?template=error.yml&amp;title=%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5%20%C2%AB%D0%A3%D1%87%D0%B5%D0%B1%D0%BD%D1%8B%D0%B9%20%D0%B4%D0%B0%D1%82%D0%B0%D1%81%D0%B5%D1%82%C2%BB&amp;page=https%3A//anltx.xyz/data/sql/dataset/" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a></div>
+    </footer>
+</article>
+<section class="comments">
+    <h2 class="refs__title">Обсуждение</h2>
+    <div class="giscus" data-repo="bogdanvrublevsky/anltx.xyz" data-repo-id="R_kgDOSDQOSA" data-category="Announcements" data-category-id="DIC_kwDOSDQOSM4DMo4I" data-term="data/sql/dataset"></div>
+</section>
+<script src="/js/comments.js" defer></script>
+<script src="/js/suggest.js" defer></script>
+
+</main>
+
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <p class="site-footer__text">
+            <span>© 2026 Богдан Врублевский</span>
+            <a href="/about/">Как устроен справочник</a>
+            <a href="https://github.com/bogdanvrublevsky/anltx.xyz/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3.0</a>
+        </p>
+        <a class="social-link" href="https://github.com/bogdanvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub">
+            <span class="social-icon social-icon--github"></span>
+        </a>
+        <a class="social-link" href="https://t.me/bvrublevsky" target="_blank" rel="noopener noreferrer"
+            aria-label="Telegram">
+            <span class="social-icon social-icon--telegram"></span>
+        </a>
+        <a class="social-link" href="https://www.linkedin.com/in/bogdan-vrublevsky" target="_blank"
+            rel="noopener noreferrer" aria-label="LinkedIn">
+            <span class="social-icon social-icon--linkedin"></span>
+        </a>
+        <a class="social-link" href="mailto:bvrublevsky@gmail.com" target="_blank" rel="noopener noreferrer"
+            aria-label="Gmail">
+            <span class="social-icon social-icon--gmail"></span>
+        </a>
+        <a class="social-link" href="/cv/" aria-label="CV">
+            <span class="social-icon social-icon--cv"></span>
+        </a>
+    </div>
+</footer>
+</body>
+
+</html>
