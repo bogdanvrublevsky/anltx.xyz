@@ -2,6 +2,10 @@ build/
 tmp_build/
 __pycache__/
 .claude/
+docs/
 CLAUDE.md
 AGENTS.md
 .mcp.json
+design/design-book.html
+src/assets/vendor/
+src/assets/dataset/

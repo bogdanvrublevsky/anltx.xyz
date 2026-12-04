@@ -15,7 +15,7 @@ tags: [ab-testing, variance-reduction]
 domains: [product, marketing]
 tools: [python, postgresql]
 aliases: [Controlled-experiment Using Pre-Experiment Data, CUPAC, ковариата, снижение дисперсии]
-updated: 2026-11-27
+updated: 2026-12-04
 ---
 
 ## Кратко
@@ -46,23 +46,41 @@ $$
 
 ## Пример
 
-Метрика — выручка на пользователя за 14 дней теста. Ковариата — выручка того же пользователя за 14 дней до теста.
+Метрика — выручка на пользователя за 14 дней теста. Ковариата — выручка того же пользователя за 14 дней до теста. В тесте 20 000 пользователей, платят около 30%, вариант B поднимает выручку на 6%.
+
+| Что | Без CUPED | С CUPED |
+|---|---|---|
+| Средняя выручка A / B | 375 / 387 ₽ | те же |
+| p-value | 0,38 | 0,021 |
+| Дисперсия метрики | 100% | 45% |
+
+Корреляция выручки до и во время теста — около 0,74, поэтому дисперсия падает примерно на $0{,}74^2 \approx 55\%$. Тот же эффект, который обычный t-тест не различает, после CUPED становится значимым: тест с тем же трафиком стал чувствительнее, как будто пользователей вдвое больше.
 
 ```python
 import numpy as np
 from scipy import stats
 
+rng = np.random.default_rng(1)
+n = 20_000
+paid = rng.random(n) < 0.3
+level = rng.lognormal(np.log(800), 0.8, n)
+x = np.where(paid, level * rng.lognormal(0, 0.5, n), 0.0)
+y = np.where(paid, level * rng.lognormal(0, 0.5, n), 0.0)
+in_b = rng.random(n) < 0.5
+y = np.where(in_b, y * 1.06, y)
+
 def cuped(y, x):
     theta = np.cov(x, y)[0, 1] / np.var(x, ddof=1)
     return y - theta * (x - x.mean())
 
-y_all = np.concatenate([y_a, y_b])
-x_all = np.concatenate([x_a, x_b])
-adjusted = cuped(y_all, x_all)
-adj_a, adj_b = adjusted[: len(y_a)], adjusted[len(y_a):]
-print(stats.ttest_ind(adj_b, adj_a, equal_var=False))
-print("дисперсия ниже на", 1 - adjusted.var() / y_all.var())
+adjusted = cuped(y, x)
+print(y[~in_b].mean(), y[in_b].mean())
+print(stats.ttest_ind(y[in_b], y[~in_b], equal_var=False).pvalue)
+print(stats.ttest_ind(adjusted[in_b], adjusted[~in_b], equal_var=False).pvalue)
+print(np.corrcoef(x, y)[0, 1], 1 - adjusted.var() / y.var())
 ```
+
+$\theta$ считается один раз по всем пользователям, а не отдельно по группам.
 
 То же в SQL — посчитать $\theta$ и скорректированную метрику:
 

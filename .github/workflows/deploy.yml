@@ -18,6 +18,15 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Install libraries for the dataset generator
+        run: pip install numpy==2.3.3 pandas==3.0.5
+
+      - name: Fetch PostgreSQL for the browser
+        run: python vendor.py
+
+      - name: Generate the handbook dataset
+        run: python dataset.py --csv src/assets/dataset
+
       - name: Build the site
         run: python builder.py
 

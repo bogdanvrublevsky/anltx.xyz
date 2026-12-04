@@ -14,7 +14,7 @@ tags: [ab-testing, nonparametric-tests]
 domains: [product]
 tools: [python, scipy]
 aliases: [U-тест, Mann-Whitney U, тест Уилкоксона–Манна–Уитни, Wilcoxon rank-sum]
-updated: 2026-11-27
+updated: 2026-12-04
 ---
 
 ## Кратко
@@ -52,14 +52,20 @@ $$
 Время до первой покупки (в часах) в двух вариантах онбординга, распределение с длинным хвостом:
 
 ```python
+import numpy as np
 from scipy import stats
+
+rng = np.random.default_rng(3)
+group_a = rng.lognormal(np.log(24), 1.0, 2000)
+group_b = rng.lognormal(np.log(28), 1.0, 2000)
 
 result = stats.mannwhitneyu(group_b, group_a, alternative="two-sided")
 probability = result.statistic / (len(group_a) * len(group_b))
 print(result.pvalue, probability)
+print(np.median(group_a), np.median(group_b))
 ```
 
-Если `probability = 0.54`, то случайный пользователь из B в 54% пар тратит больше времени, чем случайный пользователь из A.
+По 2000 пользователей в группе, p ≈ 0,0001, `probability` ≈ 0,54: случайный пользователь из B в 54% пар тратит на первую покупку больше времени, чем случайный пользователь из A. Медианы — около 25 и 28 часов.
 
 ## Типичные ошибки
 

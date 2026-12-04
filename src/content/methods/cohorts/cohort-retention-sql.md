@@ -88,7 +88,7 @@ ORDER BY cohort_week, week_number;
 
 **ClickHouse** — то же без оконных функций, через `min` в подзапросе и `dateDiff`:
 
-```sql
+```clickhouse
 WITH cohorts AS (
     SELECT user_id, min(toMonday(event_time)) AS cohort_week
     FROM events

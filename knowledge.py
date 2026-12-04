@@ -9,7 +9,7 @@ from markup import BuildError, attribute, escape, frontmatter, markdown, slugify
 
 REQUIRED = ("title", "description", "type", "level", "updated")
 LISTS = ("prerequisites", "related", "tags", "aliases", "authors", "domains", "industries", "tools", "scripts")
-SINGLE = ("section", "domain", "industry", "track", "order", "next", "interactive", "lesson", "reference", "nsm_type", "metric_level")
+SINGLE = ("section", "domain", "industry", "track", "order", "next", "interactive", "lesson", "reference", "nsm_type", "metric_level", "checked", "reviewed")
 LINKS = ("prerequisites", "related")
 PAIRS = ("lesson", "reference", "next")
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*")
@@ -20,6 +20,7 @@ MONTHS = ("января", "февраля", "марта", "апреля", "ма�
 GLOSSARY_TYPES = ("reference", "metric")
 LATEST = 6
 TOC_MIN = 3
+REVIEW = ("draft", "checked", "reviewed")
 
 SCAFFOLDS = {
     "reference": ["Кратко", "Допущения", "Формула", "Пример", "Типичные ошибки", "Когда выбрать другое", "Источники"],
@@ -106,6 +107,17 @@ class Entry:
 
     def list(self, key):
         return self.meta.get(key, [])
+
+    @property
+    def review(self):
+        for status in ("reviewed", "checked"):
+            if str(self.meta.get(status, "")) >= self.meta["updated"]:
+                return status
+        return "draft"
+
+    @property
+    def stale(self):
+        return self.review == "draft" and any(self.meta.get(status) for status in ("reviewed", "checked"))
 
 
 @dataclass
@@ -227,6 +239,12 @@ class Site:
                 date.fromisoformat(meta["updated"])
             except ValueError:
                 raise BuildError(f"{origin}: updated must be YYYY-MM-DD, got '{meta['updated']}'")
+            for key in ("checked", "reviewed"):
+                if meta.get(key):
+                    try:
+                        date.fromisoformat(str(meta[key]))
+                    except ValueError:
+                        raise BuildError(f"{origin}: {key} must be YYYY-MM-DD, got '{meta[key]}'")
             if meta.get("section") and meta["section"] != entry.node.id:
                 raise BuildError(f"{origin}: section '{meta['section']}' does not match its folder '{entry.node.id}'")
             for key, vocabulary in (("domains", "domains"), ("industries", "industries"), ("tools", "tools")):
@@ -759,6 +777,30 @@ class Site:
             lines.append("most wanted (planned pages other pages already link to):")
             for target, count in wanted:
                 lines.append(f"  {count:>2}  {target}  {self.planned[target]}")
+        return "\n".join(lines)
+
+    def review(self):
+        entries = [entry for entry in self.entries.values() if entry.node.id]
+        lines = []
+        for status in REVIEW:
+            count = sum(1 for entry in entries if entry.review == status)
+            lines.append(f"{status:<10} {count:>3}")
+        lines.append(f"{'total':<10} {len(entries):>3}")
+        queues = (
+            ("to check (draft, most linked first):", "draft"),
+            ("to read (checked, most linked first):", "checked"),
+        )
+        for heading, status in queues:
+            queue = sorted(
+                (entry for entry in entries if entry.review == status),
+                key=lambda entry: (-len(self.inbound.get(entry.id, ())), entry.id),
+            )
+            if queue:
+                lines.append("")
+                lines.append(heading)
+                for entry in queue:
+                    mark = "  edited after review" if entry.stale else ""
+                    lines.append(f"  {len(self.inbound.get(entry.id, ())):>2}  {entry.id}{mark}")
         return "\n".join(lines)
 
 

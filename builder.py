@@ -12,6 +12,7 @@ from functools import partial
 from pathlib import Path
 
 from knowledge import Generated, Site, scaffold
+from lint import lint
 from markup import BuildError
 
 ROOT = Path(__file__).resolve().parent
@@ -301,6 +302,8 @@ def classify_python(match):
 
 LANGUAGES = {
     "sql": (SQL, classify_sql),
+    "clickhouse": (SQL, classify_sql),
+    "sql-template": (SQL, classify_sql),
     "python": (PYTHON, classify_python),
     "text": None,
     "bash": None,
@@ -485,6 +488,7 @@ def inject_reload(markup):
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     state = None
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".wasm": "application/wasm", ".js": "text/javascript", ".data": "application/octet-stream"}
 
     def respond(self, status, content, kind="text/html"):
         body = content.encode("utf-8")
@@ -584,6 +588,8 @@ USAGE = """usage:
   python builder.py                 build the site into build/
   python builder.py serve [port]    build, watch src/ and serve with live reload
   python builder.py plan            coverage by section and the most wanted planned pages
+  python builder.py review          review status of written pages and the queues to check and to read
+  python builder.py lint [id ...]   run the Python of every page and check typography; exits 1 on findings
   python builder.py new <id> [type] create content/<id>.md from a scaffold (type: reference by default)"""
 
 
@@ -596,6 +602,17 @@ def main(args):
             serve(build, SRC, OUT, int(args[1]) if len(args) > 1 else 8080)
         elif args[:1] == ["plan"]:
             print(Site(SRC, load_config(CONFIG)).plan())
+        elif args[:1] == ["review"]:
+            print(Site(SRC, load_config(CONFIG)).review())
+        elif args[:1] == ["lint"]:
+            findings, notes, checked = lint(SRC / "content", args[1:])
+            for finding in findings:
+                print(finding)
+            for note in notes:
+                print(f"note: {note}")
+            print(f"linted {checked} page(s), {len(findings)} finding(s)")
+            if findings:
+                sys.exit(1)
         elif args[:1] == ["new"] and len(args) in (2, 3):
             path = scaffold(SRC, args[1], args[2] if len(args) == 3 else "reference")
             print(f"created {path.relative_to(ROOT)}")

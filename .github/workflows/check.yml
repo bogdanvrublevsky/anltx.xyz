@@ -7,6 +7,22 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: anltx
+          POSTGRES_PASSWORD: anltx
+          POSTGRES_DB: anltx
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U anltx"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      ANLTX_DATABASE_URL: postgresql://anltx:anltx@localhost:5432/anltx
     steps:
       - uses: actions/checkout@v4
 
@@ -19,3 +35,9 @@ jobs:
 
       - name: Show content plan
         run: python builder.py plan
+
+      - name: Install libraries used in page examples
+        run: pip install numpy scipy pandas statsmodels "psycopg[binary]"
+
+      - name: Run page code and SQL, check typography
+        run: python builder.py lint

@@ -31,7 +31,7 @@ updated: 2026-12-02
 
 ## Формула
 
-```sql
+```sql-template
 WITH
     step_one AS (
         SELECT ...
@@ -45,7 +45,7 @@ FROM step_two;
 
 Рекурсивный CTE состоит из стартовой части и шага, который ссылается на сам CTE; объединяются через `UNION ALL`, рекурсия останавливается, когда шаг не вернёт ни одной строки:
 
-```sql
+```sql-template
 WITH RECURSIVE name AS (
     SELECT ...              -- стартовые строки
     UNION ALL

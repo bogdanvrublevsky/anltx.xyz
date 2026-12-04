@@ -16,7 +16,7 @@ tags: [ab-testing, parametric-tests]
 domains: [product, marketing]
 tools: [python, scipy]
 aliases: [t-тест, Student's t-test, тест Стьюдента, ttest]
-updated: 2026-11-27
+updated: 2026-12-04
 ---
 
 ## Кратко
@@ -55,10 +55,11 @@ $$
 ```python
 from scipy import stats
 
-result = stats.ttest_ind(group_b, group_a, equal_var=False)
+result = stats.ttest_ind_from_stats(1895, 990, 4000, 1840, 950, 4000, equal_var=False)
 print(result.statistic, result.pvalue)
-print(result.confidence_interval(confidence_level=0.95))
 ```
+
+По сырым данным — `stats.ttest_ind(group_b, group_a, equal_var=False)`; у его результата есть `confidence_interval(confidence_level=0.95)` для разницы средних.
 
 ## Типичные ошибки
 
