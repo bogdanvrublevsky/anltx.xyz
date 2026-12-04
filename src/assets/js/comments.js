@@ -1,19 +1,38 @@
 (function () {
-    var thread = document.getElementById("disqus_thread");
-    if (!thread || !thread.dataset.shortname) return;
+    var thread = document.querySelector(".giscus");
+    if (!thread || !thread.dataset.repoId || !thread.dataset.categoryId) {
+        if (thread) thread.closest(".comments").hidden = true;
+        return;
+    }
     var started = false;
 
     function start() {
         if (started) return;
         started = true;
-        window.disqus_config = function () {
-            this.page.url = thread.dataset.url;
-            this.page.identifier = thread.dataset.identifier;
-        };
+        var data = thread.dataset;
         var script = document.createElement("script");
-        script.src = "https://" + thread.dataset.shortname + ".disqus.com/embed.js";
-        script.setAttribute("data-timestamp", String(Date.now()));
-        document.body.appendChild(script);
+        script.src = "https://giscus.app/client.js";
+        script.async = true;
+        script.crossOrigin = "anonymous";
+        var options = {
+            "data-repo": data.repo,
+            "data-repo-id": data.repoId,
+            "data-category": data.category,
+            "data-category-id": data.categoryId,
+            "data-mapping": "specific",
+            "data-term": data.term,
+            "data-strict": "1",
+            "data-reactions-enabled": "1",
+            "data-emit-metadata": "0",
+            "data-input-position": "top",
+            "data-theme": "preferred_color_scheme",
+            "data-lang": "ru",
+            "data-loading": "lazy"
+        };
+        Object.keys(options).forEach(function (name) {
+            script.setAttribute(name, options[name]);
+        });
+        thread.appendChild(script);
     }
 
     if (!("IntersectionObserver" in window)) {

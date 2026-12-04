@@ -15,7 +15,7 @@ src/
     glossary.json    термины глоссария без собственных страниц
   pages/       страницы на HTML: главная, 404, резюме
   templates/   article.html и listing.html для сгенерированных страниц
-  includes/    шапка, подвал, SEO, комментарии
+  includes/    шапка, подвал, SEO, комментарии (Giscus)
   assets/      css, js (поиск, виджеты, формулы), картинки
 builder.py     сборка, dev-сервер, проверка ссылок
 knowledge.py   граф страниц: валидация, связи, разделы, глоссарий, поиск, sitemap, RSS
@@ -31,6 +31,10 @@ python builder.py                   # сборка в build/
 python builder.py plan              # покрытие разделов и самые востребованные темы
 python builder.py new <id> [type]   # заготовка страницы, например: new stats/tests/welch reference
 ```
+
+## Участие
+
+Как предложить правку, тему или страницу: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Лицензия
 

@@ -473,13 +473,13 @@ class Site:
         repository = self.config.get("repository", "")
         source = f"src/content/{entry.id}.md"
         issue = quote(f"Ошибка на странице «{entry.title}»")
-        body = quote(f"Страница: {self.config.get('domain', '')}{entry.url}\n\nЧто не так:\n")
+        page = quote(f"{self.config.get('domain', '')}{entry.url}")
         parts = [f'<span>Обновлено <time datetime="{meta["updated"]}">{date_label(meta["updated"])}</time></span>']
         if entry.list("authors"):
             parts.append(f'<span>Авторы: {escape(", ".join(entry.list("authors")))}</span>')
         if repository:
             parts.append(f'<a href="{repository}/edit/main/{source}" target="_blank" rel="noopener noreferrer">Редактировать</a>')
-            parts.append(f'<a href="{repository}/issues/new?title={issue}&amp;body={body}" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a>')
+            parts.append(f'<a class="js-report" href="{repository}/issues/new?template=error.yml&amp;title={issue}&amp;page={page}" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a>')
         chips = (
             self.chips(entry.list("domains"), "domains", "domains")
             + self.chips(entry.list("industries"), "industries", "metrics/industries")

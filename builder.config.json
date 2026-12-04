@@ -3,5 +3,8 @@
     "domain": "https://anltx.xyz",
     "repository": "https://github.com/bogdanvrublevsky/omni-landing",
     "gtm-id": "GTM-K9R6XK6R",
-    "disqus-shortname": "anltx-xyz-ru"
+    "giscus-repo": "bogdanvrublevsky/omni-landing",
+    "giscus-repo-id": "R_kgDOSDQOSA",
+    "giscus-category": "Announcements",
+    "giscus-category-id": "DIC_kwDOSDQOSM4DMo4I"
 }
